@@ -185,7 +185,7 @@ Item {
             top: searchRow.bottom
             topMargin: searchModel.count > 0 ? Theme.itemSpacingSmall : 0
         }
-        visible: searchModel.count > 0
+        visible: searchModel.count > 0 && searchField.text.length > 0
         section.property: 'category'
         section.delegate: Component{
             id: sectionHeading
