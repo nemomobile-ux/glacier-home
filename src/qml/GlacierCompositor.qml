@@ -83,6 +83,8 @@ Item {
             id: homeLayer
             z: comp ? comp.homeActive ? 4 : 1 : -1
             anchors.fill: parent
+            // Don't render the home screen under a fullscreen app; the swipe home gesture fades the app over it.
+            visible: !comp || !comp.appActive || gestureArea.active || windowedMode.value
         }
 
         Item {
