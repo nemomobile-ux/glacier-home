@@ -1,0 +1,7 @@
+[Unit]
+Description=Glacier Home session
+Documentation=man:systemd.special(7)
+BindsTo=lipstick.service graphical-session.target
+Wants=graphical-session-pre.target dconf.service profiled.service
+After=lipstick.service graphical-session-pre.target
+Before=graphical-session.target
