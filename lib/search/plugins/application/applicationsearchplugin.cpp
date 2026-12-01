@@ -20,7 +20,6 @@
 #include "applicationsearchplugin.h"
 
 ApplicationSearchPlugin::ApplicationSearchPlugin(QObject* parent)
-    : m_launchModel(new LauncherModel)
 {
 }
 
