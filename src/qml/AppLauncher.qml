@@ -142,7 +142,7 @@ Flickable{
         function onWindowAdded(window) {
             if(window.category === ""
                && window.title !== "Home"
-               && window.title !== "maliit-server")
+               && !Lipstick.compositor.isInputMethodWindow(window))
             {
                 searchListView.cleanup()
                 appLauncher.contextMenuItem = null
@@ -151,7 +151,7 @@ Flickable{
         function onWindowRaised(window) {
             if(window.category === ""
                     && window.title !== "Home"
-                    && window.title !== "maliit-server"){
+                    && !Lipstick.compositor.isInputMethodWindow(window)){
                 searchListView.cleanup()
                 appLauncher.contextMenuItem = null
             }

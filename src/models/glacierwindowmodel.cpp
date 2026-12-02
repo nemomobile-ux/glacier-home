@@ -47,7 +47,8 @@ bool GlacierWindowModel::approveWindow(LipstickCompositorWindow* window)
     bool accepted = window->isInProcess() == false
         && window->category() != QLatin1String("overlay")
         && window->category() != QLatin1String("cover")
-        && window->title() != QLatin1String("maliit-server");
+        && window->title() != QLatin1String("maliit-server")
+        && window->title() != QLatin1String("maliit6-server");
     if (accepted) {
         m_titles.insert(window->title(), window->windowId());
     }
