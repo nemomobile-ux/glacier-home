@@ -25,6 +25,7 @@
 #include <QFont>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QQuickStyle>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTranslator>
@@ -108,6 +109,7 @@ int main(int argc, char** argv)
     }
 
     QmlPath::append("/usr/share/glacier-home/qml");
+    QQuickStyle::setStyle("Nemo");
     QGuiApplication::setFont(QFont("Open Sans"));
 
     FileUtils* fileUtils = new FileUtils();
