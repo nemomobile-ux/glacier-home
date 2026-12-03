@@ -47,6 +47,7 @@ target_link_libraries(lipstick PUBLIC
     Qt6::Gui
     Qt6::Qml
     Qt6::Quick
+    Qt6::QuickControls2
     Qt6::DBus
     GlacierHome::Search
     PkgConfig::LIPSTICK

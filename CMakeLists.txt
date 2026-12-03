@@ -25,6 +25,7 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
     Gui
     Qml
     Quick
+    QuickControls2
     DBus
     WaylandCompositor
     LinguistTools)
