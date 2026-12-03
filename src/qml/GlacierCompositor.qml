@@ -331,7 +331,7 @@ Item {
 
     Component {
         id: alphaWrapper
-        Item {
+        WindowWrapperBase {
         }
     }
 
@@ -365,6 +365,11 @@ Item {
             lastClick = [ coord.x , coord.y ]
         }
 
+        // The Maliit keyboard; the Qt 6 build of maliit-framework may name its server maliit6-server
+        function isInputMethodWindow(window) {
+            return window.title === "maliit-server" || window.title === "maliit6-server"
+        }
+
         function windowToFront(winId) {
             var o = comp.windowForId(winId)
             var window = null
@@ -384,16 +389,14 @@ Item {
             if (w == null || !w.window)
                 w = homeWindow
             
-            if (w.window.title === "maliit6-server")
+            if (isInputMethodWindow(w.window))
                 return
 
-            if (w.window.title !== "maliit-server") {
-                topmostWindow = w
-            }
+            topmostWindow = w
 
             if (topmostWindow == homeWindow || topmostWindow == null) {
                 comp.clearKeyboardFocus()
-            } else if (w.window.title !== "maliit-server") {
+            } else {
                 if (topmostApplicationWindow) {
                     topmostApplicationWindow.visible = false
                 }
@@ -425,7 +428,7 @@ Item {
                     && window.title === "Home"
             var isDialogWindow = window.category === "dialog"
             var isNotificationWindow = window.category == "notification"
-            var isOverlayWindow = window.category == "overlay" || window.title === "maliit-server"
+            var isOverlayWindow = window.category == "overlay" || isInputMethodWindow(window)
             var isAlarmWindow = window.category == "alarm"
             var parent = null
             if (window.category == "cover" || window.title == "_CoverWindow") {
@@ -469,9 +472,7 @@ Item {
             if (isHomeWindow) {
                 comp.homeWindow = w
                 setCurrentWindow(homeWindow)
-            } else if (isNotificationWindow) {
-            } else if (isOverlayWindow) {
-                setCurrentWindow(window)
+            } else if (isNotificationWindow || isOverlayWindow) {
             } else if (isDialogWindow) {
                 setCurrentWindow(window)
             } else if (isAlarmWindow) {
