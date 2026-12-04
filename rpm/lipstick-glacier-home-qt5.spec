@@ -91,6 +91,7 @@ ln -s ../lipstick.service %{buildroot}%{_userunitdir}/user-session.target.wants/
 %{_sysconfdir}/mce/90-glacier-*.conf
 %{_bindir}/lipstick
 %{_userunitdir}/lipstick.service
+%{_userunitdir}/glacier-session.target
 %{_userunitdir}/user-session.target.wants/lipstick.service
 %{_datadir}/lipstick-glacier-home-qt5/nemovars.conf
 %{_datadir}/lipstick-glacier-home-qt5/qml

@@ -50,7 +50,7 @@ add_subdirectory(src)
 add_subdirectory(settings-plugins)
 
 if(USE_SYSTEMD)
-    install(FILES data/lipstick.service DESTINATION /usr/lib/systemd/user)
+    install(FILES data/lipstick.service data/glacier-session.target DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
 endif()
 
 if(BUILD_TESTS)

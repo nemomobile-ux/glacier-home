@@ -1,14 +1,18 @@
 [Unit]
 Description=Glacier Home UX
-Requires=dbus.socket graphical-session-pre.target dconf.service profiled.service
+Requires=dbus.socket
 After=pre-user-session.target
+PropagatesStopTo=graphical-session.target
+ConditionUser=!@system
 
 [Service]
 Type=notify
 EnvironmentFile=-/usr/share/glacier-home/nemovars.conf
 EnvironmentFile=-/var/lib/environment/compositor/*.conf
 ExecStart=/usr/bin/lipstick $LIPSTICK_OPTIONS --systemd
+ExecStartPost=/usr/bin/systemctl --user --no-block start glacier-session.target
 Restart=always
+OOMPolicy=continue
 TimeoutStartSec=60
 
 [Install]
