@@ -115,7 +115,8 @@ Item {
                         id: switcherItemBG
                         color: Theme.backgroundColor
                         anchors.fill: switcherItem
-                        opacity: 0.5
+                        opacity: 0.5 * switcherItem.opacity
+                        scale: switcherItem.scale
                     }
 
                     SwitcherItem {
