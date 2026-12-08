@@ -57,7 +57,12 @@ Item{
         onPressed: closeFolder()
     }
 
-    onReorderItemChanged: if(reorderItem == null) folderIconStack.icons=folderIconStack.addIcons()
+    // The last app moved out dissolves the folder
+    onCountChanged: {
+        if (model != 0 && count == 0) {
+            closeFolder()
+        }
+    }
 
     onModelChanged: {
         if(model == 0) {
@@ -132,7 +137,7 @@ Item{
             cacheBuffer: (folderGridView.contentHeight > 0) ? folderGridView.contentHeight : 0
 
             width: parent.width
-            height: childrenRect.height
+            height: contentHeight
 
             anchors{
                 top: folderName.bottom
