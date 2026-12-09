@@ -1,0 +1,14 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
+    with:
+      package: lipstick-glacier-home
+      # The test programs need libglacierapp; the package build does not build them.
+      extra-packages: libglacierapp-devel
