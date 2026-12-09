@@ -1,0 +1,20 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
+    with:
+      package: lipstick-glacier-home
+      # The test programs need libglacierapp; the package build does not build them.
+      extra-packages: libglacierapp-devel
+      # No unit tests yet (tests/ only holds the lock screen preview app): this checks that everything builds.
+      # Add asan and valgrind blocks (see lipstick) together with the first unit test.
+      plain: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
+        cmake --build build
+        ctest --test-dir build --output-on-failure
