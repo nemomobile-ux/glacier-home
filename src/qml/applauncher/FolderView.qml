@@ -147,6 +147,7 @@ Item{
                 iconCaption.color: Theme.textColor
                 folderModel:folderGridView.model
                 onContextMenuRequested: folderLoader.contextMenuRequested(model.object)
+                onLaunched: closeFolder()
             }
         }
 

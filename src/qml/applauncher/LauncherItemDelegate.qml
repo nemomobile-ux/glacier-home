@@ -44,6 +44,7 @@ Item {
                                 && appLauncher.uninstallingDesktopFile !== ""
                                 && appLauncher.uninstallingDesktopFile === modelData.object.filePath
     signal contextMenuRequested()
+    signal launched()
 
     onXChanged: moveTimer.start()
     onYChanged: moveTimer.start()
@@ -69,6 +70,7 @@ Item {
         height: iconWrapper.height+Theme.itemSpacingSmall+Theme.fontSizeTiny*3
         isFolder: wrapper.isFolder
         onContextMenuRequested: wrapper.contextMenuRequested()
+        onLaunched: wrapper.launched()
 
         Item {
             id: iconWrapper

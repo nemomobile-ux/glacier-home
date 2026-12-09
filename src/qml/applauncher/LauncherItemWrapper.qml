@@ -73,6 +73,7 @@ MouseArea {
             } else {
                 Lipstick.compositor.windowToFront(winId)
             }
+            launched()
         }
     }
     property real pressStartX: 0
@@ -80,6 +81,7 @@ MouseArea {
     property bool contextMenuArmed: false
 
     signal contextMenuRequested()
+    signal launched()
 
     onPressed: function(mouse) {
         newIndex = -1
