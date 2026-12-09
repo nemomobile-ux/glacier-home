@@ -48,6 +48,15 @@ Item{
         z: -1
     }
 
+    // A tap on the free space of an open folder closes it. The overlay takes the tap, so the launcher icon under it
+    // does not start.
+    MouseArea {
+        anchors.fill: parent
+        // model is undefined before the first folder opens and 0 after one closed
+        enabled: folderLoader.model ? true : false
+        onPressed: closeFolder()
+    }
+
     onReorderItemChanged: if(reorderItem == null) folderIconStack.icons=folderIconStack.addIcons()
 
     onModelChanged: {
@@ -147,15 +156,6 @@ Item{
                 iconCaption.color: Theme.textColor
                 folderModel:folderGridView.model
                 onContextMenuRequested: folderLoader.contextMenuRequested(model.object)
-            }
-        }
-
-        InverseMouseArea {
-            anchors.fill: parent
-            enabled: folderLoader.width == desktop.width
-
-            onPressed: {
-                closeFolder();
             }
         }
     }
