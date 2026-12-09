@@ -80,13 +80,19 @@ Item {
             property int iconSize: Theme.iconSizeLauncher * 0.9
             property real transparency: 0.6
             property int iconCount: 9
+            // More than 8 apps: the last place shows the number of the rest instead of an icon
+            property int moreCount: modelData.object.itemCount > iconCount - 1 ? modelData.object.itemCount - (iconCount - 1) : 0
             property var icons: addIcons()
 
             function addIcons() {
                 var iconsList = []
-                for (var i = 0; i < modelData.object.itemCount && i < iconCount; i++) {
+                var shownCount = moreCount > 0 ? iconCount - 1 : iconCount
+                for (var i = 0; i < modelData.object.itemCount && i < shownCount; i++) {
                     var icon = (modelData.object.get(i).iconId.indexOf("/") == 0 ? "file://" : "image://theme/") + modelData.object.get(i).iconId
                     iconsList.push(icon)
+                }
+                if (moreCount > 0) {
+                    iconsList.push("")
                 }
                 return iconsList
             }
@@ -114,12 +120,21 @@ Item {
                             height: width
                             anchors.centerIn: parent
                             source: model.modelData
+                            visible: model.modelData !== ""
 
                             onStatusChanged: {
                                 if (iconImage.status == Image.Error) {
                                     iconImage.source = "/usr/share/glacier-home/qml/theme/default-icon.png"
                                 }
                             }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: model.modelData === ""
+                            text: "+" + folderIconStack.moreCount
+                            color: Theme.textColor
+                            font.pixelSize: iconWrapper.height * 0.5
                         }
                     }
                 }
