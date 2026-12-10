@@ -104,28 +104,19 @@ Item {
                 height: width
                 enabled: modelData ? (modelData.object.type === LauncherModel.Application) ? modelData.object.isLaunching ? switcher.switchModel.getWindowIdForTitle(modelData.object.title) == 0 : false : false : false
 
+                // isLaunching ends when a window of the app appears, or after the lipstick timeout
                 Connections {
                     target: Lipstick.compositor
                     function onWindowAdded(window) {
-                        if(window.title == modelData.object.title){
-                            startSpinner.stop()
+                        var app = modelData.object
+                        if (!app.isLaunching) {
+                            return
                         }
-                    }
-                }
-
-                onEnabledChanged: {
-                    if(enabled) {
-                        idleTimer.start()
-                    } else {
-                        idleTimer.stop();
-                    }
-                }
-
-                Timer {
-                    id: idleTimer
-                    interval: 500
-                    onTriggered: {
-                        startSpinner.stop()
+                        var program = app.exec.split(" ")[0].split("/").pop()
+                        if (window.title == app.title || window.appId == app.fileID.replace(/\.desktop$/, "")
+                                || window.appId == program) {
+                            app.isLaunching = false
+                        }
                     }
                 }
             }
