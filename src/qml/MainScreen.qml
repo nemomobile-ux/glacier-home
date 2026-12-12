@@ -257,6 +257,11 @@ Item {
             launcher: launcher
             wallpaper: wallpaper
             visible: switcher.runningAppsCount > 0
+            onRunningAppsCountChanged: {
+                if (runningAppsCount === 0 && pager.currentIndex === 2) {
+                    pager.currentIndex = 1
+                }
+            }
         }
     }
 
