@@ -360,5 +360,10 @@
         <source>Package manager unavailable</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="108"/>
+        <source>%1 did not show a window</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

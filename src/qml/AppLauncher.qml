@@ -98,6 +98,25 @@ Flickable{
         itemCount: 1
     }
 
+    // One watcher per app, so launches from folders and the search list are followed too
+    Instantiator {
+        model: launcherModel.allItems
+        delegate: LaunchWatcher {
+            app: model.object
+            compositor: Lipstick.compositor
+            onLaunchFailed: {
+                launchFailedNotification.summary = qsTr("%1 did not show a window").arg(app.title)
+                launchFailedNotification.previewSummary = launchFailedNotification.summary
+                launchFailedNotification.publish()
+            }
+        }
+    }
+
+    Notification {
+        id: launchFailedNotification
+        isTransient: true
+    }
+
     /*top search line*/
     SearchListView {
         id: searchListView

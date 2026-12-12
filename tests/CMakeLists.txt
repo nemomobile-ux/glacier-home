@@ -1,1 +1,2 @@
 add_subdirectory(lockscreen_preview)
+add_subdirectory(launch_watcher)
