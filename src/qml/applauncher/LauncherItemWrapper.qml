@@ -53,13 +53,11 @@ MouseArea {
     drag.minimumY: (parentItem.contentItem !== null) ? parentItem.contentItem.y -height/2 -height/4 : 0
     drag.maximumY: (parentItem.contentItem !== null) ? parentItem.contentItem.childrenRect.height +height/2 : 0
 
-    Component.onCompleted:  {
-        if(parentItem) {
-            launcherItem.scale = gridview.newFolder && parentItem.folderIndex == cellIndex && !isFolder ? 0.5 : (reordering || parentItem.folderIndex == cellIndex ? 1.3 : 1)
-        } else {
-            return;
-        }
-    }
+    // Feedback while an icon is dragged: it grows, an icon it would make a folder with shrinks, a folder it would
+    // go into grows
+    scale: parentItem && parentItem.newFolder && parentItem.folderIndex == cellIndex && !isFolder
+           ? 0.5
+           : (reordering || (parentItem && parentItem.folderIndex == cellIndex) ? 1.3 : 1)
 
     onClicked: function(mouse) {
         // TODO: disallow if close mode enabled
