@@ -25,12 +25,50 @@ import QtQuick
 
 PathView {
     id: pager
-    highlightRangeMode: PathView.ApplyRange
+    highlightRangeMode: PathView.StrictlyEnforceRange
     preferredHighlightBegin: 0.5
     preferredHighlightEnd: 0.5
-    flickDeceleration: -10
     highlightMoveDuration: 200
     snapMode: PathView.SnapOneItem
+    dragMargin: height / 2
+
+    // PathView takes over only mouse drags from its pages; a touch swipe needs this handler
+    DragHandler {
+        id: touchSwipe
+        property real startOffset: 0
+        property real lastX: 0
+        target: null
+        yAxis.enabled: false
+        acceptedDevices: PointerDevice.TouchScreen
+        grabPermissions: PointerHandler.CanTakeOverFromItems
+        onActiveChanged: {
+            if (active) {
+                snapAnimation.stop()
+                startOffset = pager.offset
+                lastX = 0
+                return
+            }
+            var target = Math.round(startOffset)
+            if (lastX < -pager.width / 6) {
+                target = target - 1
+            } else if (lastX > pager.width / 6) {
+                target = target + 1
+            }
+            snapAnimation.to = target
+            snapAnimation.start()
+        }
+        onActiveTranslationChanged: {
+            lastX = activeTranslation.x
+            pager.offset = startOffset + lastX / pager.width
+        }
+    }
+
+    NumberAnimation {
+        id: snapAnimation
+        target: pager
+        property: "offset"
+        duration: 200
+    }
 
     path: Path {
         startX: - width * model.count / 2 + width / 2

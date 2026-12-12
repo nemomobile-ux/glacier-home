@@ -55,6 +55,12 @@ Item {
     anchors.fill: parent
 
     ConfigurationValue {
+        id: infinityPager
+        key: "/home/glacier/homeScreen/infinityPager"
+        defaultValue: false
+    }
+
+    ConfigurationValue {
         id: forceLocking
         key: "/home/glacier/homeScreen/forceLocking"
         defaultValue: true
@@ -256,44 +262,78 @@ Item {
             visibleInHome: x > -width && x < desktop.width
             launcher: launcher
             wallpaper: wallpaper
-            visible: switcher.runningAppsCount > 0
+            // The infinite pager would show an empty page in place of a hidden switcher
+            visible: switcher.runningAppsCount > 0 || infinityPager.value
         }
     }
 
 
-    ListView {
-        id: pager
-        anchors.fill: parent
-        orientation: ListView.Horizontal
-        snapMode: ListView.SnapOneItem
-        highlightRangeMode: ListView.StrictlyEnforceRange
-        boundsBehavior: Flickable.StopAtBounds
+    Component {
+        id: infinityPagerView
+        Pager {
+            id: pager
+            enabled: Lipstick.compositor.state != "controlCenter"
+            model: visualItemsModel
+            // Initial view should be the AppLauncher
+            currentIndex: 1
 
-        model: visualItemsModel
+            Connections {
+                target: pager
+                function onOffsetChanged() {
+                    var opacityCalc = 0
 
-        // Initial view should be the AppLauncher
-        currentIndex: 1
+                    if (pager.offset >= 0 && pager.offset <= 1) {
+                        opacityCalc = 1 - pager.offset
+                    } else if (pager.offset >= 2 && pager.offset <= 3) {
+                        opacityCalc = pager.offset - 2
+                    }
 
-        Connections {
-            target: pager
-
-            function onContentXChanged() {
-                var opacityCalc
-
-                if(pager.contentX > desktop.width) {
-                    opacityCalc = 0
-                } else if (pager.contentX <= 0) {
-                    opacityCalc = 1
-                } else {
-                    opacityCalc = (desktop.width-pager.contentX)/desktop.width
+                    statusbar.opacityStart = opacityCalc
                 }
-
-                statusbar.opacityStart = opacityCalc
             }
         }
     }
 
+    Component {
+        id: listPagerView
+        ListView {
+            id: pager
+            orientation: ListView.Horizontal
+            snapMode: ListView.SnapOneItem
+            highlightRangeMode: ListView.StrictlyEnforceRange
+            boundsBehavior: Flickable.StopAtBounds
 
+            model: visualItemsModel
+
+            // Initial view should be the AppLauncher
+            currentIndex: 1
+
+            Connections {
+                target: pager
+
+                function onContentXChanged() {
+                    var opacityCalc
+
+                    if(pager.contentX > desktop.width) {
+                        opacityCalc = 0
+                    } else if (pager.contentX <= 0) {
+                        opacityCalc = 1
+                    } else {
+                        opacityCalc = (desktop.width-pager.contentX)/desktop.width
+                    }
+
+                    statusbar.opacityStart = opacityCalc
+                }
+            }
+        }
+    }
+
+    // Settings > Desktop > "Infinite scrolling main screen" picks the pager; the views are in pager.item
+    Loader {
+        id: pager
+        anchors.fill: parent
+        sourceComponent: infinityPager.value ? infinityPagerView : listPagerView
+    }
 
     Wallpaper{
         id: wallpaper

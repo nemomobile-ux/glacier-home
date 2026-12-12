@@ -113,7 +113,7 @@ MouseArea {
         reordering = true
 
         // don't allow dragging an icon out of pages with a horizontal flick
-        pager.interactive = false
+        pager.item.interactive = false
     }
 
     Timer {
@@ -133,7 +133,7 @@ MouseArea {
                         launcherItem.parentItem.reorderItem = null
                         launcherItem.parentItem.folderIndex = -1
                     }
-                    pager.interactive = true
+                    pager.item.interactive = true
                     launcherItem.reparent(launcherItem.parentItem ? launcherItem.parentItem.contentItem : launcherItem.parent)
                     launcherItem.z = launcherItem.parent ? launcherItem.parent.z : 0
                     launcherItem.slideMoveAnim.start()
@@ -152,7 +152,7 @@ MouseArea {
             reorderTimer.stop()
             drag.target = null
             parentItem.reorderItem = null
-            pager.interactive = true
+            pager.item.interactive = true
             if(parentItem.onUninstall){
                 parentItem.onUninstall = false
                 deleteState="basic"
