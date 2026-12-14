@@ -55,6 +55,7 @@ endif()
 
 if(BUILD_TESTS)
     find_package(Glacier 1.1 COMPONENTS App REQUIRED)
+    enable_testing()
     add_subdirectory(tests)
 endif()
 

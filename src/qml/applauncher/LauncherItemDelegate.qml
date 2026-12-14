@@ -102,23 +102,8 @@ Item {
                 anchors.centerIn:  iconImage
                 width: parent.width - Theme.itemSpacingHuge
                 height: width
+                // isLaunching ends in LaunchWatcher (AppLauncher.qml)
                 enabled: modelData ? (modelData.object.type === LauncherModel.Application) ? modelData.object.isLaunching ? switcher.switchModel.getWindowIdForTitle(modelData.object.title) == 0 : false : false : false
-
-                // isLaunching ends when a window of the app appears, or after the lipstick timeout
-                Connections {
-                    target: Lipstick.compositor
-                    function onWindowAdded(window) {
-                        var app = modelData.object
-                        if (!app.isLaunching) {
-                            return
-                        }
-                        var program = app.exec.split(" ")[0].split("/").pop()
-                        if (window.title == app.title || window.appId == app.fileID.replace(/\.desktop$/, "")
-                                || window.appId == program) {
-                            app.isLaunching = false
-                        }
-                    }
-                }
             }
 
             Spinner {
