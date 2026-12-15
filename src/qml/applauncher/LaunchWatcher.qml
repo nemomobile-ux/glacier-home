@@ -23,25 +23,27 @@
 import QtQuick
 
 // Follows the launch of one app. isLaunching ends when a window of the app appears or is raised, or after the
-// lipstick timeout. A launch that ends without a window emits launchFailed().
+// lipstick timeout. That timeout only stops the spinner: on a slow phone the window often comes later. launchFailed()
+// is emitted when there is still no window after failureTimeout.
 QtObject {
     id: watcher
     // LauncherItem of the app
     property var app
     // Lipstick.compositor
     property var compositor
-    property bool windowShown: false
+    // Time from the tap to launchFailed(), in milliseconds. The browser needs about 20 s on the PinePhone.
+    property int failureTimeout: 30000
 
     signal launchFailed()
 
     function windowAppeared(window) {
-        if (!app.isLaunching) {
+        if (!failureTimer.running) {
             return
         }
         var program = app.exec.split(" ")[0].split("/").pop()
         if (window.title == app.title || window.appId == app.fileID.replace(/\.desktop$/, "")
                 || window.appId == program) {
-            windowShown = true
+            failureTimer.stop()
             app.isLaunching = false
         }
     }
@@ -60,10 +62,13 @@ QtObject {
         target: watcher.app
         function onIsLaunchingChanged() {
             if (watcher.app.isLaunching) {
-                watcher.windowShown = false
-            } else if (!watcher.windowShown) {
-                watcher.launchFailed()
+                watcher.failureTimer.restart()
             }
         }
+    }
+
+    property Timer failureTimer: Timer {
+        interval: watcher.failureTimeout
+        onTriggered: watcher.launchFailed()
     }
 }
