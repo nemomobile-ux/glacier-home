@@ -323,6 +323,23 @@ Item {
         }
     }
 
+    ConfigurationValue {
+        id: orientationLockSetting
+        key: "/lipstick/orientationLock"
+        defaultValue: "dynamic"
+    }
+
+    RotateButton {
+        z: 8
+        enabled: !LipstickSettings.lockscreenVisible
+        opacity: enabled ? 1 : 0
+        orientationLock: orientationLockSetting.value
+        sensorOrientation: comp ? comp.sensorOrientation : Qt.PrimaryOrientation
+        deviceAngle: comp && comp.sensorOrientation !== Qt.PrimaryOrientation
+                     ? Screen.angleBetween(comp.sensorOrientation, Screen.primaryOrientation) : 0
+        onLockRequested: lock => orientationLockSetting.value = lock
+    }
+
     Component {
         id: windowWrapper
         WindowWrapperBase {
