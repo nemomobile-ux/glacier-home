@@ -33,7 +33,6 @@ Item {
     id: root
     anchors.fill: parent
     property bool isShaderUsed: false
-    property bool isAlarmWindow: false
     property alias wrapperMystic: mysticWrapper
     property alias applicationLayer: appLayer
     // Qt::WindowType enum has no option for an Input Method window type. This is a magic value
@@ -123,7 +122,8 @@ Item {
         }
         Item {
             id: alarmsLayer
-            z: 3
+            // Above the home screen and its lock screen
+            z: 6
         }
     }
 
@@ -370,6 +370,11 @@ Item {
             return window.title === "maliit-server" || window.title === "maliit6-server"
         }
 
+        // Lipstick gives Wayland windows no category, so the alarm is known by its app id
+        function isAlarmWindow(window) {
+            return window.category === "alarm" || window.appId === "glacier-alarm-listener"
+        }
+
         function windowToFront(winId) {
             var o = comp.windowForId(winId)
             var window = null
@@ -397,7 +402,8 @@ Item {
             if (topmostWindow == homeWindow || topmostWindow == null) {
                 comp.clearKeyboardFocus()
             } else {
-                if (topmostApplicationWindow) {
+                // An alarm stays visible until it is dismissed
+                if (topmostApplicationWindow && topmostApplicationWindow !== topmostAlarmWindow) {
                     topmostApplicationWindow.visible = false
                 }
                 topmostApplicationWindow = topmostWindow
@@ -414,8 +420,8 @@ Item {
         onOrientationLockChanged: recalcOrientation()
 
         onDisplayOff: function() {
-            if (root.topmostAlarmWindow == null) {
-                setCurrentWindow(root.homeWindow)
+            if (comp.topmostAlarmWindow == null) {
+                setCurrentWindow(comp.homeWindow)
             }
             lastClick = null
         }
@@ -429,7 +435,7 @@ Item {
             var isDialogWindow = window.category === "dialog"
             var isNotificationWindow = window.category == "notification"
             var isOverlayWindow = window.category == "overlay" || isInputMethodWindow(window)
-            var isAlarmWindow = window.category == "alarm"
+            var isAlarm = isAlarmWindow(window)
             var parent = null
             if (window.category == "cover" || window.title == "_CoverWindow") {
                 window.visible = false
@@ -441,7 +447,8 @@ Item {
                 parent = notificationLayer
             } else if (isOverlayWindow) {
                 parent = overlayLayer
-            } else if (isAlarmWindow) {
+            } else if (isAlarm) {
+                window.resize(Qt.size(root.width, root.height))
                 parent = alarmsLayer
             } else {
                 // If not windowed mode make app fullscreen
@@ -475,16 +482,8 @@ Item {
             } else if (isNotificationWindow || isOverlayWindow) {
             } else if (isDialogWindow) {
                 setCurrentWindow(window)
-            } else if (isAlarmWindow) {
-                comp.topmostAlarmWindow = window
-                w = isShaderUsed ? mysticWrapper.createObject(parent, {
-                                                                  window: window
-                                                              }) : w
-                if (window.userData) {
-                    window.userData.destroy()
-                }
-
-                window.userData = w
+            } else if (isAlarm) {
+                comp.topmostAlarmWindow = w
                 setCurrentWindow(w)
             } else {
                 if (!comp.topmostAlarmWindow) {
@@ -510,7 +509,7 @@ Item {
             console.log("Compositor: Window removed \"" + window.title + "\""
                         + " category: " + window.category)
             var w = window.userData
-            if (window.category == "alarm") {
+            if (w && comp.topmostAlarmWindow == w) {
                 comp.topmostAlarmWindow = null
                 setCurrentWindow(comp.homeWindow)
             }
