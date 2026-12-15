@@ -53,6 +53,8 @@ PathView {
             } else if (lastX > pager.width / 6) {
                 page = page + 1
             }
+            // offset wraps between 0 and count; start from the value that did not wrap
+            snapAnimation.from = startOffset + lastX / pager.width
             snapAnimation.to = page
             snapAnimation.start()
         }
