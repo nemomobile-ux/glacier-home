@@ -219,6 +219,7 @@ Item {
         glacierRotation.rotationParent = desktop.parent
         setLockScreen(true)
         Lipstick.compositor.screenOrientation = orientationCalc()
+        glacierRotation.rotateRotationParent(Lipstick.compositor.screenOrientation)
         LipstickSettings.lockScreen(true)
 
         if(usegeoclue2) {
@@ -405,7 +406,15 @@ Item {
             return Qt.PortraitOrientation
         } else if (Lipstick.compositor.orientationLock == "landscape") {
             return Qt.LandscapeOrientation
+        } else if (Lipstick.compositor.orientationLock == "portrait-inverted") {
+            return Qt.InvertedPortraitOrientation
+        } else if (Lipstick.compositor.orientationLock == "landscape-inverted") {
+            return Qt.InvertedLandscapeOrientation
         }
-        return nativeOrientation
+        var s = Lipstick.compositor.sensorOrientation
+        if (s === Qt.PrimaryOrientation) {
+            return nativeOrientation
+        }
+        return s
     }
 }

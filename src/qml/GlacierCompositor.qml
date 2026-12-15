@@ -532,22 +532,27 @@ Item {
             case "landscape-inverted":
                 return Qt.InvertedLandscapeOrientation
             default:
-                return nativeOrientation
+                return sensorOrientation
             }
         }
 
         function recalcOrientation() {
             switch(orientationLock) {
             case "portrait":
-                return Qt.PortraitOrientation
+                comp.screenOrientation = Qt.PortraitOrientation
+                return
             case "portrait-inverted":
-                return Qt.InvertedPortraitOrientation
+                comp.screenOrientation = Qt.InvertedPortraitOrientation
+                return
             case "landscape":
-                return Qt.LandscapeOrientation
+                comp.screenOrientation = Qt.LandscapeOrientation
+                return
             case "landscape-inverted":
-                return Qt.InvertedLandscapeOrientation
+                comp.screenOrientation = Qt.InvertedLandscapeOrientation
+                return
             default:
-                return screenOrientation
+                comp.screenOrientation = sensorOrientation
+                return
             }
         }
 
