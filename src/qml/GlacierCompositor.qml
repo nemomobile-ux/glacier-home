@@ -326,12 +326,26 @@ Item {
     Component {
         id: windowWrapper
         WindowWrapperBase {
+            id: appWrapper
+            WindowRotation {
+                window: appWrapper.window
+                screenAngle: comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
+                active: comp ? comp.topmostWindow === appWrapper && appLayer.visible : false
+            }
         }
     }
 
     Component {
         id: alphaWrapper
         WindowWrapperBase {
+            id: overlayWrapper
+            // The keyboard keeps the portrait size and stands on the lower edge of an app window that the home screen
+            // rotates. In an app that rotates itself Maliit turns the keys, and contentRotation of the app is 0.
+            readonly property int appRotation: comp && comp.appActive && comp.topmostWindow.window
+                                               ? comp.topmostWindow.window.contentRotation : 0
+            rotation: appRotation
+            x: appRotation === 90 ? (height - width) / 2
+                                  : appRotation === 270 ? root.width - (height + width) / 2 : 0
         }
     }
 
