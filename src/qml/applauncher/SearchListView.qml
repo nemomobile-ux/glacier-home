@@ -84,8 +84,6 @@ Item {
     onVisibleChanged: {
         if(visible){
             searchList.height = calculateHeight()
-            searchField.focus = true
-            searchField.forceActiveFocus()
         } else {
             cleanup()
         }
