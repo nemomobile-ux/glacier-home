@@ -32,12 +32,17 @@ PathView {
     snapMode: PathView.SnapOneItem
     dragMargin: height / 2
 
+    // The home screen is turned by 90 or 270 degrees: the pages are beside each other along the y axis of the screen
+    property bool turned: false
+
     // PathView takes over only mouse drags from its pages; a touch swipe needs this handler
     DragHandler {
         property real startOffset: 0
         property real lastX: 0
         target: null
-        yAxis.enabled: false
+        // The axes are the ones of the screen, the centroid is in the coordinates of the pager
+        xAxis.enabled: !pager.turned
+        yAxis.enabled: pager.turned
         acceptedDevices: PointerDevice.TouchScreen
         grabPermissions: PointerHandler.CanTakeOverFromItems
         onActiveChanged: {
@@ -59,7 +64,7 @@ PathView {
             snapAnimation.start()
         }
         onActiveTranslationChanged: {
-            lastX = activeTranslation.x
+            lastX = centroid.position.x - centroid.pressPosition.x
             pager.offset = startOffset + lastX / pager.width
         }
     }
