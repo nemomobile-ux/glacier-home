@@ -192,7 +192,8 @@ Item {
             pressY = 0
             if(!locked) {
                 displayOffTimer.restart()
-                if(backgroundImage.y < -(lockScreen.width/3)) {
+                // The same distance in portrait and landscape
+                if(backgroundImage.y < -(Math.min(lockScreen.width, lockScreen.height)/3)) {
                     unlockAnimation.start()
                 } else {
                     lockScreen.snapPosition()
