@@ -32,6 +32,7 @@ Item {
         id: watcher
         app: fakeApp
         compositor: fakeCompositor
+        failureTimeout: 200
     }
 
     SignalSpy {
@@ -45,6 +46,7 @@ Item {
 
         function init() {
             fakeApp.isLaunching = false
+            watcher.failureTimer.stop()
             failedSpy.clear()
         }
 
@@ -82,11 +84,20 @@ Item {
         }
 
         // Lipstick ends isLaunching after its timeout
-        function test_timeoutWithoutWindowFails() {
+        function test_noWindowFails() {
             fakeApp.isLaunching = true
             fakeCompositor.windowAdded(window("Clock", "org.example.clock"))
             fakeApp.isLaunching = false
-            compare(failedSpy.count, 1)
+            compare(failedSpy.count, 0)
+            tryCompare(failedSpy, "count", 1)
+        }
+
+        function test_windowAfterLipstickTimeout() {
+            fakeApp.isLaunching = true
+            fakeApp.isLaunching = false
+            fakeCompositor.windowAdded(window("Calculator", ""))
+            wait(watcher.failureTimeout * 2)
+            compare(failedSpy.count, 0)
         }
 
         function test_nextLaunchStartsAgain() {
@@ -94,7 +105,7 @@ Item {
             fakeCompositor.windowAdded(window("Calculator", ""))
             fakeApp.isLaunching = true
             fakeApp.isLaunching = false
-            compare(failedSpy.count, 1)
+            tryCompare(failedSpy, "count", 1)
         }
 
         function test_windowWhileNotLaunching() {
