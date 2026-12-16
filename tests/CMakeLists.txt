@@ -1,3 +1,5 @@
 add_subdirectory(lockscreen_preview)
 add_subdirectory(launch_watcher)
 add_subdirectory(pager)
+add_subdirectory(window_rotation)
+add_subdirectory(rotate_button)
