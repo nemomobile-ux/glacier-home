@@ -33,6 +33,8 @@ Item{
     height: desktop.height
 
     opacity: 0
+    // A transparent item still takes taps: the folder name field lies over the search field of the launcher
+    visible: opacity > 0
 
     property alias model: folderGridView.model
     property alias count: folderGridView.count

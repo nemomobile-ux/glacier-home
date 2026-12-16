@@ -220,6 +220,7 @@ Flickable{
             onContentYChanged: {
                 if( contentY < -Theme.itemHeightHuge && alwaysShowSearch.value == false ) {
                     searchListView.visible = true
+                    searchListView.searchField.forceActiveFocus()
                     searchListViewTimer.running = true
                 }
             }

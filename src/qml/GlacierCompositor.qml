@@ -113,7 +113,8 @@ Item {
         Item {
             id: overlayLayer
             z: 5
-            visible: comp ? comp.appActive : false
+            // Also on the home screen: the search field needs the on-screen keyboard
+            visible: comp ? comp.appActive || !LipstickSettings.lockscreenVisible : false
         }
 
         Item {
