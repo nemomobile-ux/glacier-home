@@ -279,6 +279,7 @@ Item {
         Pager {
             id: pager
             enabled: Lipstick.compositor.state != "controlCenter"
+            turned: desktop.parent ? desktop.parent.rotation % 180 !== 0 : false
             model: visualItemsModel
             // Initial view should be the AppLauncher
             currentIndex: 1

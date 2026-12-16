@@ -62,5 +62,32 @@ Item {
             compare(view.currentIndex, data.to)
             verify(view.travel < 1.1, "pages travelled: " + view.travel)
         }
+
+        // The home screen in landscape: the pager is turned inside the portrait screen
+        function test_turned_data() {
+            return [
+                { tag: "90 left", angle: 90, dx: -1, dy: 0, to: 2 },
+                { tag: "90 right", angle: 90, dx: 1, dy: 0, to: 0 },
+                { tag: "270 left", angle: 270, dx: -1, dy: 0, to: 2 },
+                { tag: "270 right", angle: 270, dx: 1, dy: 0, to: 0 },
+                { tag: "90 up", angle: 90, dx: 0, dy: -1, to: 1 },
+                { tag: "270 down", angle: 270, dx: 0, dy: 1, to: 1 },
+            ]
+        }
+        function test_turned(data) {
+            let view = createTemporaryObject(pathPager, root,
+                                             { currentIndex: 1, turned: true, rotation: data.angle,
+                                               width: 600, height: 400, x: -100, y: 100 })
+            wait(400)
+            let t = touchEvent(view)
+            t.press(0, view, 300, 200).commit()
+            for (let i = 1; i <= 15; i++) {
+                wait(10)
+                t.move(0, view, 300 + data.dx * i * 10, 200 + data.dy * i * 10).commit()
+            }
+            t.release(0, view, 300 + data.dx * 150, 200 + data.dy * 150).commit()
+            wait(1000)
+            compare(view.currentIndex, data.to)
+        }
     }
 }
