@@ -30,6 +30,23 @@ Item {
         }
     }
 
+    // Like an icon of the launcher, which is moved after a long press
+    Component {
+        id: iconComponent
+        MouseArea {
+            property Item pagerItem
+            x: 150
+            y: 350
+            width: 100
+            height: 100
+            onPressAndHold: {
+                drag.target = this
+                pagerItem.interactive = false
+            }
+            onReleased: pagerItem.interactive = true
+        }
+    }
+
     TestCase {
         name: "PagerWrap"
         when: windowShown
@@ -88,6 +105,120 @@ Item {
             t.release(0, view, 300 + data.dx * 150, 200 + data.dy * 150).commit()
             wait(1000)
             compare(view.currentIndex, data.to)
+        }
+
+        function swipe(view, from, to, steps, delay) {
+            let t = touchEvent(view)
+            t.press(0, view, from, 400).commit()
+            for (let i = 1; i <= steps; i++) {
+                wait(delay)
+                t.move(0, view, from + (to - from) * i / steps, 400).commit()
+            }
+            t.release(0, view, to, 400).commit()
+        }
+
+        // The second swipe starts while the page of the first one still moves
+        function test_quickSwipes_data() {
+            return [
+                { tag: "two left", dir: -1, count: 2, to: 2 },
+                { tag: "two right", dir: 1, count: 2, to: 1 },
+                { tag: "three left", dir: -1, count: 3, to: 0 },
+                { tag: "four right", dir: 1, count: 4, to: 2 },
+            ]
+        }
+        function test_quickSwipes(data) {
+            let view = createTemporaryObject(pathPager, root, { currentIndex: 0 })
+            wait(400)
+            for (let i = 0; i < data.count; i++) {
+                swipe(view, 200 - data.dir * 60, 200 + data.dir * 60, 6, 8)
+                wait(30)
+            }
+            wait(1000)
+            compare(view.currentIndex, data.to)
+        }
+
+        // A flick shorter than a sixth of the width
+        function test_shortFlick_data() {
+            return [
+                { tag: "left", dir: -1, to: 2 },
+                { tag: "right", dir: 1, to: 0 },
+            ]
+        }
+        function test_shortFlick(data) {
+            let view = createTemporaryObject(pathPager, root, { currentIndex: 1 })
+            wait(400)
+            swipe(view, 200, 200 + data.dir * 50, 5, 8)
+            wait(1000)
+            compare(view.currentIndex, data.to)
+        }
+
+        // The same way, but slow: the user looks at the next page and does not want it
+        function test_shortSlowDragStays() {
+            let view = createTemporaryObject(pathPager, root, { currentIndex: 1 })
+            wait(400)
+            swipe(view, 200, 150, 10, 40)
+            wait(1000)
+            compare(view.currentIndex, 1)
+        }
+
+        // Far to the left, then quickly back: the user changed the decision
+        function test_turnedBackStays() {
+            let view = createTemporaryObject(pathPager, root, { currentIndex: 1 })
+            wait(400)
+            let t = touchEvent(view)
+            t.press(0, view, 300, 400).commit()
+            for (let x = 290; x >= 100; x -= 10) {
+                wait(8)
+                t.move(0, view, x, 400).commit()
+            }
+            for (let x = 110; x <= 200; x += 10) {
+                wait(8)
+                t.move(0, view, x, 400).commit()
+            }
+            t.release(0, view, 200, 400).commit()
+            wait(1000)
+            compare(view.currentIndex, 1)
+        }
+
+        // A finger that rests before the release is no flick
+        function test_restingFinger() {
+            let view = createTemporaryObject(pathPager, root, { currentIndex: 1 })
+            wait(400)
+            let t = touchEvent(view)
+            t.press(0, view, 200, 400).commit()
+            for (let x = 190; x >= 150; x -= 10) {
+                wait(8)
+                t.move(0, view, x, 400).commit()
+            }
+            wait(300)
+            t.release(0, view, 150, 400).commit()
+            wait(1000)
+            compare(view.currentIndex, 1)
+        }
+
+        function test_iconDragKeepsPage() {
+            let view = createTemporaryObject(pathPager, root, { currentIndex: 1 })
+            let icon = createTemporaryObject(iconComponent, view.currentItem.contentItem, { pagerItem: view })
+            wait(400)
+            view.travel = 0
+            view.lastOffset = view.offset
+            let t = touchEvent(view)
+            t.press(0, view, 200, 400).commit()
+            tryCompare(view, "interactive", false, 2000)
+            for (let x = 195; x >= 50; x -= 5) {
+                wait(8)
+                t.move(0, view, x, 400).commit()
+            }
+            verify(icon.x < 50, "icon x: " + icon.x)
+            t.release(0, view, 50, 400).commit()
+            wait(500)
+            compare(view.currentIndex, 1)
+            verify(view.travel < 0.01, "pages travelled: " + view.travel)
+
+            // The next swipe works again
+            swipe(view, 350, 100, 10, 8)
+            wait(500)
+            compare(view.currentIndex, 2)
         }
     }
 }

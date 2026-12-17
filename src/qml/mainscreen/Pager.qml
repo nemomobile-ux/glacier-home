@@ -35,44 +35,77 @@ PathView {
     // The home screen is turned by 90 or 270 degrees: the pages are beside each other along the y axis of the screen
     property bool turned: false
 
+    // Like offset, but it does not wrap at 0 and count
+    property real position: 0
+    onPositionChanged: offset = position
+
     // PathView takes over only mouse drags from its pages; a touch swipe needs this handler
     DragHandler {
-        property real startOffset: 0
+        property real startPosition: 0
+        property int startPage: 0
         property real lastX: 0
+        // The last moves of the finger, to tell a flick from a slow drag
+        property var moves: []
         target: null
         // The axes are the ones of the screen, the centroid is in the coordinates of the pager
         xAxis.enabled: !pager.turned
         yAxis.enabled: pager.turned
         acceptedDevices: PointerDevice.TouchScreen
         grabPermissions: PointerHandler.CanTakeOverFromItems
+
+        // Direction of a flick: -1 to the left, 1 to the right, 0 for a slow drag or a finger that rested
+        function flickDirection() {
+            const now = Date.now()
+            const recent = moves.filter(move => now - move.time < 100)
+            if (recent.length < 2) {
+                return 0
+            }
+            const first = recent[0]
+            const last = recent[recent.length - 1]
+            const pagesPerSecond = (last.x - first.x) / pager.width * 1000 / Math.max(1, last.time - first.time)
+            return Math.abs(pagesPerSecond) < 0.8 ? 0 : Math.sign(pagesPerSecond)
+        }
+
         onActiveChanged: {
             if (active) {
-                snapAnimation.stop()
-                startOffset = pager.offset
+                // A swipe during the animation counts from the page where the animation would end
+                if (snapAnimation.running) {
+                    snapAnimation.stop()
+                    startPage = snapAnimation.to
+                } else {
+                    pager.position = pager.offset
+                    startPage = Math.round(pager.position)
+                }
+                startPosition = pager.position
                 lastX = 0
+                moves = []
                 return
             }
-            let page = Math.round(startOffset)
-            if (lastX < -pager.width / 6) {
-                page = page - 1
-            } else if (lastX > pager.width / 6) {
-                page = page + 1
+            const flick = flickDirection()
+            let page = startPage
+            if (flick !== 0) {
+                // A flick back to the start cancels the swipe
+                if (flick === Math.sign(lastX)) {
+                    page += flick
+                }
+            } else if (Math.abs(lastX) > pager.width / 6) {
+                page += Math.sign(lastX)
             }
-            // offset wraps between 0 and count; start from the value that did not wrap
-            snapAnimation.from = startOffset + lastX / pager.width
+            snapAnimation.from = pager.position
             snapAnimation.to = page
             snapAnimation.start()
         }
         onActiveTranslationChanged: {
             lastX = centroid.position.x - centroid.pressPosition.x
-            pager.offset = startOffset + lastX / pager.width
+            moves = moves.slice(-9).concat({x: lastX, time: Date.now()})
+            pager.position = startPosition + lastX / pager.width
         }
     }
 
     NumberAnimation {
         id: snapAnimation
         target: pager
-        property: "offset"
+        property: "position"
         duration: 200
     }
 
