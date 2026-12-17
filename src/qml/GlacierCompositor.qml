@@ -563,8 +563,13 @@ Item {
             case "landscape-inverted":
                 return Qt.InvertedLandscapeOrientation
             default:
-                return sensorOrientation
+                return orientationFromSensor()
             }
+        }
+
+        // A device without an orientation sensor reports Qt.PrimaryOrientation, which is neither portrait nor landscape
+        function orientationFromSensor() {
+            return sensorOrientation === Qt.PrimaryOrientation ? Screen.primaryOrientation : sensorOrientation
         }
 
         function recalcOrientation() {
@@ -582,7 +587,7 @@ Item {
                 comp.screenOrientation = Qt.InvertedLandscapeOrientation
                 return
             default:
-                comp.screenOrientation = sensorOrientation
+                comp.screenOrientation = orientationFromSensor()
                 return
             }
         }
