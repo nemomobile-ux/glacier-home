@@ -103,7 +103,7 @@ Item {
                 width: parent.width - Theme.itemSpacingHuge
                 height: width
                 // isLaunching ends in LaunchWatcher (AppLauncher.qml)
-                enabled: modelData ? (modelData.object.type === LauncherModel.Application) ? modelData.object.isLaunching ? switcher.switchModel.getWindowIdForTitle(modelData.object.title) == 0 : false : false : false
+                enabled: modelData ? (modelData.object.type === LauncherModel.Application) ? modelData.object.isLaunching : false : false
             }
 
             Spinner {

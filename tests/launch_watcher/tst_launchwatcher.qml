@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "../../src/qml/applauncher"
 
-// LaunchWatcher with a fake LauncherItem and a fake compositor
+// LaunchWatcher with a fake LauncherItem, a fake compositor and a fake window model
 Item {
     id: root
 
@@ -20,6 +20,14 @@ Item {
         signal windowRaised(QtObject window)
     }
 
+    // The rules are in GlacierWindowModel, tested in glacier_window_model
+    QtObject {
+        id: fakeWindowModel
+        function belongsTo(window, app) {
+            return window.appId === "glacier-calc"
+        }
+    }
+
     Component {
         id: windowComponent
         QtObject {
@@ -32,6 +40,7 @@ Item {
         id: watcher
         app: fakeApp
         compositor: fakeCompositor
+        windowModel: fakeWindowModel
         failureTimeout: 200
     }
 
@@ -57,8 +66,7 @@ Item {
         function test_windowEndsLaunch_data() {
             return [
                 { tag: "same title", title: "Calculator", appId: "" },
-                { tag: "app_id = desktop file id", title: "Calc", appId: "org.example.calculator" },
-                { tag: "app_id = program name", title: "Calc", appId: "glacier-calc" }
+                { tag: "window of the app", title: "Calc", appId: "glacier-calc" }
             ]
         }
 

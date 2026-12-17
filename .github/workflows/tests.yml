@@ -12,7 +12,7 @@ jobs:
       package: lipstick-glacier-home
       # The test programs need libglacierapp, the QML tests qmltestrunner, QtTest and Nemo.Controls; the package build
       # needs none of them.
-      extra-packages: libglacierapp-devel qt6-declarative-tools qt6-declarative-imports qtquickcontrols-nemo
+      extra-packages: libglacierapp-devel qt6-declarative-tools qt6-declarative-imports qtquickcontrols-nemo cmake(Qt6Test)
       # Only QML tests (qmltestrunner), so no asan and valgrind blocks (see lipstick) yet.
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON

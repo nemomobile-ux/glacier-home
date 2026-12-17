@@ -104,6 +104,7 @@ Flickable{
         delegate: LaunchWatcher {
             app: model.object
             compositor: Lipstick.compositor
+            windowModel: switcher ? switcher.switchModel : null
             onLaunchFailed: {
                 launchFailedNotification.summary = qsTr("%1 did not show a window").arg(app.title)
                 launchFailedNotification.previewSummary = launchFailedNotification.summary
