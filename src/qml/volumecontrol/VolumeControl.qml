@@ -45,7 +45,10 @@ Rectangle{
 
     color: Theme.backgroundColor
 
-    property int pressedKey
+    // 0 if no key is pressed
+    property int pressedKey: 0
+    // 20 steps from silence to the maximum
+    readonly property int volumeStep: Math.max(1, Math.round(volumeControl.maximumVolume / 20))
     property bool upPress
     property bool downPress
     property bool ready: false
@@ -73,7 +76,7 @@ Rectangle{
             anchors{
                 verticalCenter: parent.verticalCenter
             }
-            source: if(volumeControl.volume == volumeControl.to) {
+            source: if(volumeControl.volume == volumeControl.maximumVolume) {
                         "image://theme/volume-up"
                     } else if(volumeControl.volume == 0) {
                         "image://theme/volume-off"
@@ -125,7 +128,7 @@ Rectangle{
 
             volumeChange()
             keyPressTimer.start()
-            maxMinTimer.start()
+            muteTimer.start()
             screenShotTimer.start()
 
             if (volumeControl.windowVisible) {
@@ -143,9 +146,9 @@ Rectangle{
 
         function onVolumeKeyReleased(key) {
             keyPressTimer.stop()
-            maxMinTimer.stop()
+            muteTimer.stop()
             screenShotTimer.stop()
-            volumeControlWindow.pressedKey = ""
+            volumeControlWindow.pressedKey = 0
 
             if(key == Qt.Key_VolumeUp) {
                 upPress = false;
@@ -192,13 +195,12 @@ Rectangle{
     }
 
     Timer{
-        id: maxMinTimer
+        id: muteTimer
         interval: 1900
         onTriggered: {
             if(!upPress || !downPress) {
-                if(volumeControlWindow.pressedKey == Qt.Key_VolumeUp) {
-                    volumeControl.volume = volumeSlider.maximumValue
-                } else if(volumeControlWindow.pressedKey == Qt.Key_VolumeDown) {
+                // Only down: a jump to the maximum could hurt with headphones
+                if(volumeControlWindow.pressedKey == Qt.Key_VolumeDown) {
                     volumeControl.volume = 0
                 }
             }
@@ -209,10 +211,10 @@ Rectangle{
     {
         if(volumeControlWindow.pressedKey == Qt.Key_VolumeUp) {
             //up volume
-            volumeControl.volume = volumeControl.volume+1
+            volumeControl.volume = Math.min(volumeControl.volume + volumeStep, volumeControl.maximumVolume)
 
         } else if(volumeControlWindow.pressedKey == Qt.Key_VolumeDown) {
-            volumeControl.volume = volumeControl.volume-1
+            volumeControl.volume = Math.max(volumeControl.volume - volumeStep, 0)
         }
     }
 }
