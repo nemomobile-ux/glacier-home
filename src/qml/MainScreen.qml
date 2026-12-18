@@ -385,7 +385,6 @@ Item {
         target: Lipstick.compositor
         function onWindowRemoved(window) {
             desktop.focus = true
-            switcher.switchModel.removeWindowForTitle(window.title)
         }
         function onDisplayOff() {
             desktop.displayOn = false;

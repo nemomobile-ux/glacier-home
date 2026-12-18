@@ -37,6 +37,7 @@ import Nemo.DBus
 import org.nemomobile.lipstick
 import org.nemomobile.glacier
 
+
 Item {
     id:searchList
     height: calculateHeight()
@@ -310,9 +311,10 @@ Item {
                 id:mouse
                 anchors.fill: parent
                 onClicked: if(action.type == "exec") {
-                               var winId = switcher.switchModel.getWindowIdForTitle(iconTitle)
-                               if (winId == 0 && !launcherModel.get(action.app_id).isLaunching) {
-                                   launcherModel.get(action.app_id).launchApplication()
+                               var app = launcherModel.get(action.app_id)
+                               var winId = switcher.switchModel.windowIdForApp(app)
+                               if (winId == 0 && !app.isLaunching) {
+                                   app.launchApplication()
                                } else {
                                    Lipstick.compositor.windowToFront(winId)
                                }

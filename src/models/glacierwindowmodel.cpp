@@ -30,33 +30,71 @@
 ****************************************************************************************/
 
 #include "glacierwindowmodel.h"
-#include "logging.h"
+#include <QStringList>
+#include <lipstickcompositor.h>
 
 GlacierWindowModel::GlacierWindowModel()
     : WindowModel()
 {
 }
 
-int GlacierWindowModel::getWindowIdForTitle(QString title)
-{
-    return m_titles.value(title, 0);
-}
-
 bool GlacierWindowModel::approveWindow(LipstickCompositorWindow* window)
 {
-    bool accepted = window->isInProcess() == false
+    return window->isInProcess() == false
         && window->category() != QLatin1String("overlay")
         && window->category() != QLatin1String("cover")
         && window->title() != QLatin1String("maliit-server")
         && window->title() != QLatin1String("maliit6-server");
-    if (accepted) {
-        m_titles.insert(window->title(), window->windowId());
-    }
-    return accepted;
 }
 
-void GlacierWindowModel::removeWindowForTitle(QString title)
+bool GlacierWindowModel::belongsTo(QObject* window, LauncherItem* app) const
 {
-    qCDebug(lcGlacierHomeCoreLog) << "Removing window: " + title;
-    m_titles.remove(title);
+    LipstickCompositorWindow* compositorWindow = qobject_cast<LipstickCompositorWindow*>(window);
+    if (compositorWindow == nullptr || app == nullptr) {
+        return false;
+    }
+    return matchesApp(compositorWindow->appId(), compositorWindow->title(),
+        app->title(), app->fileID(), app->exec());
+}
+
+bool GlacierWindowModel::matchesApp(const QString& windowAppId, const QString& windowTitle,
+    const QString& appTitle, const QString& appFileId, const QString& appExec)
+{
+    if (windowAppId.isEmpty()) {
+        return windowTitle == appTitle;
+    }
+    QString desktopName = appFileId;
+    if (desktopName.endsWith(QLatin1String(".desktop"))) {
+        desktopName.chop(8);
+    }
+    if (windowAppId == desktopName) {
+        return true;
+    }
+    // The program can be behind others: "env NAME=value /usr/bin/program"
+    const QStringList words = appExec.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    for (const QString& word : words) {
+        if (word.startsWith(QLatin1Char('-'))) {
+            continue;
+        }
+        QString program = word.section(QLatin1Char('/'), -1);
+        if (windowAppId == program || windowAppId.endsWith(QLatin1Char('.') + program)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int GlacierWindowModel::windowIdForApp(LauncherItem* app) const
+{
+    LipstickCompositor* compositor = LipstickCompositor::instance();
+    if (compositor == nullptr) {
+        return 0;
+    }
+    for (int i = 0; i < itemCount(); i++) {
+        int id = windowId(i);
+        if (belongsTo(compositor->windowForId(id), app)) {
+            return id;
+        }
+    }
+    return 0;
 }

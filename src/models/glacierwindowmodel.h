@@ -31,6 +31,7 @@
 
 #ifndef GLACIERWINDOWMODEL_H
 #define GLACIERWINDOWMODEL_H
+#include <launcheritem.h>
 #include <lipstickcompositorwindow.h>
 #include <windowmodel.h>
 class LipstickCompositorWindow;
@@ -41,11 +42,15 @@ class Q_DECL_EXPORT GlacierWindowModel : public WindowModel {
 public:
     explicit GlacierWindowModel();
     bool approveWindow(LipstickCompositorWindow* window);
-    Q_INVOKABLE int getWindowIdForTitle(QString title);
-    Q_INVOKABLE void removeWindowForTitle(QString title);
 
-private:
-    QHash<QString, int> m_titles;
+    // Whether window (a LipstickCompositorWindow) is a window of app
+    Q_INVOKABLE bool belongsTo(QObject* window, LauncherItem* app) const;
+    // The app ID of a window is the name of the desktop file, or the program, for Qt apps also after a reversed domain.
+    // Titles are no unique names: two apps can have a window called "Contacts". They count only without an app ID.
+    static bool matchesApp(const QString& windowAppId, const QString& windowTitle,
+        const QString& appTitle, const QString& appFileId, const QString& appExec);
+    // The window ID of app, or 0 without a window
+    Q_INVOKABLE int windowIdForApp(LauncherItem* app) const;
 };
 
 #endif // GLACIERWINDOWMODEL_H

@@ -31,6 +31,8 @@ QtObject {
     property var app
     // Lipstick.compositor
     property var compositor
+    // GlacierWindowModel, decides which windows belong to the app
+    property var windowModel
     // Time from the tap to launchFailed(), in milliseconds. The browser needs about 20 s on the PinePhone.
     property int failureTimeout: 30000
 
@@ -40,9 +42,7 @@ QtObject {
         if (!failureTimer.running) {
             return
         }
-        var program = app.exec.split(" ")[0].split("/").pop()
-        if (window.title == app.title || window.appId == app.fileID.replace(/\.desktop$/, "")
-                || window.appId == program) {
+        if (window.title == app.title || (windowModel && windowModel.belongsTo(window, app))) {
             failureTimer.stop()
             app.isLaunching = false
         }

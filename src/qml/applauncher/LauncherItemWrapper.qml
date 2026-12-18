@@ -29,6 +29,7 @@ import Nemo
 import Nemo.Controls
 import org.nemomobile.lipstick
 
+
 MouseArea {
     id: launcherItem
 
@@ -62,7 +63,7 @@ MouseArea {
     onClicked: function(mouse) {
         // TODO: disallow if close mode enabled
         if (modelData.object.type !== LauncherModel.Folder) {
-            var winId = switcher.switchModel.getWindowIdForTitle(modelData.object.title)
+            var winId = switcher.switchModel.windowIdForApp(modelData.object)
 
             if (winId == 0 && !modelData.object.isLaunching) {
                 var globalPosition = mapToGlobal(mouse.x, mouse.y)
