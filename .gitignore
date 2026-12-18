@@ -19,7 +19,7 @@ CMakeCache.txt
 *.qm
 *.cmake
 CMakeFiles
-lipstick
+src/lipstick
 lipstick_autogen
 prefix.sh
 install_manifest.txt
