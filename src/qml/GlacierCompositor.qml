@@ -65,6 +65,25 @@ Item {
         }
     }
 
+    Connections {
+        target: LipstickSettings
+        function onLockscreenVisibleChanged() {
+            if (!comp) {
+                return
+            }
+            if (LipstickSettings.lockscreenVisible) {
+                // Also when the lock comes without the display going off
+                if (comp.appActive && comp.topmostWindow !== comp.topmostAlarmWindow) {
+                    comp.setCurrentWindow(comp.topmostWindow)
+                }
+            } else if (comp.windowAfterUnlock) {
+                let w = comp.windowAfterUnlock
+                comp.windowAfterUnlock = null
+                comp.setCurrentWindow(w)
+            }
+        }
+    }
+
     Connections{
         target: mceConnect
         function onRebootDialogVisibleChanged() {
@@ -389,6 +408,8 @@ Item {
         // The application window that was most recently topmost
         property Item topmostApplicationWindow
         property Item topmostAlarmWindow: null
+        // A window that came forward while the lock screen was visible; shown after unlocking
+        property Item windowAfterUnlock: null
 
         property Item gestureArea: gestureArea
         property var lastClick: []
@@ -428,6 +449,13 @@ Item {
             
             if (isInputMethodWindow(w.window))
                 return
+
+            // The lock screen is part of the home window: an app on top of it would leave nothing to draw and no way
+            // to unlock. Only an alarm may cover the lock screen.
+            if (LipstickSettings.lockscreenVisible && w !== homeWindow && w !== topmostAlarmWindow) {
+                windowAfterUnlock = w
+                w = homeWindow
+            }
 
             topmostWindow = w
 
@@ -541,6 +569,9 @@ Item {
             console.log("Compositor: Window removed \"" + window.title + "\""
                         + " category: " + window.category)
             var w = window.userData
+            if (w && comp.windowAfterUnlock == w) {
+                comp.windowAfterUnlock = null
+            }
             if (w && comp.topmostAlarmWindow == w) {
                 comp.topmostAlarmWindow = null
                 setCurrentWindow(comp.homeWindow)
