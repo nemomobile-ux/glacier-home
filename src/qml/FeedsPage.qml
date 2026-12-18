@@ -64,7 +64,8 @@ Item {
 
         Label {
             id: displayDayOfWeek
-            text: Qt.formatDateTime(wallClock.time, "dddd, MMMM d")
+            //: Date pattern of QLocale::toString(), without the year: dddd = day name, MMMM = month name
+            text: Qt.locale().toString(wallClock.time, qsTr("dddd, MMMM d"))
             color: Theme.textColor
             font.pixelSize: Theme.fontSizeLarge
             anchors {
