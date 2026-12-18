@@ -57,6 +57,7 @@ Item {
 
     Text {
         id: dateDisplay
+        objectName: "dateDisplay"
 
         font.pixelSize: Theme.fontSizeSmall
         font.capitalization: Font.AllUppercase
@@ -68,7 +69,8 @@ Item {
             bottomMargin: -Theme.itemSpacingHuge
         }
 
-        text: Qt.formatDateTime(wallClock.time, "<b>ddd</b>, MMM d")
+        //: Date pattern of QLocale::toString(), without the year: ddd = short day name, MMM = short month name
+        text: Qt.locale().toString(wallClock.time, qsTr("<b>ddd</b>, MMM d"))
         style: Text.Raised;
         styleColor: Theme.backgroundColor
     }

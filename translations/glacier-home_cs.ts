@@ -344,4 +344,20 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>FeedsPage</name>
+    <message>
+        <location filename="../src/qml/FeedsPage.qml" line="68"/>
+        <source>dddd, MMMM d</source>
+        <translation>dddd d. MMMM</translation>
+    </message>
+</context>
+<context>
+    <name>LockscreenClock</name>
+    <message>
+        <location filename="../src/qml/lockscreen/LockscreenClock.qml" line="72"/>
+        <source>&lt;b&gt;ddd&lt;/b&gt;, MMM d</source>
+        <translation>&lt;b&gt;ddd&lt;/b&gt; d. MMMM</translation>
+    </message>
+</context>
 </TS>
