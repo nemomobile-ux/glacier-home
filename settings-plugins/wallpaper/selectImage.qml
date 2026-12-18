@@ -59,6 +59,16 @@ Page {
         }
     }
 
+    Label {
+        anchors.centerIn: parent
+        width: parent.width - 2 * Theme.itemSpacingLarge
+        visible: !gallery.loading && gallery.count === 0
+        wrapMode: Text.Wrap
+        horizontalAlignment: Text.AlignHCenter
+        text: gallery.error ? qsTr("The list of pictures cannot be read.")
+                            : qsTr("No pictures found. Put pictures in the Pictures folder.")
+    }
+
     Component.onCompleted: {
         gallery.createFilter(gallery, "imagesfilter", "GalleryStartsWithFilter", "mimeType", "image/")
     }
