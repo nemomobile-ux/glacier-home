@@ -1,0 +1,3 @@
+module Glacier.Controls.Settings
+SettingsColumn 1.0 SettingsColumn.qml
+RightCheckBox 1.0 RightCheckBox.qml

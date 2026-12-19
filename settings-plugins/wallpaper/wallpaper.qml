@@ -47,6 +47,17 @@ Page {
         defaultValue: "file:///usr/share/glacier-home/qml/images/graphics-wallpaper-home.jpg"
     }
 
+    // The picker uses the QML API of glacier-gallery. When that fails to load, a push does nothing, so say why.
+    function openImagePicker(valueKey) {
+        var picker = Qt.createComponent(Qt.resolvedUrl("selectImage.qml"))
+        if (picker.status !== Component.Ready) {
+            console.warn("Cannot open the image picker:", picker.errorString())
+            pickerError.visible = true
+            return
+        }
+        pageStack.push(picker, {valueKey: valueKey})
+    }
+
     SettingsColumn{
         id: wallpaperSettings
         spacing: Theme.itemSpacingLarge
@@ -81,7 +92,7 @@ Page {
 
                 MouseArea{
                     anchors.fill: parent
-                    onClicked: pageStack.push("file:///usr/share/glacier-settings/plugins/wallpaper/selectImage.qml",{valueKey: "/home/glacier/homeScreen/wallpaperImage"})
+                    onClicked: wallpaperSettingsPage.openImagePicker("/home/glacier/homeScreen/wallpaperImage")
                     onPressAndHold: homeWallpaperImage.value = homeWallpaperImage.defaultValue
                 }
             }
@@ -112,9 +123,17 @@ Page {
 
             MouseArea{
                 anchors.fill: parent
-                onClicked: pageStack.push("/usr/share/glacier-settings/plugins/wallpaper/selectImage.qml",{valueKey: "/home/glacier/lockScreen/wallpaperImage"})
+                onClicked: wallpaperSettingsPage.openImagePicker("/home/glacier/lockScreen/wallpaperImage")
                 onPressAndHold: lockScreenWallpaperImage.value = lockScreenWallpaperImage.defaultValue
             }
+        }
+
+        Label {
+            id: pickerError
+            width: parent.width
+            visible: false
+            wrapMode: Text.Wrap
+            text: qsTr("Pictures cannot be shown: the image picker needs the Gallery app (glacier-gallery).")
         }
     }
 }
