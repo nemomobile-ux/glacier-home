@@ -42,6 +42,20 @@ Page {
         defaultValue: true
     }
 
+    // Used only when the search panel is not always shown
+    ConfigurationValue {
+        id: showSearchOnPull
+        key: "/home/glacier/appLauncher/showSearchOnPull"
+        defaultValue: true
+    }
+
+    ListModel {
+        id: searchModeModel
+        ListElement { name: qsTr("Always") }
+        ListElement { name: qsTr("On pull down") }
+        ListElement { name: qsTr("Never") }
+    }
+
     ConfigurationValue {
         id: infinityPager
         key: "/home/glacier/homeScreen/infinityPager"
@@ -52,6 +66,10 @@ Page {
         id: windowAnimation
         key: "/home/glacier/homeScreen/windowAnimation"
         defaultValue: true
+    }
+
+    Component.onCompleted: {
+        searchModeRoller.currentIndex = alwaysShowSearch.value ? 0 : (showSearchOnPull.value ? 1 : 2)
     }
 
     SettingsColumn{
@@ -66,11 +84,27 @@ Page {
             label: qsTr("Enable windowed mode");
         }
 
-        RightCheckBox{
-            id: alwaysShowSearchCheck
-            checked: alwaysShowSearch.value
-            onClicked: alwaysShowSearch.value = checked
-            label: qsTr("Always show search panel");
+        GlacierRoller {
+            id: searchModeRoller
+            width: parent.width
+            clip: true
+            label: qsTr("Show search panel")
+            model: searchModeModel
+            delegate: GlacierRollerItem {
+                Text {
+                    height: searchModeRoller.itemHeight
+                    verticalAlignment: Text.AlignVCenter
+                    text: name
+                    color: Theme.textColor
+                    font.pixelSize: Theme.fontSizeMedium
+                    font.bold: (searchModeRoller.activated && searchModeRoller.currentIndex === index)
+                }
+            }
+            onCurrentIndexChanged: {
+                alwaysShowSearch.value = currentIndex === 0
+                // The launcher can hide an "always" panel; then it comes back on pull
+                showSearchOnPull.value = currentIndex !== 2
+            }
         }
 
         RightCheckBox{

@@ -57,6 +57,13 @@ Flickable{
         }
     }
 
+    // Used when the search panel is not always shown: false means never, true means on pull down
+    ConfigurationValue {
+        id: showSearchOnPull
+        key: "/home/glacier/appLauncher/showSearchOnPull"
+        defaultValue: true
+    }
+
     LauncherFolderModel{
         id: launcherModel
 
@@ -219,7 +226,7 @@ Flickable{
             }
 
             onContentYChanged: {
-                if( contentY < -Theme.itemHeightHuge && alwaysShowSearch.value == false ) {
+                if( contentY < -Theme.itemHeightHuge && !alwaysShowSearch.value && showSearchOnPull.value ) {
                     searchListView.visible = true
                     searchListView.searchField.forceActiveFocus()
                     searchListViewTimer.running = true
