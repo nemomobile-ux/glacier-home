@@ -385,6 +385,9 @@ Item {
         // True if the home window is the topmost window
         homeActive: topmostWindow == comp.homeWindow
         property bool appActive: !homeActive
+        // Lipstick reports the process of this window to mce; with an app on top mce does not
+        // treat the Esc key as the power key
+        topmostWindowId: appActive && topmostWindow && topmostWindow.window ? topmostWindow.window.windowId : 0
 
         // The application window that was most recently topmost
         property Item topmostApplicationWindow
