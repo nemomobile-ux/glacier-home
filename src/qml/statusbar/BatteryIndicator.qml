@@ -44,6 +44,9 @@ StatusbarItem {
     iconSize: statusbarRight.height*2
     iconSizeHeight: statusbarRight.height
 
+    // MCE reports -1 when the device has no battery (VM, desktop)
+    visible: batteryChargePercentage.valid && batteryChargePercentage.percent >= 0
+
     MceBatteryLevel {
         id: batteryChargePercentage
 

@@ -1,0 +1,6 @@
+module Nemo.Mce
+singleton MceTestState 1.0 MceTestState.qml
+MceBatteryLevel 1.0 MceBatteryLevel.qml
+MceChargerState 1.0 MceChargerState.qml
+MceCableState 1.0 MceCableState.qml
+MceBatteryStatus 1.0 MceBatteryStatus.qml
