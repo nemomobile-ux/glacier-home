@@ -28,11 +28,13 @@ import Nemo
 import Nemo.Controls
 
 import org.nemomobile.lipstick
+import Nemo.Configuration
 // Feeds page:
 // the place for an event feed.
 
 import "feedspage"
 import "notifications"
+import "widgets"
 
 Item {
     id: feedsPage
@@ -107,6 +109,13 @@ Item {
             width: parent.width
             spacing: Theme.itemSpacingSmall
 
+            WidgetArea {
+                width: parent.width
+                place: "feed"
+                order: feedWidgets.value
+                spacing: Theme.itemSpacingSmall
+            }
+
             Repeater {
                 model: NotificationListModel {
                     id: notifmodel
@@ -128,6 +137,12 @@ Item {
                 }
             }
         }
+    }
+
+    // Ids of the widgets in their order; unset: all installed widgets
+    ConfigurationValue {
+        id: feedWidgets
+        key: "/home/glacier/feedsPage/widgets"
     }
 
     Timer {

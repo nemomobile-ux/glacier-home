@@ -42,6 +42,7 @@ import Nemo.Configuration
 
 import "notifications"
 import "lockscreen"
+import "widgets"
 
 Item {
     id: lockScreen
@@ -77,6 +78,12 @@ Item {
         id: showNotifiBody
         key: "/home/glacier/lockScreen/showNotifiBody"
         defaultValue: false
+    }
+
+    // Ids of the widgets in their order; unset: all installed widgets
+    ConfigurationValue {
+        id: lockScreenWidgets
+        key: "/home/glacier/lockScreen/widgets"
     }
 
     /**
@@ -393,6 +400,18 @@ Item {
         }
 
         spacing: Theme.itemSpacingLarge
+
+        WidgetArea {
+            width: parent.width
+            place: "lockscreen"
+            order: lockScreenWidgets.value
+            limit: 2
+            spacing: Theme.itemSpacingLarge
+            showPrivateData: showNotifiBody.value
+            backgroundColor: Theme.backgroundColor
+            backgroundOpacity: 0.5
+            backgroundRadius: Theme.itemSpacingSmall
+        }
 
         Repeater {
             model: NotificationListModel{
