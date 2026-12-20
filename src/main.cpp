@@ -39,6 +39,7 @@
 
 #include "models/controlcenterbuttonsmodel.h"
 #include "models/glacierwindowmodel.h"
+#include "models/homescreenappmodel.h"
 #include "models/searchmodel.h"
 #include "swipedetector.h"
 
@@ -151,6 +152,7 @@ int main(int argc, char** argv)
     qmlRegisterType<MceConnect>("org.nemomobile.glacier", 1, 0, "GlacierMceConnect");
     qmlRegisterType<ControlCenterButtonsModel>("org.nemomobile.glacier", 1, 0, "ControlCenterButtonsModel");
     qmlRegisterType<SearchModel>("org.nemomobile.glacier", 1, 0, "GlacierSearchModel");
+    qmlRegisterType<HomescreenAppModel>("org.nemomobile.glacier", 1, 0, "HomescreenAppModel");
 
     SwipeDetector* swipeDetector = new SwipeDetector(&app);
     qmlRegisterSingletonInstance("org.nemomobile.glacier", 1, 0, "SwipeDetector", swipeDetector);
