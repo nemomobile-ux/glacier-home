@@ -60,6 +60,143 @@ Item {
         defaultValue: false
     }
 
+    HomescreenAppModel {
+        id: homescreenModel
+    }
+
+    property var dockApps: homescreenModel.dockApps()
+
+    Connections {
+        target: homescreenModel
+        function onDockAppsChanged() {
+            desktop.dockApps = homescreenModel.dockApps()
+        }
+    }
+
+    function dockBaseName(desktopFile) {
+        var name = String(desktopFile)
+        var parts = name.split("/")
+        return parts[parts.length - 1]
+    }
+
+    function saveDockApps(apps) {
+        var current = homescreenModel.dockApps()
+        for (var i = current.length - 1; i >= 0; --i) {
+            homescreenModel.removeDockApp(current[i])
+        }
+        for (var j = 0; j < apps.length; ++j) {
+            homescreenModel.addDockApp(apps[j])
+        }
+        desktop.dockApps = homescreenModel.dockApps()
+    }
+
+    function addDockApp(desktopFile) {
+        homescreenModel.addDockApp(desktopFile)
+        desktop.dockApps = homescreenModel.dockApps()
+    }
+
+    function removeDockApp(desktopFile) {
+        homescreenModel.removeDockApp(desktopFile)
+        desktop.dockApps = homescreenModel.dockApps()
+    }
+
+    function moveDockApp(fromIndex, toIndex) {
+        homescreenModel.moveDockApp(fromIndex, toIndex)
+        desktop.dockApps = homescreenModel.dockApps()
+    }
+
+    function firstFreeDesktopCell() {
+        var cols = 4
+        var rows = 6
+        var occupied = {}
+        var apps = homescreenModel.desktopApps()
+        for (var i = 0; i < apps.length; ++i) {
+            if (apps[i].page === 0 && apps[i].itemType !== "widget") {
+                occupied[apps[i].gridX + "," + apps[i].gridY] = true
+            }
+        }
+        for (var y = 0; y < rows; ++y) {
+            for (var x = 0; x < cols; ++x) {
+                if (!occupied[x + "," + y]) {
+                    return { "gridX": x, "gridY": y, "page": 0 }
+                }
+            }
+        }
+        return { "gridX": 0, "gridY": 0, "page": 0 }
+    }
+
+    function moveDockAppToDesktop(desktopFile, dropX, dropY) {
+        var name = dockBaseName(desktopFile)
+        removeDockApp(name)
+
+        var cols = 4
+        var rows = 6
+        var gridX = Math.floor((dropX / appDock.width) * cols)
+        if (gridX < 0) {
+            gridX = 0
+        }
+        if (gridX > cols - 1) {
+            gridX = cols - 1
+        }
+
+        var desktopTop = statusbar.height + Theme.itemSpacingLarge
+        var desktopBottom = desktop.height - ((desktop.width / 4) * 0.58 + Theme.itemSpacingLarge * 3)
+        var desktopH = desktopBottom - desktopTop
+        var screenY = appDock.y + dropY
+        var gridY = Math.floor(((screenY - desktopTop) / desktopH) * rows)
+        if (gridY < 0) {
+            gridY = 0
+        }
+        if (gridY > rows - 1) {
+            gridY = rows - 1
+        }
+
+        var occupied = {}
+        var apps = homescreenModel.desktopApps()
+        for (var i = 0; i < apps.length; ++i) {
+            if (apps[i].page === 0 && apps[i].itemType !== "widget") {
+                occupied[apps[i].gridX + "," + apps[i].gridY] = true
+            }
+        }
+
+        if (occupied[gridX + "," + gridY]) {
+            var found = false
+            for (var radius = 1; radius < Math.max(cols, rows) && !found; ++radius) {
+                var candidates = [
+                    { x: gridX, y: gridY - radius },
+                    { x: gridX, y: gridY + radius },
+                    { x: gridX - radius, y: gridY },
+                    { x: gridX + radius, y: gridY }
+                ]
+                for (var c = 0; c < candidates.length; ++c) {
+                    var cx = candidates[c].x
+                    var cy = candidates[c].y
+                    if (cx >= 0 && cx < cols && cy >= 0 && cy < rows && !occupied[cx + "," + cy]) {
+                        gridX = cx
+                        gridY = cy
+                        found = true
+                        break
+                    }
+                }
+            }
+        }
+
+        homescreenModel.addDesktopApp(name, gridX, gridY, 0)
+    }
+
+    function moveDesktopAppToDock(desktopFile) {
+        var name = dockBaseName(desktopFile)
+        homescreenModel.removeDesktopApp(name)
+        homescreenModel.addDockApp(name)
+        desktop.dockApps = homescreenModel.dockApps()
+    }
+
+    function addAppToHomeScreen(desktopFile) {
+        var name = dockBaseName(desktopFile)
+        var cell = firstFreeDesktopCell()
+        homescreenModel.addDesktopApp(name, cell.gridX, cell.gridY, cell.page)
+    }
+
     ConfigurationValue {
         id: forceLocking
         key: "/home/glacier/homeScreen/forceLocking"
@@ -246,11 +383,18 @@ Item {
     ObjectModel {
         id: visualItemsModel
 
-        AppLauncher {
-            id: launcher
+        HomeDesktop {
+            id: homeDesktop
             width: pager.width
             height: pager.height
+            launcherModel: launcher.launcherFolderModel
+            homescreenModel: homescreenModel
             switcher: switcher
+            dockTopY: appDock.y
+            onOpenAppDrawer: appDrawer.open()
+            onIconDragStarted: SwipeDetector.enabled = false
+            onIconDragEnded: SwipeDetector.enabled = true
+            onMoveIconToDock: function(desktopFile) { desktop.moveDesktopAppToDock(desktopFile) }
         }
         AppSwitcher {
             id: switcher
@@ -376,6 +520,182 @@ Item {
         }
     }
 
+    AppDock {
+        id: appDock
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+            leftMargin: Theme.itemSpacingLarge
+            rightMargin: Theme.itemSpacingLarge
+            bottomMargin: Theme.itemSpacingLarge
+        }
+        launcherModel: launcher.launcherFolderModel
+        dockApps: desktop.dockApps
+        z: 20
+        visible: !appDrawer.opened
+        onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }
+        onMoveRequested: function(fromIndex, toIndex) { desktop.moveDockApp(fromIndex, toIndex) }
+        onOrderChanged: function(apps) { desktop.saveDockApps(apps) }
+        onAppDraggedOut: function(desktopFile, x, y) { desktop.moveDockAppToDesktop(desktopFile, x, y) }
+        onDragStarted: SwipeDetector.enabled = false
+        onDragEnded: SwipeDetector.enabled = true
+    }
+
+    Item {
+        id: appDrawer
+        anchors.fill: parent
+        z: 150
+        visible: drawerContainer.y > -parent.height && drawerContainer.y < parent.height
+        property bool opened: false
+        property bool openFromTop: false
+
+        function open(fromTop) {
+            openFromTop = (fromTop === true)
+            opened = true
+        }
+        function close(fromTop) {
+            if (fromTop !== undefined) {
+                openFromTop = (fromTop === true)
+            }
+            opened = false
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: "#000000"
+            opacity: 1.0 - (Math.abs(drawerContainer.y) / Math.max(1, appDrawer.height)) * 0.6
+            visible: Math.abs(drawerContainer.y) < appDrawer.height
+        }
+
+        Item {
+            id: drawerContainer
+            width: parent.width
+            height: parent.height
+            y: appDrawer.opened ? 0 : (appDrawer.openFromTop ? -parent.height : parent.height)
+
+            Behavior on y {
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            }
+
+            Item {
+                id: drawerBlurLayer
+                anchors.fill: parent
+
+                ShaderEffectSource {
+                    id: drawerWallpaperSource
+                    anchors.fill: parent
+                    sourceItem: typeof backgroundLayer !== "undefined" ? backgroundLayer : (typeof wallpaper !== "undefined" ? wallpaper : null)
+                    sourceRect: Qt.rect(0, 0, drawerContainer.width, drawerContainer.height)
+                    hideSource: false
+                    smooth: true
+                    visible: false
+                }
+
+                ShaderEffect {
+                    id: drawerBlurH
+                    anchors.fill: parent
+                    property var source: drawerWallpaperSource
+                    property size pixelSize: Qt.size(4.0 / Math.max(1, width), 4.0 / Math.max(1, height))
+                    fragmentShader: "mainscreen/shadeblur_h.frag.qsb"
+                    visible: false
+                }
+
+                ShaderEffectSource {
+                    id: drawerBlurHSource
+                    anchors.fill: parent
+                    sourceItem: drawerBlurH
+                    hideSource: false
+                    smooth: true
+                    visible: false
+                    live: appDrawer.visible
+                }
+
+                ShaderEffect {
+                    id: drawerBlurV
+                    anchors.fill: parent
+                    property var source: drawerBlurHSource
+                    property size pixelSize: Qt.size(4.0 / Math.max(1, width), 4.0 / Math.max(1, height))
+                    fragmentShader: "mainscreen/shadeblur_v.frag.qsb"
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Qt.rgba(0.02, 0.02, 0.04, 0.55)
+                }
+            }
+
+            AppLauncher {
+                id: launcher
+                anchors.fill: parent
+                switcher: switcher
+                dockApps: desktop.dockApps
+                onCloseDrawer: appDrawer.close()
+                onAddToDock: function(desktopFile) { desktop.addDockApp(desktopFile) }
+                onRemoveFromDock: function(desktopFile) { desktop.removeDockApp(desktopFile) }
+                onAddToHomeScreen: function(desktopFile) { desktop.addAppToHomeScreen(desktopFile) }
+            }
+        }
+
+        MouseArea {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: statusbar.height
+            enabled: appDrawer.opened
+            onClicked: appDrawer.close()
+        }
+    }
+
+    property bool suppressDrawerSwipe: false
+
+    Timer {
+        id: suppressDrawerSwipeTimer
+        interval: 400
+        repeat: false
+        onTriggered: desktop.suppressDrawerSwipe = false
+    }
+
+    Connections {
+        target: notificationShade
+        function onStageChanged() {
+            if (notificationShade.stage === 0) {
+                desktop.suppressDrawerSwipe = true
+                suppressDrawerSwipeTimer.restart()
+            }
+        }
+    }
+
+    Connections {
+        target: SwipeDetector
+
+        function onSwipeDetected(direction) {
+            if (desktop.suppressDrawerSwipe) {
+                return
+            }
+            if (notificationShade.panelOpen) {
+                return
+            }
+            if (LipstickSettings.lockscreenVisible) {
+                return
+            }
+
+            if (appDrawer.opened) {
+                if (direction === SwipeDetector.Up || direction === SwipeDetector.Down) {
+                    appDrawer.close(direction === SwipeDetector.Down)
+                }
+                return
+            }
+
+            if (direction === SwipeDetector.Up || direction === SwipeDetector.Down) {
+                var currentItem = pager.item ? pager.item.currentItem : null
+                if (currentItem === homeDesktop && desktop.displayOn) {
+                    appDrawer.open(direction === SwipeDetector.Up)
+                }
+            }
+        }
+    }
+
     NotificationShade {
         id: notificationShade
         anchors.fill: parent
@@ -414,6 +734,8 @@ Item {
 
         onReleased: function(mouse) {
             if (dragging) {
+                desktop.suppressDrawerSwipe = true
+                suppressDrawerSwipeTimer.restart()
                 notificationShade.endDrag()
             } else {
                 notificationShade.toggle()
@@ -422,6 +744,8 @@ Item {
 
         onCanceled: {
             if (dragging) {
+                desktop.suppressDrawerSwipe = true
+                suppressDrawerSwipeTimer.restart()
                 notificationShade.endDrag()
             }
         }
