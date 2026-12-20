@@ -52,6 +52,12 @@ Item {
         defaultValue: false
     }
 
+    ConfigurationValue {
+        id: shadeOnLockscreen
+        key: "/home/glacier/homeScreen/shadeOnLockscreen"
+        defaultValue: 1
+    }
+
     Connections {
         target: comp ? comp.quickWindow : null
         function onActiveFocusItemChanged() {
@@ -137,6 +143,41 @@ Item {
         }
 
         Item {
+            id: shadeBlurOverlay
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: comp ? comp.shadePanelHeight : 0
+            visible: height > 0 && comp && comp.appActive
+            z: 3
+            clip: true
+
+            ShaderEffectSource {
+                id: compBlurSource
+                sourceItem: appLayer
+                sourceRect: Qt.rect(0, 0, shadeBlurOverlay.width, shadeBlurOverlay.height)
+                smooth: true
+                visible: false
+                hideSource: false
+                live: shadeBlurOverlay.visible
+                textureSize: Qt.size(Math.max(1, Math.round(shadeBlurOverlay.width / 12)), Math.max(1, Math.round(shadeBlurOverlay.height / 12)))
+            }
+
+            ShaderEffectSource {
+                anchors.fill: parent
+                sourceItem: compBlurSource
+                smooth: true
+                live: shadeBlurOverlay.visible
+                hideSource: false
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0.05, 0.05, 0.07, 0.30)
+            }
+        }
+
+        Item {
             id: notificationLayer
             z: 6
         }
@@ -214,22 +255,28 @@ Item {
                     cancelAnimation.start()
                 }
             } else if (comp.homeActive){
-                if (gestureArea.progress >= lockThreshold) {
+                if (LipstickSettings.lockscreenVisible === true) {
+                    if (gestureArea.progress >= lockThreshold) {
+                        if (gesture == "down" && shadeOnLockscreen.value !== 0) {
+                            // Shade handles this gesture on lockscreen
+                            cancelAnimation.start()
+                        } else {
+                            lockAnimation.start()
 
-                    lockAnimation.start()
-
-                    if (gesture == "down") {
-                        // swipe down on lockscreen to turn off display
-                        if (LipstickSettings.lockscreenVisible === true) {
-                            LipstickSettings.lockScreen(true)
-                            comp.setDisplayOff()
+                            if (gesture == "down") {
+                                // swipe down on lockscreen to turn off display
+                                LipstickSettings.lockScreen(true)
+                                comp.setDisplayOff()
+                            } else if (gesture == "up" && DeviceLock.state !== DeviceLock.Locked) {
+                                // Unlocks if no security code required
+                                LipstickSettings.lockscreenVisible = false
+                            }
                         }
-                    }
-                    // Unlocks if no security code required
-                    else if (DeviceLock.state !== DeviceLock.Locked && LipstickSettings.lockscreenVisible === true) {
-                        LipstickSettings.lockscreenVisible = false
+                    } else {
+                        cancelAnimation.start()
                     }
                 } else {
+                    // Home active, no lockscreen: home handles downward gesture (notification shade)
                     cancelAnimation.start()
                 }
             }
@@ -415,6 +462,7 @@ Item {
         property Item windowAfterUnlock: null
 
         property Item gestureArea: gestureArea
+        property real shadePanelHeight: 0
         property var lastClick: []
 
         function setClickCoordinate(coord) {
