@@ -37,12 +37,6 @@ Item {
         defaultValue: 1
     }
 
-    ConfigurationValue {
-        id: shadeBlurEnabled
-        key: "/home/glacier/homeScreen/shadeBlur"
-        defaultValue: true
-    }
-
     DisplaySettings {
         id: displaySettings
     }
@@ -162,7 +156,7 @@ Item {
         Item {
             id: blurLayer
             anchors.fill: parent
-            visible: shadeBlurEnabled.value
+            visible: true
 
             ShaderEffectSource {
                 id: wallpaperSource
