@@ -68,8 +68,22 @@ Page {
         defaultValue: true
     }
 
+    ConfigurationValue {
+        id: shadeOnLockscreen
+        key: "/home/glacier/homeScreen/shadeOnLockscreen"
+        defaultValue: 1
+    }
+
+    ListModel {
+        id: shadeLockscreenModel
+        ListElement { name: qsTr("Never") }
+        ListElement { name: qsTr("Notifications only") }
+        ListElement { name: qsTr("Full") }
+    }
+
     Component.onCompleted: {
         searchModeRoller.currentIndex = alwaysShowSearch.value ? 0 : (showSearchOnPull.value ? 1 : 2)
+        shadeOnLockscreenRoller.currentIndex = shadeOnLockscreen.value
     }
 
     SettingsColumn{
@@ -119,6 +133,27 @@ Page {
             checked: windowAnimation.value
             onClicked: windowAnimation.value = checked
             label: qsTr("Window animation");
+        }
+
+        GlacierRoller {
+            id: shadeOnLockscreenRoller
+            width: parent.width
+            clip: true
+            label: qsTr("Shade on lock screen")
+            model: shadeLockscreenModel
+            delegate: GlacierRollerItem {
+                Text {
+                    height: shadeOnLockscreenRoller.itemHeight
+                    verticalAlignment: Text.AlignVCenter
+                    text: name
+                    color: Theme.textColor
+                    font.pixelSize: Theme.fontSizeMedium
+                    font.bold: (shadeOnLockscreenRoller.activated && shadeOnLockscreenRoller.currentIndex === index)
+                }
+            }
+            onCurrentIndexChanged: {
+                shadeOnLockscreen.value = currentIndex
+            }
         }
 
     }
