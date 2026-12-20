@@ -54,13 +54,7 @@ Item {
     Rectangle {
         id: statusbarPadding
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 1.0; color: "transparent" }
-            GradientStop {
-                position: opacityStart;
-                color: Qt.rgba(0,0,0,0.6)
-            }
-        }
+        color: "transparent"
     }
 
     Rectangle {
@@ -182,34 +176,5 @@ Item {
         }
     }
 
-    Loader {
-        id: panel_loader
-        anchors.bottom: root.top
-        height: 0
-        width: parent.width
-        visible: false
-        onVisibleChanged: {
-            if(visible) riseUp.start()
-            else closeDown.start()
-        }
 
-        NumberAnimation {
-            id:riseUp
-            target: panel_loader
-            property: "height"
-            duration: 200
-            from:0
-            to:Theme.itemWidthMedium
-            easing.type: Easing.InOutQuad
-        }
-        NumberAnimation {
-            id:closeDown
-            target: panel_loader
-            property: "height"
-            duration: 200
-            from: panel_loader.height
-            to: 0
-            easing.type: Easing.InOutQuad
-        }
-    }
 }
