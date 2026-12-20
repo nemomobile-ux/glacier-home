@@ -67,7 +67,7 @@ Item {
     LauncherItemWrapper {
         id: launcherItem
         width: wrapper.width
-        height: iconWrapper.height+Theme.itemSpacingSmall+Theme.fontSizeTiny*3
+        height: iconWrapper.height + Theme.itemSpacingSmall + Theme.fontSizeTiny * 3
         isFolder: wrapper.isFolder
         onContextMenuRequested: wrapper.contextMenuRequested()
         onLaunched: wrapper.launched()
@@ -126,13 +126,13 @@ Item {
         Text {
             id: iconText
             // elide only works if an explicit width is set
-            width: iconWrapper.width
-            height: Theme.fontSizeTiny*3
+            width: iconWrapper.width + Theme.itemSpacingSmall
+            height: Theme.fontSizeTiny * 3
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Theme.fontSizeTiny
             color: Theme.textColor
-            opacity: wrapper.uninstalling ? 0.4 : 1.0
+            opacity: wrapper.uninstalling ? 0.55 : 0.92
 
             wrapMode: Text.WordWrap
 

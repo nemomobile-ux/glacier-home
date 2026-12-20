@@ -199,13 +199,15 @@ Flickable{
 
         GridView {
             id: gridview
-            cellWidth:  parent.width/Math.round(parent.width/Theme.itemWidthSmall)
-            cellHeight: cellWidth+Theme.itemSpacingMedium+Theme.fontSizeTiny*3
+            property int gridColumns: width > Theme.itemWidthExtraLarge * 5 ? 5 : 4
+            cellWidth:  width / gridColumns
+            cellHeight: cellWidth + Theme.itemSpacingSmall + Theme.fontSizeTiny * 3
 
             height: parent.height - statusbar.height - Theme.itemSpacingLarge
-            width: parent.width
+            width: parent.width - Theme.itemSpacingLarge
             anchors.top: parent.top
             anchors.topMargin: statusbar.height + Theme.itemSpacingLarge
+            anchors.horizontalCenter: parent.horizontalCenter
 
             cacheBuffer: (gridview.contentHeight > 0) ? gridview.contentHeight : 0
 

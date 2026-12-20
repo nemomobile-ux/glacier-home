@@ -91,6 +91,22 @@ Item {
         oldHeight=height
     }
 
+    Rectangle {
+        id: searchBackground
+        anchors {
+            fill: searchRow
+            leftMargin: -Theme.itemSpacingMedium
+            rightMargin: -Theme.itemSpacingMedium
+            topMargin: -Theme.itemSpacingSmall
+            bottomMargin: -Theme.itemSpacingSmall
+        }
+        radius: height / 2
+        color: Qt.rgba(1, 1, 1, 0.10)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.08)
+        visible: searchList.visible
+    }
+
     Row {
         id:searchRow
         spacing: Theme.itemSpacingMedium
@@ -99,8 +115,8 @@ Item {
             left: parent.left
             right: parent.right
             topMargin: Theme.itemSpacingMedium
-            leftMargin: Theme.itemSpacingMedium
-            rightMargin: Theme.itemSpacingMedium
+            leftMargin: Theme.itemSpacingLarge
+            rightMargin: Theme.itemSpacingLarge
             bottomMargin:Theme.itemSpacingMedium
         }
 
