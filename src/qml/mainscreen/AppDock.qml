@@ -150,6 +150,10 @@ Rectangle {
 
                     onClicked: {
                         if (!root.draggingActive && dockDelegate.appObj) {
+                            var p = iconMouse.mapToItem(null, width / 2, height / 2)
+                            if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
+                                Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
+                            }
                             dockDelegate.appObj.launchApplication()
                         }
                     }
