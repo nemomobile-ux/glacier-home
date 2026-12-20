@@ -114,6 +114,10 @@ Item {
                 place: "feed"
                 order: feedWidgets.value
                 spacing: Theme.itemSpacingSmall
+                // Like the notifications below
+                backgroundColor: Theme.fillColor
+                backgroundOpacity: 0.5
+                backgroundRadius: Theme.itemSpacingMedium
             }
 
             Repeater {
