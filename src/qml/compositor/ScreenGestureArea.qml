@@ -36,6 +36,7 @@ MouseArea {
 
     signal gestureStarted(string gesture)
     signal gestureFinished(string gesture)
+    signal gestureCanceled()
 
     // Current gesture
     property bool active: gesture != ""
@@ -152,6 +153,10 @@ MouseArea {
             reset()
     }
 
-    onCanceled: reset()
+    onCanceled: {
+        if (gesture !== "")
+            gestureCanceled()
+        reset()
+    }
 }
 
