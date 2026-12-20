@@ -331,10 +331,9 @@ Item {
     Statusbar {
         id: statusbar
         enabled: DeviceLock.state !== DeviceLock.Locked
-        opacityStart: notificationShade.stage > 0 ? 1.0 : 0.0
-        opacity: (Lipstick.compositor.topmostWindow == Lipstick.compositor.homeWindow || notificationShade.stage > 0) ? 1.0 : (
-                                                                                             Lipstick.compositor.gestureArea.active ?
-                                                                                                 Lipstick.compositor.gestureArea.progress / (Math.min(Screen.width, Screen.height)) : 0.0)
+        opacityStart: 1.0
+        opacity: 1.0
+        visible: true
         NumberAnimation {
             properties: "opacity"
             duration: 200
@@ -756,9 +755,6 @@ Item {
         visible: LipstickSettings.lockscreenVisible
 
         onVisibleChanged: {
-            if(visible) {
-                statusbar.opacityStart = 0.0
-            }
         }
 
         width: parent.width
