@@ -61,6 +61,10 @@ endif()
 
 install(FILES data/enveroment.conf
     DESTINATION /etc/glacier-home)
+install(FILES data/glacier-portals.conf
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/xdg-desktop-portal)
+install(FILES data/glacier-mimeapps.list
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
 install(FILES
     data/90-glacier-powerkey.conf
     data/90-glacier-devlock.conf

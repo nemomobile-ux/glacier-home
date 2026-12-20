@@ -8,6 +8,9 @@ ConditionUser=!@system
 [Service]
 Type=notify
 EnvironmentFile=-/var/lib/environment/compositor/*.conf
+# xdg-desktop-portal reads glacier-portals.conf and GIO glacier-mimeapps.list; D-Bus activated services get it too
+Environment=XDG_CURRENT_DESKTOP=Glacier
+ExecStartPre=/usr/bin/systemctl --user import-environment XDG_CURRENT_DESKTOP
 ExecStart=/usr/bin/lipstick $LIPSTICK_OPTIONS --systemd
 ExecStartPost=/usr/bin/systemctl --user --no-block start glacier-session.target
 Restart=always
