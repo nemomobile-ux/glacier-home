@@ -108,6 +108,10 @@ Item {
 
                     onClicked: {
                         if (!dragging && desktopDelegate.appObj) {
+                            var p = dragArea.mapToItem(null, width / 2, height / 2)
+                            if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
+                                Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
+                            }
                             desktopDelegate.appObj.launchApplication()
                         }
                     }

@@ -327,6 +327,10 @@ Item {
                                var app = launcherModel.get(action.app_id)
                                var winId = switcher.switchModel.windowIdForApp(app)
                                if (winId == 0 && !app.isLaunching) {
+                                   var p = mouse.mapToItem(null, mouse.x, mouse.y)
+                                   if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
+                                       Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
+                                   }
                                    app.launchApplication()
                                } else {
                                    Lipstick.compositor.windowToFront(winId)
