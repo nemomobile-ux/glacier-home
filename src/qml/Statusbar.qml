@@ -50,6 +50,15 @@ Item {
     anchors.top: parent.top
 
     property real opacityStart: 0.0
+    property var wallClockTime: new Date()
+
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.wallClockTime = new Date()
+    }
 
     Rectangle {
         id: statusbarPadding
@@ -136,7 +145,7 @@ Item {
                     text: {
                         //Todo: Get regional settings
                         var separator = ":"
-                        return Qt.formatDateTime(wallClock.time, "hh") + separator + Qt.formatDateTime(wallClock.time, "mm")
+                        return Qt.formatDateTime(root.wallClockTime, "hh") + separator + Qt.formatDateTime(root.wallClockTime, "mm")
                     }
                 }
             }
