@@ -130,10 +130,11 @@ Flickable{
         id: searchListView
         width: appLauncher.width
         visible: alwaysShowSearch.value
+        z: 2
 
         anchors{
-            top: parent.top
-            topMargin: Theme.itemHeightSmall
+            bottom: parent.bottom
+            bottomMargin: Theme.itemSpacingLarge
         }
 
         Timer{
@@ -192,17 +193,19 @@ Flickable{
     Item {
         id: appLauncherGridContainer
         width: parent.width
-        height: parent.height - searchListView.height
+        height: parent.height - (searchListView.visible ? searchListView.height + Theme.itemSpacingLarge : 0)
 
-        anchors.top: searchListView.bottom
+        anchors.top: parent.top
 
         GridView {
             id: gridview
             cellWidth:  parent.width/Math.round(parent.width/Theme.itemWidthSmall)
             cellHeight: cellWidth+Theme.itemSpacingMedium+Theme.fontSizeTiny*3
 
-            height: parent.height
+            height: parent.height - statusbar.height - Theme.itemSpacingLarge
             width: parent.width
+            anchors.top: parent.top
+            anchors.topMargin: statusbar.height + Theme.itemSpacingLarge
 
             cacheBuffer: (gridview.contentHeight > 0) ? gridview.contentHeight : 0
 
@@ -219,7 +222,7 @@ Flickable{
             property int rows: Math.floor(parent.height / cellWidth)
             property int columns:  Math.floor(parent.width / cellHeight)
 
-            y: Theme.itemSpacingHuge
+            y: 0
 
             Behavior on y {
                 NumberAnimation { duration: 200 }
@@ -228,6 +231,7 @@ Flickable{
             onContentYChanged: {
                 if( contentY < -Theme.itemHeightHuge && !alwaysShowSearch.value && showSearchOnPull.value ) {
                     searchListView.visible = true
+                    searchListView.anchors.bottomMargin = Theme.itemSpacingLarge
                     searchListView.searchField.forceActiveFocus()
                     searchListViewTimer.running = true
                 }
