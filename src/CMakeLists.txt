@@ -19,6 +19,8 @@ set(SRC
     models/controlcenterbuttonsmodel.h
     models/searchmodel.h
     models/searchmodel.cpp
+    models/homescreenappmodel.cpp
+    models/homescreenappmodel.h
     ${QML_JS_FILES})
 
 #add_custom_command(OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/geoagent.h ${CMAKE_CURRENT_SOURCE_DIR}/geoagent.cpp
