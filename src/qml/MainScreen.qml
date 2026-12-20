@@ -194,7 +194,8 @@ Item {
     Statusbar {
         id: statusbar
         enabled: DeviceLock.state !== DeviceLock.Locked
-        opacity: (Lipstick.compositor.topmostWindow == Lipstick.compositor.homeWindow) ? 1.0 : (
+        opacityStart: notificationShade.stage > 0 ? 1.0 : 0.0
+        opacity: (Lipstick.compositor.topmostWindow == Lipstick.compositor.homeWindow || notificationShade.stage > 0) ? 1.0 : (
                                                                                              Lipstick.compositor.gestureArea.active ?
                                                                                                  Lipstick.compositor.gestureArea.progress / (Math.min(Screen.width, Screen.height)) : 0.0)
         NumberAnimation {
@@ -245,11 +246,6 @@ Item {
     ObjectModel {
         id: visualItemsModel
 
-        FeedsPage {
-            id: feeds
-            width: pager.width
-            height: pager.height
-        }
         AppLauncher {
             id: launcher
             width: pager.width
@@ -266,8 +262,8 @@ Item {
             // The infinite pager would show an empty page in place of a hidden switcher
             visible: switcher.runningAppsCount > 0 || infinityPager.value
             onRunningAppsCountChanged: {
-                if (runningAppsCount === 0 && pager.item && pager.item.currentIndex === 2) {
-                    pager.item.currentIndex = 1
+                if (runningAppsCount === 0 && pager.item && pager.item.currentIndex === 1) {
+                    pager.item.currentIndex = 0
                 }
             }
         }
@@ -278,26 +274,11 @@ Item {
         id: infinityPagerView
         Pager {
             id: pager
-            enabled: Lipstick.compositor.state != "controlCenter"
+            enabled: Lipstick.compositor.state != "controlCenter" && notificationShade.stage === 0
             turned: desktop.parent ? desktop.parent.rotation % 180 !== 0 : false
             model: visualItemsModel
             // Initial view should be the AppLauncher
-            currentIndex: 1
-
-            Connections {
-                target: pager
-                function onOffsetChanged() {
-                    var opacityCalc = 0
-
-                    if (pager.offset >= 0 && pager.offset <= 1) {
-                        opacityCalc = 1 - pager.offset
-                    } else if (pager.offset >= 2 && pager.offset <= 3) {
-                        opacityCalc = pager.offset - 2
-                    }
-
-                    statusbar.opacityStart = opacityCalc
-                }
-            }
+            currentIndex: 0
         }
     }
 
@@ -313,40 +294,137 @@ Item {
             model: visualItemsModel
 
             // Initial view should be the AppLauncher
-            currentIndex: 1
+            currentIndex: 0
+            interactive: notificationShade.stage === 0
+        }
+    }
 
-            Connections {
-                target: pager
+    // pager is created inside backgroundLayer below (so shade can blur it)
 
-                function onContentXChanged() {
-                    var opacityCalc
+    property bool shadeGestureActive: false
+    property bool shadeGestureDragging: false
+    property real shadeGestureStartHeight: 0
 
-                    if(pager.contentX > desktop.width) {
-                        opacityCalc = 0
-                    } else if (pager.contentX <= 0) {
-                        opacityCalc = 1
-                    } else {
-                        opacityCalc = (desktop.width-pager.contentX)/desktop.width
-                    }
+    Connections {
+        target: Lipstick.compositor.gestureArea
+        function onGestureStarted(gesture) {
+            if (!Lipstick.compositor.homeActive) return
+            if (gesture === "up" && notificationShade.stage > 0) {
+                notificationShade.close()
+                return
+            }
+            if (gesture !== "down") return
+            if (!notificationShade.mayOpenOnLockscreen) return
+            shadeGestureActive = true
+            shadeGestureDragging = false
+            shadeGestureStartHeight = notificationShade.stage === 2 ? notificationShade.expandedHeight : (notificationShade.stage === 1 ? notificationShade.compactHeight : 0)
+        }
+        function onGestureFinished(gesture) {
+            if (shadeGestureActive && gesture === "down") {
+                if (shadeGestureDragging) {
+                    notificationShade.endDrag()
+                } else {
+                    notificationShade.toggle()
+                }
+                shadeGestureActive = false
+                shadeGestureDragging = false
+            }
+        }
+        function onGestureCanceled() {
+            if (shadeGestureActive) {
+                if (shadeGestureDragging) {
+                    notificationShade.endDrag()
+                }
+                shadeGestureActive = false
+                shadeGestureDragging = false
+            }
+        }
+    }
 
-                    statusbar.opacityStart = opacityCalc
+    Connections {
+        target: Lipstick.compositor.gestureArea
+        enabled: shadeGestureActive
+        function onValueChanged() {
+            if (shadeGestureActive && Lipstick.compositor.gestureArea.gesture === "down") {
+                var delta = Math.abs(Lipstick.compositor.gestureArea.value)
+                if (!shadeGestureDragging && delta > Theme.itemSpacingSmall) {
+                    shadeGestureDragging = true
+                    var maxStage = notificationShade.stage === 0 ? 1 : 2
+                    notificationShade.beginDrag(maxStage)
+                }
+                if (shadeGestureDragging) {
+                    notificationShade.dragTo(shadeGestureStartHeight + delta)
                 }
             }
         }
     }
 
-    // Settings > Desktop > "Infinite scrolling main screen" picks the pager; the views are in pager.item
-    Loader {
-        id: pager
+    Item {
+        id: backgroundLayer
         anchors.fill: parent
-        sourceComponent: infinityPager.value ? infinityPagerView : listPagerView
+
+        Wallpaper{
+            id: wallpaper
+            anchors.fill: parent
+            z: -100
+        }
+
+        Loader {
+            id: pager
+            anchors.fill: parent
+            sourceComponent: infinityPager.value ? infinityPagerView : listPagerView
+        }
     }
 
-    Wallpaper{
-        id: wallpaper
+    NotificationShade {
+        id: notificationShade
         anchors.fill: parent
+        z: LipstickSettings.lockscreenVisible ? 204 : 190
+    }
 
-        z: -100
+    MouseArea {
+        id: shadePullArea
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: statusbar.height + Theme.itemSpacingSmall
+        z: LipstickSettings.lockscreenVisible ? 205 : 202
+        enabled: !LipstickSettings.lockscreenVisible || notificationShade.lockscreenPolicy > 0
+
+        property real pressY: 0
+        property real startHeight: 0
+        property bool dragging: false
+
+        onPressed: function(mouse) {
+            pressY = mouse.y
+            startHeight = notificationShade.stage === 2 ? notificationShade.expandedHeight : (notificationShade.stage === 1 ? notificationShade.compactHeight : 0)
+            dragging = false
+        }
+
+        onPositionChanged: function(mouse) {
+            var dy = mouse.y - pressY
+            if (!dragging && Math.abs(dy) > Theme.itemSpacingSmall) {
+                dragging = true
+                notificationShade.beginDrag()
+            }
+            if (dragging) {
+                notificationShade.dragTo(startHeight + dy)
+            }
+        }
+
+        onReleased: function(mouse) {
+            if (dragging) {
+                notificationShade.endDrag()
+            } else {
+                notificationShade.toggle()
+            }
+        }
+
+        onCanceled: {
+            if (dragging) {
+                notificationShade.endDrag()
+            }
+        }
     }
 
     Lockscreen {
