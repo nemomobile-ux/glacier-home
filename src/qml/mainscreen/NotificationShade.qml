@@ -25,6 +25,7 @@ Item {
     property bool animating: heightAnim.running
     property real compactHeight: desktop.height
     property real expandedHeight: desktop.height
+    property Item blurSourceItem: null
     property real dragThreshold: Theme.itemHeightLarge
     property bool locked: DeviceLock.state >= DeviceLock.Locked
 
@@ -161,7 +162,7 @@ Item {
             ShaderEffectSource {
                 id: wallpaperSource
                 anchors.fill: parent
-                sourceItem: typeof backgroundLayer !== "undefined" ? backgroundLayer : (typeof wallpaper !== "undefined" ? wallpaper : null)
+                sourceItem: root.blurSourceItem ? root.blurSourceItem : (typeof backgroundLayer !== "undefined" ? backgroundLayer : (typeof wallpaper !== "undefined" ? wallpaper : null))
                 sourceRect: Qt.rect(0, 0, panel.width, panel.height)
                 hideSource: false
                 smooth: true
@@ -190,6 +191,7 @@ Item {
             ShaderEffect {
                 id: blurV
                 anchors.fill: parent
+                visible: !(Lipstick.compositor && Lipstick.compositor.appActive)
                 property var source: blurHSource
                 property size pixelSize: Qt.size(4.0 / Math.max(1, width), 4.0 / Math.max(1, height))
                 fragmentShader: "shadeblur_v.frag.qsb"
