@@ -39,12 +39,20 @@ import "applauncher"
 
 Flickable{
     id: appLauncher
-    width: parent.width
-    height: desktop.height
     property var switcher: null
     property alias searchString: searchListView.searchString
+    property alias launcherFolderModel: launcherModel
     property var contextMenuItem: null
     property string uninstallingDesktopFile: ""
+    property var dockApps: []
+    signal closeDrawer()
+    signal addToDock(string desktopFile)
+    signal removeFromDock(string desktopFile)
+    signal addToHomeScreen(string desktopFile)
+    signal removeFromHomeScreen(string desktopFile)
+
+    interactive: false
+    boundsBehavior: Flickable.StopAtBounds
 
     ConfigurationValue {
         id: alwaysShowSearch
@@ -134,7 +142,7 @@ Flickable{
 
         anchors{
             bottom: parent.bottom
-            bottomMargin: Theme.itemSpacingLarge
+            bottomMargin: Theme.itemSpacingHuge + Theme.itemSpacingLarge
         }
 
         Timer{
@@ -202,6 +210,7 @@ Flickable{
             property int gridColumns: width > Theme.itemWidthExtraLarge * 5 ? 5 : 4
             cellWidth:  width / gridColumns
             cellHeight: cellWidth * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+            boundsBehavior: Flickable.StopAtBounds
 
             height: parent.height - statusbar.height - Theme.itemSpacingLarge
             width: parent.width - Theme.itemSpacingLarge
@@ -240,9 +249,9 @@ Flickable{
             }
 
             property int folderIndex: -1
-            property bool isRootFolder:true
-            property bool newFolderActive
-            property bool newFolder: newFolderActive &&  isRootFolder && folderIndex >= 0
+            property bool isRootFolder:false
+            property bool newFolderActive: false
+            property bool newFolder: false
             clip: true
 
             footer: Item {
@@ -262,7 +271,7 @@ Flickable{
                 onYChanged: item.y = y
                 property QtObject modelData : model
                 property int cellIndex: index
-                sourceComponent: object.type == LauncherModel.Folder ? folder : app
+                sourceComponent: object.type == LauncherModel.Folder ? null : app
             }
 
             Component {
@@ -357,6 +366,19 @@ Flickable{
                     color: Theme.textColor
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
+                }
+
+                Button {
+                    width: parent.width
+                    height: Theme.itemHeightSmall
+                    text: qsTr("Add to home screen")
+                    onClicked: {
+                        if (appLauncher.contextMenuItem) {
+                            var filePath = String(appLauncher.contextMenuItem.filePath || "")
+                            appLauncher.addToHomeScreen(filePath)
+                        }
+                        appLauncher.contextMenuItem = null
+                    }
                 }
 
                 Button {

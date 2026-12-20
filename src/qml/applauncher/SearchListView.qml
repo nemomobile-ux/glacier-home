@@ -40,8 +40,7 @@ import org.nemomobile.glacier
 
 Item {
     id:searchList
-    height: calculateHeight()
-    anchors.bottomMargin:Theme.itemSpacingHuge
+    height: Theme.itemHeightMedium + Theme.itemSpacingLarge * 2
     property alias searchField: searchField
     property alias searchString: searchField.text
     property int oldHeight
@@ -110,14 +109,12 @@ Item {
     Row {
         id:searchRow
         spacing: Theme.itemSpacingMedium
+        width: parent.width * 0.75
         anchors {
             top: parent.top
-            left: parent.left
-            right: parent.right
-            topMargin: Theme.itemSpacingMedium
-            leftMargin: Theme.itemSpacingLarge
-            rightMargin: Theme.itemSpacingLarge
-            bottomMargin:Theme.itemSpacingMedium
+            horizontalCenter: parent.horizontalCenter
+            topMargin: Theme.itemSpacingLarge
+            bottomMargin: Theme.itemSpacingLarge
         }
 
         Image {
