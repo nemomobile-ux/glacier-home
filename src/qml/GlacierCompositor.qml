@@ -26,6 +26,7 @@ import Nemo.Configuration
 
 import org.nemomobile.lipstick
 import org.nemomobile.devicelock
+import org.nemomobile.glacier
 
 import "compositor"
 
@@ -105,7 +106,7 @@ Item {
 
         Item {
             id: homeLayer
-            z: comp ? comp.homeActive ? 4 : 1 : -1
+            z: comp ? (comp.homeActive || comp.shadePanelHeight > 0 ? 4 : 1) : -1
             anchors.fill: parent
             visible: true
         }
@@ -114,9 +115,26 @@ Item {
             id: appLayer
             z: 2
 
+            property real statusBarHeight: Theme.itemHeightSmall > 0 ? Theme.itemHeightSmall : Theme.dp(48)
+
+            x: 0
+            y: statusBarHeight
             width: parent.width
-            height: parent.height
+            height: parent.height - y
             visible: comp ? comp.appActive && !LipstickSettings.lockscreenVisible : false
+
+            onHeightChanged: {
+                if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window && windowedMode.value === false
+                        && comp.topmostApplicationWindow.window.fullscreen !== true) {
+                    comp.topmostApplicationWindow.window.resize(Qt.size(width, height))
+                }
+            }
+            onWidthChanged: {
+                if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window && windowedMode.value === false
+                        && comp.topmostApplicationWindow.window.fullscreen !== true) {
+                    comp.topmostApplicationWindow.window.resize(Qt.size(width, height))
+                }
+            }
         }
 
         Rectangle {
@@ -132,6 +150,58 @@ Item {
             id: windowedLayer
             z: 4
             property Item activeWindow: null
+        }
+
+        Item {
+            id: shadeBlurOverlay
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: appLayer.y
+            height: comp ? Math.max(0, comp.shadePanelHeight - y) : 0
+            visible: comp && comp.appActive && comp.shadePanelHeight > 0
+            z: 3
+            clip: true
+
+            ShaderEffectSource {
+                id: appShadeSource
+                anchors.fill: parent
+                sourceItem: appLayer
+                sourceRect: Qt.rect(0, 0, width, height)
+                hideSource: false
+                smooth: true
+                visible: false
+            }
+
+            ShaderEffect {
+                id: appShadeBlurH
+                anchors.fill: parent
+                property var source: appShadeSource
+                property size pixelSize: Qt.size(4.0 / Math.max(1, width), 4.0 / Math.max(1, height))
+                fragmentShader: "mainscreen/shadeblur_h.frag.qsb"
+                visible: false
+            }
+
+            ShaderEffectSource {
+                id: appShadeBlurHSource
+                anchors.fill: parent
+                sourceItem: appShadeBlurH
+                hideSource: false
+                smooth: true
+                visible: false
+            }
+
+            ShaderEffect {
+                id: appShadeBlurV
+                anchors.fill: parent
+                property var source: appShadeBlurHSource
+                property size pixelSize: Qt.size(4.0 / Math.max(1, width), 4.0 / Math.max(1, height))
+                fragmentShader: "mainscreen/shadeblur_v.frag.qsb"
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0.02, 0.02, 0.04, 0.55)
+            }
         }
 
         Item {
@@ -163,41 +233,6 @@ Item {
         }
 
         Item {
-            id: shadeBlurOverlay
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: comp ? comp.shadePanelHeight : 0
-            visible: height > 0 && comp && comp.appActive
-            z: 3
-            clip: true
-
-            ShaderEffectSource {
-                id: compBlurSource
-                sourceItem: appLayer
-                sourceRect: Qt.rect(0, 0, shadeBlurOverlay.width, shadeBlurOverlay.height)
-                smooth: true
-                visible: false
-                hideSource: false
-                live: shadeBlurOverlay.visible
-                textureSize: Qt.size(Math.max(1, Math.round(shadeBlurOverlay.width / 12)), Math.max(1, Math.round(shadeBlurOverlay.height / 12)))
-            }
-
-            ShaderEffectSource {
-                anchors.fill: parent
-                sourceItem: compBlurSource
-                smooth: true
-                live: shadeBlurOverlay.visible
-                hideSource: false
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: Qt.rgba(0.05, 0.05, 0.07, 0.30)
-            }
-        }
-
-        Item {
             id: notificationLayer
             z: 6
         }
@@ -208,204 +243,41 @@ Item {
         }
     }
 
-    ScreenGestureArea {
-        id: gestureArea
-        z: 7
-        anchors.fill: parent
+    Connections {
+        target: SwipeDetector
 
-        property real swipeThreshold: 0.15*Math.min(Screen.width, Screen.height)
-        property real lockThreshold: 0.25*Math.min(Screen.width, Screen.height)
-        property int lockscreenX
-        property int lockscreenY
-        enabled: DeviceLock.state != DeviceLock.Locked
-
-        onPositionChanged: function(gesture){
-            if (root.appActive && diagonal && gestureArea.progress >= swipeThreshold) {
-                if (diagonal == "left") {
-                    resizeBorder.x = mouseX
-                    resizeBorder.y = mouseY
-                    resizeBorder.width = width - mouseX
-                    resizeBorder.height = height - mouseY
-                } else {
-                    resizeBorder.x = 0
-                    resizeBorder.y = mouseY
-                    resizeBorder.width = mouseX
-                    resizeBorder.height = height - mouseY
-                }
-                resizeBorder.visible = true
-//                console.log("performing diagonal gesture:", resizeBorder.x, resizeBorder.y, resizeBorder.width, resizeBorder.height, diagonal)
-            }
-            if (comp.appActive) {
-                comp.topmostWindow.opacity = 1.0 - gestureArea.progress / (Math.min(Screen.width, Screen.height))
-            }
-
-            comp.lastClick = null
-        }
-
-        onGestureStarted: function(gesture) {
-            swipeAnimation.stop()
-            cancelAnimation.stop()
-            lockAnimation.stop()
-            comp.gestureOnGoing = true
-            if (comp.appActive && !diagonal) {
-                state = "swipe"
+        function onSwipeDetected(direction) {
+            if (direction === SwipeDetector.Up && comp.appActive && comp.topmostWindow && comp.shadePanelHeight <= 0) {
+                swipeCloseAnimation.start()
+                Lipstick.compositor.closeClientForWindowId(comp.topmostWindow.window.windowId)
             }
         }
 
-        onGestureFinished: function(gesture) {
-            resizeBorder.visible = false
-            if (comp.appActive) {
-                if (diagonal && gestureArea.progress >= swipeThreshold) {
-//                    console.log("finished diagonal gesture:", mouseX, mouseY)
-                    comp.topmostWindow.window.userData.x = resizeBorder.x
-                    comp.topmostWindow.window.userData.y = resizeBorder.y
-                    comp.topmostWindow.window.resize(Qt.size(resizeBorder.width, resizeBorder.height))
-                    comp.topmostWindow.parent = windowedLayer
-                    comp.topmostWindow = comp.homeWindow
-                    comp.topmostApplicationWindow = null
-                    comp.clearKeyboardFocus()
-                } else if (gestureArea.progress >= swipeThreshold) {
-                    swipeAnimation.valueTo = inverted ? -max : max
-                    swipeAnimation.start()
-                    if (gesture == "up") {
-                        Lipstick.compositor.closeClientForWindowId(comp.topmostWindow.window.windowId)
-                    }
-                } else {
+        function onEdgeSwipeDetected(edge) {
+            if (edge === SwipeDetector.Bottom && comp.appActive && comp.topmostWindow && comp.shadePanelHeight <= 0) {
+                swipeCloseAnimation.start()
+                Lipstick.compositor.closeClientForWindowId(comp.topmostWindow.window.windowId)
+            }
+        }
+    }
+
+    SequentialAnimation {
+        id: swipeCloseAnimation
+
+        NumberAnimation {
+            target: comp ? comp.topmostWindow : null
+            property: "opacity"
+            to: 0
+            duration: 200
+            easing.type: Easing.OutQuint
+        }
+
+        ScriptAction {
+            script: {
+                if (comp.topmostWindow) {
                     comp.topmostWindow.opacity = 1.0
-                    cancelAnimation.start()
                 }
-            } else if (comp.homeActive){
-                if (LipstickSettings.lockscreenVisible === true) {
-                    if (gestureArea.progress >= lockThreshold) {
-                        if (gesture == "down" && shadeOnLockscreen.value !== 0) {
-                            // Shade handles this gesture on lockscreen
-                            cancelAnimation.start()
-                        } else {
-                            lockAnimation.start()
-
-                            if (gesture == "down") {
-                                // swipe down on lockscreen to turn off display
-                                LipstickSettings.lockScreen(true)
-                                comp.setDisplayOff()
-                            } else if (gesture == "up" && DeviceLock.state !== DeviceLock.Locked) {
-                                // Unlocks if no security code required
-                                LipstickSettings.lockscreenVisible = false
-                            }
-                        }
-                    } else {
-                        cancelAnimation.start()
-                    }
-                } else {
-                    // Home active, no lockscreen: home handles downward gesture (notification shade)
-                    cancelAnimation.start()
-                }
-            }
-
-            comp.gestureOnGoing = false
-        }
-        // States are for the animations that follow your finger during swipes
-        states: [
-            State {
-                name: "swipe"
-                when: DeviceLock.state != DeviceLock.Locked
-                PropertyChanges {
-                    target: gestureArea
-                    delayReset: true
-                }
-
-                PropertyChanges {
-                    target: comp ? comp.topmostAlarmWindow == null ? appLayer : alarmsLayer : alarmsLayer
-                    x: gestureArea.horizontal ? gestureArea.value : 0
-                    y: gestureArea.horizontal ? 0 : gestureArea.value
-                }
-            },
-            State {
-                name: "lock"
-                when: LipstickSettings.lockscreenVisible === true
-                PropertyChanges {
-                    target: gestureArea
-                    delayReset: true
-                }
-            }
-        ]
-
-        SequentialAnimation {
-            id: cancelAnimation
-
-            NumberAnimation {
-                target: gestureArea
-                property: "value"
-                to: 0
-                duration: 200
-                easing.type: Easing.OutQuint
-            }
-
-            PropertyAction {
-                target: gestureArea
-                property: "state"
-                value: ""
-            }
-        }
-
-        SequentialAnimation {
-            id: lockAnimation
-            property alias valueTo: valueAnimationLock.to
-
-            SmoothedAnimation {
-                id: valueAnimationLock
-                property: "x"
-                easing.type: Easing.OutQuint
-            }
-
-            ScriptAction {
-                script: if (LipstickSettings.lockscreenVisible === true) {
-                    LipstickSettings.lockScreen(true)
-                } else {
-                    LipstickSettings.lockscreenVisible = false
-                }
-            }
-
-            PropertyAction {
-                target: gestureArea
-                property: "state"
-                value: ""
-            }
-        }
-
-        SequentialAnimation {
-            id: swipeAnimation
-
-            property alias valueTo: valueAnimation.to
-
-            ParallelAnimation {
-                NumberAnimation {
-                    id: valueAnimation
-                    target: gestureArea
-                    property: "value"
-                    duration: 200
-                    easing.type: Easing.OutQuint
-                }
-                NumberAnimation {
-                    id: wOpacityAnimation
-                    target: comp ? comp.topmostWindow : null
-                    property: "opacity"
-                    to: 0
-                    duration: 200
-                    easing.type: Easing.OutQuint
-                }
-            }
-
-            ScriptAction {
-                script: {
-                    comp.topmostWindow.opacity = 1.0
-                    comp.setCurrentWindow(comp.homeWindow)
-                }
-            }
-
-            PropertyAction {
-                target: gestureArea
-                property: "state"
-                value: ""
+                comp.setCurrentWindow(comp.homeWindow)
             }
         }
     }
@@ -466,8 +338,6 @@ Item {
         // Set to the item of the current topmost window
         property Item topmostWindow
 
-        property bool gestureOnGoing
-
         // True if the home window is the topmost window
         homeActive: topmostWindow == comp.homeWindow
         property bool appActive: !homeActive
@@ -481,7 +351,7 @@ Item {
         // A window that came forward while the lock screen was visible; shown after unlocking
         property Item windowAfterUnlock: null
 
-        property Item gestureArea: gestureArea
+
         property real shadePanelHeight: 0
         property var lastClick: []
 
@@ -584,13 +454,7 @@ Item {
             } else {
                 // If not windowed mode make app fullscreen
                 if(windowedMode.value === false) {
-                    if (window.fullscreen === true) {
-                        window.resize(Qt.size(root.width, root.height))
-                    } else {
-                        var statusBarHeight = Theme.itemHeightSmall
-                        window.y = statusBarHeight
-                        window.resize(Qt.size(root.width, root.height - statusBarHeight))
-                    }
+                    window.resize(Qt.size(appLayer.width, appLayer.height))
                 }
 
                 parent = appLayer

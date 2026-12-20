@@ -442,69 +442,11 @@ Item {
         }
     }
 
-    // pager is created inside backgroundLayer below (so shade can blur it)
-
-    property bool shadeGestureActive: false
-    property bool shadeGestureDragging: false
-    property real shadeGestureStartHeight: 0
-
-    Connections {
-        target: Lipstick.compositor.gestureArea
-        function onGestureStarted(gesture) {
-            if (!Lipstick.compositor.homeActive) return
-            if (gesture === "up" && notificationShade.stage > 0) {
-                notificationShade.close()
-                return
-            }
-            if (gesture !== "down") return
-            if (!notificationShade.mayOpenOnLockscreen) return
-            shadeGestureActive = true
-            shadeGestureDragging = false
-            shadeGestureStartHeight = notificationShade.stage === 2 ? notificationShade.expandedHeight : (notificationShade.stage === 1 ? notificationShade.compactHeight : 0)
-        }
-        function onGestureFinished(gesture) {
-            if (shadeGestureActive && gesture === "down") {
-                if (shadeGestureDragging) {
-                    notificationShade.endDrag()
-                } else {
-                    notificationShade.toggle()
-                }
-                shadeGestureActive = false
-                shadeGestureDragging = false
-            }
-        }
-        function onGestureCanceled() {
-            if (shadeGestureActive) {
-                if (shadeGestureDragging) {
-                    notificationShade.endDrag()
-                }
-                shadeGestureActive = false
-                shadeGestureDragging = false
-            }
-        }
-    }
-
-    Connections {
-        target: Lipstick.compositor.gestureArea
-        enabled: shadeGestureActive
-        function onValueChanged() {
-            if (shadeGestureActive && Lipstick.compositor.gestureArea.gesture === "down") {
-                var delta = Math.abs(Lipstick.compositor.gestureArea.value)
-                if (!shadeGestureDragging && delta > Theme.itemSpacingSmall) {
-                    shadeGestureDragging = true
-                    var maxStage = notificationShade.stage === 0 ? 1 : 2
-                    notificationShade.beginDrag(maxStage)
-                }
-                if (shadeGestureDragging) {
-                    notificationShade.dragTo(shadeGestureStartHeight + delta)
-                }
-            }
-        }
-    }
 
     Item {
         id: backgroundLayer
         anchors.fill: parent
+        visible: !Lipstick.compositor || !Lipstick.compositor.appActive
 
         Wallpaper{
             id: wallpaper
@@ -517,28 +459,28 @@ Item {
             anchors.fill: parent
             sourceComponent: infinityPager.value ? infinityPagerView : listPagerView
         }
-    }
 
-    AppDock {
-        id: appDock
-        anchors {
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-            leftMargin: Theme.itemSpacingLarge
-            rightMargin: Theme.itemSpacingLarge
-            bottomMargin: Theme.itemSpacingLarge
+        AppDock {
+            id: appDock
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: Theme.itemSpacingLarge
+                rightMargin: Theme.itemSpacingLarge
+                bottomMargin: Theme.itemSpacingLarge
+            }
+            launcherModel: launcher.launcherFolderModel
+            dockApps: desktop.dockApps
+            z: 20
+            visible: !appDrawer.opened && (!Lipstick.compositor || !Lipstick.compositor.appActive)
+            onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }
+            onMoveRequested: function(fromIndex, toIndex) { desktop.moveDockApp(fromIndex, toIndex) }
+            onOrderChanged: function(apps) { desktop.saveDockApps(apps) }
+            onAppDraggedOut: function(desktopFile, x, y) { desktop.moveDockAppToDesktop(desktopFile, x, y) }
+            onDragStarted: SwipeDetector.enabled = false
+            onDragEnded: SwipeDetector.enabled = true
         }
-        launcherModel: launcher.launcherFolderModel
-        dockApps: desktop.dockApps
-        z: 20
-        visible: !appDrawer.opened
-        onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }
-        onMoveRequested: function(fromIndex, toIndex) { desktop.moveDockApp(fromIndex, toIndex) }
-        onOrderChanged: function(apps) { desktop.saveDockApps(apps) }
-        onAppDraggedOut: function(desktopFile, x, y) { desktop.moveDockAppToDesktop(desktopFile, x, y) }
-        onDragStarted: SwipeDetector.enabled = false
-        onDragEnded: SwipeDetector.enabled = true
     }
 
     Item {
@@ -662,6 +604,9 @@ Item {
                 desktop.suppressDrawerSwipe = true
                 suppressDrawerSwipeTimer.restart()
             }
+            if (Lipstick.compositor) {
+                Lipstick.compositor.shadePanelHeight = notificationShade.stage > 0 ? notificationShade.height : 0
+            }
         }
     }
 
@@ -669,13 +614,10 @@ Item {
         target: SwipeDetector
 
         function onSwipeDetected(direction) {
-            if (desktop.suppressDrawerSwipe) {
-                return
-            }
-            if (notificationShade.panelOpen) {
-                return
-            }
-            if (LipstickSettings.lockscreenVisible) {
+            if (desktop.suppressDrawerSwipe
+                    || notificationShade.panelOpen
+                    || LipstickSettings.lockscreenVisible
+                    || (Lipstick.compositor && Lipstick.compositor.appActive)) {
                 return
             }
 
@@ -693,12 +635,43 @@ Item {
                 }
             }
         }
+
+        function onEdgeSwipeDetected(edge) {
+            if (edge === SwipeDetector.Top) {
+                if (appDrawer.opened) {
+                    appDrawer.close(true)
+                    return
+                }
+                if (!LipstickSettings.lockscreenVisible || notificationShade.lockscreenPolicy > 0) {
+                    notificationShade.openExpanded()
+                }
+                return
+            }
+
+            if (edge === SwipeDetector.Bottom) {
+                if (desktop.suppressDrawerSwipe
+                        || notificationShade.panelOpen
+                        || LipstickSettings.lockscreenVisible
+                        || (Lipstick.compositor && Lipstick.compositor.appActive)) {
+                    return
+                }
+                if (appDrawer.opened) {
+                    appDrawer.close(false)
+                    return
+                }
+                var currentItem = pager.item ? pager.item.currentItem : null
+                if (currentItem === homeDesktop && desktop.displayOn) {
+                    appDrawer.open(true)
+                }
+            }
+        }
     }
 
     NotificationShade {
         id: notificationShade
         anchors.fill: parent
         z: LipstickSettings.lockscreenVisible ? 204 : 190
+        blurSourceItem: LipstickSettings.lockscreenVisible ? lockScreen : backgroundLayer
     }
 
     MouseArea {
@@ -755,6 +728,10 @@ Item {
         visible: LipstickSettings.lockscreenVisible
 
         onVisibleChanged: {
+            if (!visible) {
+                desktop.suppressDrawerSwipe = true
+                suppressDrawerSwipeTimer.restart()
+            }
         }
 
         width: parent.width
