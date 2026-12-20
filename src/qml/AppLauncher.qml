@@ -201,7 +201,7 @@ Flickable{
             id: gridview
             property int gridColumns: width > Theme.itemWidthExtraLarge * 5 ? 5 : 4
             cellWidth:  width / gridColumns
-            cellHeight: cellWidth + Theme.itemSpacingSmall + Theme.fontSizeTiny * 3
+            cellHeight: cellWidth * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
 
             height: parent.height - statusbar.height - Theme.itemSpacingLarge
             width: parent.width - Theme.itemSpacingLarge
