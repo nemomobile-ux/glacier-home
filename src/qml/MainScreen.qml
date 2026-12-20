@@ -332,8 +332,8 @@ Item {
         id: statusbar
         enabled: DeviceLock.state !== DeviceLock.Locked
         opacityStart: 1.0
-        opacity: 1.0
-        visible: true
+        opacity: 0.0
+        visible: false
         NumberAnimation {
             properties: "opacity"
             duration: 200

@@ -54,7 +54,14 @@ Item {
     Rectangle {
         id: statusbarPadding
         anchors.fill: parent
-        color: "transparent"
+        color: Theme.backgroundColor
+        opacity: (Lipstick.compositor.topmostWindow
+                  && Lipstick.compositor.topmostWindow !== Lipstick.compositor.homeWindow
+                  && Lipstick.compositor.topmostWindow.fullscreen !== true
+                  && Lipstick.compositor.topmostWindow.width >= parent.width * 0.9)
+                 ? 1.0
+                 : 0.0
+        Behavior on opacity { NumberAnimation { duration: 150 } }
     }
 
     Rectangle {

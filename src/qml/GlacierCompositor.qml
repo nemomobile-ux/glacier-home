@@ -107,8 +107,7 @@ Item {
             id: homeLayer
             z: comp ? comp.homeActive ? 4 : 1 : -1
             anchors.fill: parent
-            // Don't render the home screen under a fullscreen app; the swipe home gesture fades the app over it.
-            visible: !comp || !comp.appActive || gestureArea.active || windowedMode.value
+            visible: true
         }
 
         Item {
@@ -137,14 +136,13 @@ Item {
 
         Item {
             id: statusbarLayer
-            z: 3
+            z: 6
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
             height: Theme.itemHeightSmall
             visible: {
-                if (!comp || !comp.appActive) return false
-                var topmost = comp.topmostWindow
+                var topmost = comp ? comp.topmostWindow : null
                 if (topmost && topmost.fullscreen === true) return false
                 return true
             }
