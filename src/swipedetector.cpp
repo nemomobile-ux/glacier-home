@@ -1,0 +1,236 @@
+/****************************************************************************************
+**
+** Copyright (C) 2026 Chupligin Sergey <neochapay@gmail.com>
+** All rights reserved.
+**
+** You may use this file under the terms of BSD license as follows:
+**
+** Redistribution and use in source and binary forms, with or without
+** modification, are permitted provided that the following conditions are met:
+**     * Redistributions of source code must retain the above copyright
+**       notice, this list of conditions and the following disclaimer.
+**     * Redistributions in binary form must reproduce the above copyright
+**       notice, this list of conditions and the following disclaimer in the
+**       documentation and/or other materials provided with the distribution.
+**     * Neither the name of the author nor the
+**       names of its contributors may be used to endorse or promote products
+**       derived from this software without specific prior written permission.
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+** ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+** WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR
+** ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+** (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+** LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+** ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+** (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+** SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************************/
+
+#include "swipedetector.h"
+
+#include <QCoreApplication>
+#include <QEvent>
+#include <QMouseEvent>
+#include <QQuickWindow>
+#include <QTouchEvent>
+#include <QtMath>
+
+SwipeDetector::SwipeDetector(QObject* parent)
+    : QObject(parent)
+    , m_enabled(true)
+    , m_tracking(false)
+    , m_trackingTouch(false)
+    , m_edgeGesture(false)
+    , m_edge(Top)
+    , m_start()
+    , m_last()
+{
+    if (QCoreApplication::instance()) {
+        QCoreApplication::instance()->installEventFilter(this);
+    }
+}
+
+bool SwipeDetector::enabled() const
+{
+    return m_enabled;
+}
+
+void SwipeDetector::setEnabled(bool enabled)
+{
+    if (m_enabled == enabled) {
+        return;
+    }
+    m_enabled = enabled;
+    emit enabledChanged();
+}
+
+bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
+{
+    if (!m_enabled) {
+        return QObject::eventFilter(obj, event);
+    }
+
+    QQuickWindow* window = qobject_cast<QQuickWindow*>(obj);
+    if (!window) {
+        return QObject::eventFilter(obj, event);
+    }
+
+    const qreal width = window->width();
+    const qreal height = window->height();
+
+    switch (event->type()) {
+    case QEvent::MouseButtonPress: {
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+        if (mouseEvent->source() == Qt::MouseEventSynthesizedByQt) {
+            break;
+        }
+        if (m_trackingTouch) {
+            break;
+        }
+        if (mouseEvent->button() == Qt::LeftButton) {
+            m_trackingTouch = false;
+            handlePress(mouseEvent->position(), width, height);
+        }
+        break;
+    }
+    case QEvent::MouseMove: {
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+        if (mouseEvent->source() == Qt::MouseEventSynthesizedByQt) {
+            break;
+        }
+        if (m_trackingTouch) {
+            break;
+        }
+        if (m_tracking && (mouseEvent->buttons() & Qt::LeftButton)) {
+            handleMove(mouseEvent->position());
+        }
+        break;
+    }
+    case QEvent::MouseButtonRelease: {
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+        if (mouseEvent->source() == Qt::MouseEventSynthesizedByQt) {
+            break;
+        }
+        if (m_trackingTouch) {
+            break;
+        }
+        if (m_tracking && mouseEvent->button() == Qt::LeftButton) {
+            handleRelease(mouseEvent->position(), width, height);
+        }
+        break;
+    }
+    case QEvent::TouchBegin: {
+        QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
+        if (!touchEvent->points().isEmpty()) {
+            m_trackingTouch = true;
+            handlePress(touchEvent->points().first().position(), width, height);
+        }
+        break;
+    }
+    case QEvent::TouchUpdate: {
+        QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
+        if (m_tracking && m_trackingTouch && !touchEvent->points().isEmpty()) {
+            handleMove(touchEvent->points().first().position());
+        }
+        break;
+    }
+    case QEvent::TouchEnd:
+    case QEvent::TouchCancel: {
+        QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
+        if (m_tracking && m_trackingTouch) {
+            if (!touchEvent->points().isEmpty()) {
+                handleRelease(touchEvent->points().first().position(), width, height);
+            } else {
+                handleRelease(m_last, width, height);
+            }
+        }
+        m_trackingTouch = false;
+        break;
+    }
+    default:
+        break;
+    }
+
+    return QObject::eventFilter(obj, event);
+}
+
+void SwipeDetector::handlePress(const QPointF& pos, qreal width, qreal height)
+{
+    m_tracking = true;
+    m_start = pos;
+    m_last = pos;
+    m_edgeGesture = false;
+    m_edge = Top;
+
+    const qreal edgeMargin = qMin(width, height) / 4.0;
+
+    if (pos.y() <= edgeMargin) {
+        m_edgeGesture = true;
+        m_edge = Top;
+    } else if (pos.y() >= height - edgeMargin) {
+        m_edgeGesture = true;
+        m_edge = Bottom;
+    } else if (pos.x() <= edgeMargin) {
+        m_edgeGesture = true;
+        m_edge = Left;
+    } else if (pos.x() >= width - edgeMargin) {
+        m_edgeGesture = true;
+        m_edge = Right;
+    }
+}
+
+void SwipeDetector::handleMove(const QPointF& pos)
+{
+    m_last = pos;
+}
+
+void SwipeDetector::handleRelease(const QPointF& pos, qreal width, qreal height)
+{
+    if (!m_tracking) {
+        return;
+    }
+    m_tracking = false;
+
+    const QPointF delta = pos - m_start;
+    const qreal minDim = qMin(width, height);
+    const qreal swipeThreshold = minDim / 3.0;
+
+    const qreal absX = qAbs(delta.x());
+    const qreal absY = qAbs(delta.y());
+
+    bool hasDirection = false;
+    Direction direction = Up;
+
+    if (absX >= absY && absX >= swipeThreshold) {
+        hasDirection = true;
+        direction = delta.x() > 0 ? RightDir : LeftDir;
+    } else if (absY > absX && absY >= swipeThreshold) {
+        hasDirection = true;
+        direction = delta.y() > 0 ? Down : Up;
+    }
+
+    if (m_edgeGesture && hasDirection) {
+        bool inward = false;
+        if (m_edge == Top && direction == Down) {
+            inward = true;
+        } else if (m_edge == Bottom && direction == Up) {
+            inward = true;
+        } else if (m_edge == Left && direction == RightDir) {
+            inward = true;
+        } else if (m_edge == Right && direction == LeftDir) {
+            inward = true;
+        }
+
+        if (inward) {
+            emit edgeSwipeDetected(m_edge);
+            return;
+        }
+    }
+
+    if (hasDirection) {
+        emit swipeDetected(direction);
+    }
+}

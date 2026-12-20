@@ -8,6 +8,8 @@ set(SRC
     pkgutils.h
     mceconnect.cpp
     mceconnect.h
+    swipedetector.cpp
+    swipedetector.h
     logging.h
     logging.cpp
     glacier_global.h
