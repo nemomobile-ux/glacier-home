@@ -1,7 +1,8 @@
-# Widgets on the lock screen and the feed page
+# Widgets on the feed page
 
-An application can show a small widget on the lock screen (at most two widgets, above the notifications) and on the
-feed page (below the control center). The widget is QML that runs inside lipstick.
+An application can show a small widget on the feed page (below the control center). The widget is QML that runs
+inside lipstick. The lock screen shows no widgets; the `lockscreen` place is kept for a widget that would also fit
+there.
 
 ## Files
 
@@ -49,7 +50,7 @@ The widget runs in the compositor. A slow widget makes the whole screen slow.
 
 ## Order and visibility
 
-The dconf keys `/home/glacier/lockScreen/widgets` and `/home/glacier/feedsPage/widgets` hold the ids in their order.
+The dconf key `/home/glacier/feedsPage/widgets` holds the ids in their order.
 An unset key shows every installed widget of that place, sorted by id. An empty list shows none. glacier-home reads
 the widget directory when lipstick starts.
 
