@@ -136,6 +136,28 @@ Item {
         }
 
         Item {
+            id: statusbarLayer
+            z: 3
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: Theme.itemHeightSmall
+            visible: {
+                if (!comp || !comp.appActive) return false
+                var topmost = comp.topmostWindow
+                if (topmost && topmost.fullscreen === true) return false
+                return true
+            }
+
+            Statusbar {
+                id: statusbarItem
+                anchors.fill: parent
+                opacityStart: 1.0
+                opacity: 1.0
+            }
+        }
+
+        Item {
             id: overlayLayer
             z: 5
             // Also on the home screen: the search field needs the on-screen keyboard
@@ -564,7 +586,13 @@ Item {
             } else {
                 // If not windowed mode make app fullscreen
                 if(windowedMode.value === false) {
-                    window.resize(Qt.size(root.width, root.height))
+                    if (window.fullscreen === true) {
+                        window.resize(Qt.size(root.width, root.height))
+                    } else {
+                        var statusBarHeight = Theme.itemHeightSmall
+                        window.y = statusBarHeight
+                        window.resize(Qt.size(root.width, root.height - statusBarHeight))
+                    }
                 }
 
                 parent = appLayer
