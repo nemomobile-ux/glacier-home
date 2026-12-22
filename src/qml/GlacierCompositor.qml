@@ -321,8 +321,15 @@ Item {
 
             var layer = swipeTargetLayer()
             var baseY = swipeTargetBaseY()
-            var dx = SwipeDetector.deltaX
-            var dy = SwipeDetector.deltaY
+            var ldx = SwipeDetector.deltaX
+            var ldy = SwipeDetector.deltaY
+            var o = comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
+            o = ((o % 360) + 360) % 360
+            var dx = ldx
+            var dy = ldy
+            if (o === 90) { dx = -ldy; dy = ldx }
+            else if (o === 180) { dx = -ldx; dy = -ldy }
+            else if (o === 270) { dx = ldy; dy = -ldx }
             if (!root.gestureSwipeActive) {
                 if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
                     return
@@ -393,20 +400,34 @@ Item {
 
             var layer = swipeTargetLayer()
             var baseY = swipeTargetBaseY()
+            var o2 = comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
+            o2 = ((o2 % 360) + 360) % 360
+            var ldxDir = 0
+            var ldyDir = 0
+            if (direction === SwipeDetector.Up) ldyDir = -1
+            else if (direction === SwipeDetector.Down) ldyDir = 1
+            else if (direction === SwipeDetector.LeftDir) ldxDir = -1
+            else if (direction === SwipeDetector.RightDir) ldxDir = 1
+            var dxDir = ldxDir
+            var dyDir = ldyDir
+            if (o2 === 90) { dxDir = -ldyDir; dyDir = ldxDir }
+            else if (o2 === 180) { dxDir = -ldxDir; dyDir = -ldyDir }
+            else if (o2 === 270) { dxDir = ldyDir; dyDir = -ldxDir }
+
             if (direction === SwipeDetector.Up) {
                 swipeCloseOpacity.target = comp.topmostWindow
                 swipeCloseX.target = layer
                 swipeCloseY.target = layer
-                swipeCloseX.to = layer.x
-                swipeCloseY.to = -root.height
+                swipeCloseX.to = dxDir !== 0 ? (dxDir < 0 ? -root.width : root.width) : layer.x
+                swipeCloseY.to = dyDir !== 0 ? (dyDir < 0 ? -root.height : root.height) : baseY
                 swipeCloseAnimation.windowId = comp.topmostWindow.window ? comp.topmostWindow.window.windowId : 0
                 swipeCloseAnimation.start()
             } else if (direction === SwipeDetector.LeftDir || direction === SwipeDetector.RightDir) {
                 swipeHomeOpacity.target = comp.topmostWindow
                 swipeHomeX.target = layer
                 swipeHomeY.target = layer
-                swipeHomeX.to = direction === SwipeDetector.LeftDir ? -root.width : root.width
-                swipeHomeY.to = baseY
+                swipeHomeX.to = dxDir !== 0 ? (dxDir < 0 ? -root.width : root.width) : layer.x
+                swipeHomeY.to = dyDir !== 0 ? (dyDir < 0 ? -root.height : root.height) : baseY
                 swipeAnimation.start()
             } else {
                 resetAppSwipe()
