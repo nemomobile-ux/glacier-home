@@ -473,7 +473,7 @@ Item {
             launcherModel: launcher.launcherFolderModel
             dockApps: desktop.dockApps
             z: 20
-            visible: !appDrawer.opened && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
+            visible: !appDrawer.opened && !switcher.closeMode && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
             onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }
             onMoveRequested: function(fromIndex, toIndex) { desktop.moveDockApp(fromIndex, toIndex) }
             onOrderChanged: function(apps) { desktop.saveDockApps(apps) }

@@ -154,7 +154,7 @@ Item {
             right: parent.right
             bottom: parent.bottom
             margins: -1
-            bottomMargin: switcherRoot.closeMode ? statusbar.height : -height
+            bottomMargin: switcherRoot.closeMode ? 0 : -height
         }
         Behavior on anchors.bottomMargin { PropertyAnimation { duration: 100 } }
         z: 202
