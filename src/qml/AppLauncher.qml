@@ -215,9 +215,11 @@ Flickable{
 
         GridView {
             id: gridview
-            property int gridColumns: width > Theme.itemWidthExtraLarge * 5 ? 5 : 4
+            property real referenceWidth: Math.min(appLauncher.width, appLauncher.height)
+            property int gridColumns: Math.max(4, Math.floor(width / (referenceWidth / 4)))
+            property real referenceCellWidth: referenceWidth / 4
             cellWidth:  width / gridColumns
-            cellHeight: cellWidth * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+            cellHeight: referenceCellWidth * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
             boundsBehavior: Flickable.StopAtBounds
 
             height: parent.height - statusbar.height - Theme.itemSpacingLarge

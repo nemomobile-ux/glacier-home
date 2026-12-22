@@ -75,7 +75,7 @@ Item {
         Item {
             id: iconWrapper
             height: width
-            width: parent.width * 0.58
+            width: Math.min(appLauncher.width, appLauncher.height) / 4 * 0.58
             opacity: wrapper.uninstalling ? 0.4 : 1.0
             anchors{
                 top: parent.top
