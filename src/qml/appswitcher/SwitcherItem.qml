@@ -86,7 +86,7 @@ Item {
 
     CloseButton {
         id: closeButton
-        width: parent.height / 4
+        width: parent.height / 12
         height: width
         Behavior on scale { PropertyAnimation { duration: 300; easing.type: Easing.OutBack } }
         scale: switcherRoot.closeMode ? 1 : 0

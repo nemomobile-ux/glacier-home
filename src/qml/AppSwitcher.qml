@@ -103,13 +103,6 @@ Item {
 
                     // The outer Item is necessary because of animations in SwitcherItem changing
                     // its size, which would break the Grid.
- 
-                    //TODO: fix this QtGraphicalEffects removed from Qt6
-                    /*FastBlur {
-                        anchors.fill: switcherItem
-                        source: wallpaper
-                        radius: 100
-                    }*/
 
                     SwitcherItem {
                         id: switcherItem
@@ -219,25 +212,4 @@ Item {
         }
     }
 
-    // Empty switcher indicator
-    Text {
-        id: noAppsOpenText
-        visible: switcherModel.itemCount === 0
-        text: qsTr("Nothing open yet")
-        anchors.centerIn: parent
-        fontSizeMode: Text.Fit
-        font.pixelSize: Theme.fontSizeMedium
-        color: Theme.textColor
-    }
-    //TODO: fix this QtGraphicalEffects removed from Qt6
-    /*DropShadow {
-        anchors.fill: noAppsOpenText
-        horizontalOffset: noAppsOpenText.height/15
-        verticalOffset: noAppsOpenText.height/10
-        radius: noAppsOpenText.height/10
-        samples: 4
-        color: "#80000000"
-        source: noAppsOpenText
-        visible: switcherModel.itemCount === 0
-    }*/
 }
