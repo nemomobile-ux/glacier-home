@@ -28,6 +28,7 @@ Item {
     property Item blurSourceItem: null
     property real dragThreshold: Theme.itemHeightLarge
     property bool locked: DeviceLock.state >= DeviceLock.Locked
+    property var desktopModel: null
 
     // 0 = never, 1 = notifications only, 2 = full
     property int lockscreenPolicy: shadeOnLockscreen.value
@@ -256,10 +257,9 @@ Item {
                         id: quickPanel
                         width: parent.width
                         height: quickPanelColumn.height + Theme.itemSpacingLarge * 2
-                        radius: Theme.dp(20)
-                        color: Qt.rgba(1, 1, 1, 0.08)
-                        border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, 0.08)
+                        radius: Theme.dp(24)
+                        color: Qt.rgba(1, 1, 1, 0.10)
+                        border.width: 0
 
                         Column {
                             id: quickPanelColumn
@@ -308,7 +308,19 @@ Item {
                         }
                     }
 
+                    MediaCard {
+                        width: parent.width
+                        desktopModel: root.desktopModel
+                    }
 
+                    Label {
+                        text: qsTr("Other notifications")
+                        color: Theme.textColor
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.bold: true
+                        opacity: 0.9
+                        visible: notifRepeater.count > 0
+                    }
 
                     Repeater {
                         id: notifRepeater
@@ -317,21 +329,22 @@ Item {
                         }
                         delegate: Item {
                             width: contentColumn.width
-                            height: notifItem.height
+                            height: notifItem.height + Theme.itemSpacingSmall
                             visible: true
                             clip: true
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: Theme.dp(14)
-                                color: Qt.rgba(1, 1, 1, 0.06)
+                                radius: Theme.dp(20)
+                                color: Qt.rgba(1, 1, 1, 0.08)
                                 visible: notifItem.visible
                             }
 
                             NotificationItem {
                                 id: notifItem
-                                width: parent.width - Theme.itemSpacingSmall * 2
+                                width: parent.width - Theme.itemSpacingMedium * 2
                                 anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.verticalCenter: parent.verticalCenter
                                 Connections {
                                     target: timestampTimer
                                     function onTriggered() {

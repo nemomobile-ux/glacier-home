@@ -515,10 +515,6 @@ Item {
             height: parent.height
             y: appDrawer.opened ? 0 : (appDrawer.openFromTop ? -parent.height : parent.height)
 
-            Behavior on y {
-                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
-            }
-
             Item {
                 id: drawerBlurLayer
                 anchors.fill: parent
@@ -672,6 +668,7 @@ Item {
         anchors.fill: parent
         z: LipstickSettings.lockscreenVisible ? 204 : 190
         blurSourceItem: LipstickSettings.lockscreenVisible ? lockScreen : backgroundLayer
+        desktopModel: homescreenModel
     }
 
     MouseArea {

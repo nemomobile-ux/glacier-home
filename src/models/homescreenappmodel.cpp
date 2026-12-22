@@ -37,6 +37,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSettings>
 #include <QStandardPaths>
 
 HomescreenAppModel::HomescreenAppModel(QObject* parent)
@@ -469,4 +470,56 @@ void HomescreenAppModel::save()
 
     emit dockAppsChanged();
     emit desktopAppsChanged();
+}
+
+QString HomescreenAppModel::iconForDesktopEntry(const QString& desktopEntry) const
+{
+    if (desktopEntry.isEmpty()) {
+        return QString();
+    }
+
+    QString name = desktopEntry;
+    if (!name.endsWith(QStringLiteral(".desktop"))) {
+        name += QStringLiteral(".desktop");
+    }
+
+    const QStringList dirs = QStringList()
+        << QStringLiteral("/usr/share/applications")
+        << QStringLiteral("/usr/local/share/applications")
+        << QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
+
+    for (const QString& dir : dirs) {
+        const QString path = dir + QLatin1Char('/') + name;
+        if (QFile::exists(path)) {
+            QSettings settings(path, QSettings::IniFormat);
+            settings.beginGroup(QStringLiteral("Desktop Entry"));
+            const QString icon = settings.value(QStringLiteral("Icon")).toString();
+            settings.endGroup();
+            if (!icon.isEmpty()) {
+                return icon;
+            }
+        }
+    }
+
+    const QString needle = desktopEntry.toLower();
+    const QString needleNorm = QString(needle).replace(QLatin1Char(' '), QLatin1Char('-'));
+    for (const QString& dir : dirs) {
+        QDir d(dir);
+        const QStringList files = d.entryList(QStringList() << QStringLiteral("*.desktop"), QDir::Files);
+        for (const QString& fileName : files) {
+            const QString lower = fileName.toLower();
+            if (!lower.contains(needle) && !lower.contains(needleNorm)) {
+                continue;
+            }
+            QSettings settings(d.absoluteFilePath(fileName), QSettings::IniFormat);
+            settings.beginGroup(QStringLiteral("Desktop Entry"));
+            const QString icon = settings.value(QStringLiteral("Icon")).toString();
+            settings.endGroup();
+            if (!icon.isEmpty()) {
+                return icon;
+            }
+        }
+    }
+
+    return QString();
 }

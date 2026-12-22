@@ -82,6 +82,7 @@ public:
 
     Q_INVOKABLE QStringList dockApps() const;
     Q_INVOKABLE QVariantList desktopApps() const;
+    Q_INVOKABLE QString iconForDesktopEntry(const QString& desktopEntry) const;
 
     Q_INVOKABLE void load();
     Q_INVOKABLE void save();
