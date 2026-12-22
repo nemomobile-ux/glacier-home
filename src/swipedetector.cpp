@@ -47,6 +47,8 @@ SwipeDetector::SwipeDetector(QObject* parent)
     , m_edge(Top)
     , m_start()
     , m_last()
+    , m_deltaX(0)
+    , m_deltaY(0)
 {
     if (QCoreApplication::instance()) {
         QCoreApplication::instance()->installEventFilter(this);
@@ -65,6 +67,31 @@ void SwipeDetector::setEnabled(bool enabled)
     }
     m_enabled = enabled;
     emit enabledChanged();
+}
+
+bool SwipeDetector::active() const
+{
+    return m_tracking;
+}
+
+qreal SwipeDetector::deltaX() const
+{
+    return m_deltaX;
+}
+
+qreal SwipeDetector::deltaY() const
+{
+    return m_deltaY;
+}
+
+bool SwipeDetector::edgeGesture() const
+{
+    return m_edgeGesture;
+}
+
+int SwipeDetector::edge() const
+{
+    return static_cast<int>(m_edge);
 }
 
 bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
@@ -162,6 +189,8 @@ void SwipeDetector::handlePress(const QPointF& pos, qreal width, qreal height)
     m_tracking = true;
     m_start = pos;
     m_last = pos;
+    m_deltaX = 0;
+    m_deltaY = 0;
     m_edgeGesture = false;
     m_edge = Top;
 
@@ -180,11 +209,16 @@ void SwipeDetector::handlePress(const QPointF& pos, qreal width, qreal height)
         m_edgeGesture = true;
         m_edge = Right;
     }
+    emit activeChanged();
+    emit deltaChanged();
 }
 
 void SwipeDetector::handleMove(const QPointF& pos)
 {
     m_last = pos;
+    m_deltaX = pos.x() - m_start.x();
+    m_deltaY = pos.y() - m_start.y();
+    emit deltaChanged();
 }
 
 void SwipeDetector::handleRelease(const QPointF& pos, qreal width, qreal height)
@@ -193,6 +227,9 @@ void SwipeDetector::handleRelease(const QPointF& pos, qreal width, qreal height)
         return;
     }
     m_tracking = false;
+    m_deltaX = pos.x() - m_start.x();
+    m_deltaY = pos.y() - m_start.y();
+    emit deltaChanged();
 
     const QPointF delta = pos - m_start;
     const qreal minDim = qMin(width, height);
@@ -226,6 +263,7 @@ void SwipeDetector::handleRelease(const QPointF& pos, qreal width, qreal height)
 
         if (inward) {
             emit edgeSwipeDetected(m_edge);
+            emit activeChanged();
             return;
         }
     }
@@ -233,4 +271,5 @@ void SwipeDetector::handleRelease(const QPointF& pos, qreal width, qreal height)
     if (hasDirection) {
         emit swipeDetected(direction);
     }
+    emit activeChanged();
 }
