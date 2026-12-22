@@ -24,6 +24,7 @@
 // Copyright (c) 2018-2025, Sergey Chupligin <neochapay@gmail.com>
 
 import QtQuick
+import QtQuick.Window
 import Nemo
 import Nemo.Controls
 
@@ -34,7 +35,12 @@ Item {
 
     WindowPixmapItem {
         id: windowPixmap
-        anchors.fill: parent
+        property var win: Lipstick.compositor ? Lipstick.compositor.windowForId(model.window) : null
+        property int angle: win ? Screen.angleBetween(win.contentOrientation, Screen.primaryOrientation) : 0
+        anchors.centerIn: parent
+        width: (Math.abs(angle) % 180 === 0) ? parent.width : parent.height
+        height: (Math.abs(angle) % 180 === 0) ? parent.height : parent.width
+        rotation: -angle
         windowId: model.window
         smooth: true
         radius: Theme.itemSpacingLarge
