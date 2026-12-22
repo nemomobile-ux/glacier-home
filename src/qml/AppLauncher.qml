@@ -48,6 +48,12 @@ Flickable{
     signal closeDrawer()
     signal addToDock(string desktopFile)
     signal removeFromDock(string desktopFile)
+
+    onVisibleChanged: {
+        if (!visible) {
+            searchListView.cleanup()
+        }
+    }
     signal addToHomeScreen(string desktopFile)
     signal removeFromHomeScreen(string desktopFile)
 
@@ -141,8 +147,9 @@ Flickable{
         z: 2
 
         anchors{
+            top: searchActive ? parent.top : undefined
             bottom: parent.bottom
-            bottomMargin: Theme.itemSpacingHuge + Theme.itemSpacingLarge
+            bottomMargin: searchActive ? 0 : (Theme.itemSpacingHuge + Theme.itemSpacingLarge)
         }
 
         Timer{
@@ -202,6 +209,7 @@ Flickable{
         id: appLauncherGridContainer
         width: parent.width
         height: parent.height - (searchListView.visible ? searchListView.height + Theme.itemSpacingLarge : 0)
+        visible: !searchListView.searchActive
 
         anchors.top: parent.top
 
