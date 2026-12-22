@@ -610,8 +610,13 @@ Item {
         target: SwipeDetector
 
         function onSwipeDetected(direction) {
+            if (notificationShade.stage > 0) {
+                desktop.suppressDrawerSwipe = true
+                suppressDrawerSwipeTimer.restart()
+                return
+            }
+
             if (desktop.suppressDrawerSwipe
-                    || notificationShade.panelOpen
                     || LipstickSettings.lockscreenVisible
                     || (Lipstick.compositor && Lipstick.compositor.appActive)) {
                 return
@@ -645,8 +650,13 @@ Item {
             }
 
             if (edge === SwipeDetector.Bottom) {
+                if (notificationShade.stage > 0) {
+                    notificationShade.close()
+                    desktop.suppressDrawerSwipe = true
+                    suppressDrawerSwipeTimer.restart()
+                    return
+                }
                 if (desktop.suppressDrawerSwipe
-                        || notificationShade.panelOpen
                         || LipstickSettings.lockscreenVisible
                         || (Lipstick.compositor && Lipstick.compositor.appActive)) {
                     return
