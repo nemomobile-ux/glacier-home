@@ -270,7 +270,11 @@ Item {
         }
     }
 
-
+    Binding {
+        target: SwipeDetector
+        property: "orientation"
+        value: comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
+    }
 
     Connections {
         target: SwipeDetector

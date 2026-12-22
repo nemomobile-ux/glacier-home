@@ -49,6 +49,7 @@ SwipeDetector::SwipeDetector(QObject* parent)
     , m_last()
     , m_deltaX(0)
     , m_deltaY(0)
+    , m_orientation(0)
 {
     if (QCoreApplication::instance()) {
         QCoreApplication::instance()->installEventFilter(this);
@@ -94,6 +95,44 @@ int SwipeDetector::edge() const
     return static_cast<int>(m_edge);
 }
 
+int SwipeDetector::orientation() const
+{
+    return m_orientation;
+}
+
+void SwipeDetector::setOrientation(int orientation)
+{
+    const int normalized = ((orientation % 360) + 360) % 360;
+    if (m_orientation == normalized) {
+        return;
+    }
+    m_orientation = normalized;
+    emit orientationChanged();
+}
+
+QPointF SwipeDetector::mapPoint(const QPointF& pos, qreal width, qreal height) const
+{
+    switch (m_orientation) {
+    case 90:
+        return QPointF(pos.y(), width - pos.x());
+    case 180:
+        return QPointF(width - pos.x(), height - pos.y());
+    case 270:
+        return QPointF(height - pos.y(), pos.x());
+    default:
+        return pos;
+    }
+}
+
+void SwipeDetector::mapSize(qreal &width, qreal &height) const
+{
+    if (m_orientation == 90 || m_orientation == 270) {
+        const qreal tmp = width;
+        width = height;
+        height = tmp;
+    }
+}
+
 bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
 {
     if (!m_enabled) {
@@ -105,8 +144,11 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
         return QObject::eventFilter(obj, event);
     }
 
-    const qreal width = window->width();
-    const qreal height = window->height();
+    qreal width = window->width();
+    qreal height = window->height();
+    const qreal rawWidth = width;
+    const qreal rawHeight = height;
+    mapSize(width, height);
 
     switch (event->type()) {
     case QEvent::MouseButtonPress: {
@@ -119,7 +161,7 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
         }
         if (mouseEvent->button() == Qt::LeftButton) {
             m_trackingTouch = false;
-            handlePress(mouseEvent->position(), width, height);
+            handlePress(mapPoint(mouseEvent->position(), rawWidth, rawHeight), width, height);
         }
         break;
     }
@@ -132,7 +174,7 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
             break;
         }
         if (m_tracking && (mouseEvent->buttons() & Qt::LeftButton)) {
-            handleMove(mouseEvent->position());
+            handleMove(mapPoint(mouseEvent->position(), rawWidth, rawHeight));
         }
         break;
     }
@@ -145,7 +187,7 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
             break;
         }
         if (m_tracking && mouseEvent->button() == Qt::LeftButton) {
-            handleRelease(mouseEvent->position(), width, height);
+            handleRelease(mapPoint(mouseEvent->position(), rawWidth, rawHeight), width, height);
         }
         break;
     }
@@ -153,14 +195,14 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
         QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
         if (!touchEvent->points().isEmpty()) {
             m_trackingTouch = true;
-            handlePress(touchEvent->points().first().position(), width, height);
+            handlePress(mapPoint(touchEvent->points().first().position(), rawWidth, rawHeight), width, height);
         }
         break;
     }
     case QEvent::TouchUpdate: {
         QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
         if (m_tracking && m_trackingTouch && !touchEvent->points().isEmpty()) {
-            handleMove(touchEvent->points().first().position());
+            handleMove(mapPoint(touchEvent->points().first().position(), rawWidth, rawHeight));
         }
         break;
     }
@@ -169,7 +211,7 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
         QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
         if (m_tracking && m_trackingTouch) {
             if (!touchEvent->points().isEmpty()) {
-                handleRelease(touchEvent->points().first().position(), width, height);
+                handleRelease(mapPoint(touchEvent->points().first().position(), rawWidth, rawHeight), width, height);
             } else {
                 handleRelease(m_last, width, height);
             }
