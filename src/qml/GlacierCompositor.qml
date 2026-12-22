@@ -37,6 +37,11 @@ Item {
     property bool gestureSwipeActive: false
     property bool swipeAxisDecided: false
     property bool swipeHorizontal: false
+    readonly property bool appTransitioning: gestureSwipeActive
+        || swipeAnimation.running
+        || swipeCloseAnimation.running
+        || cancelAnimation.running
+        || (comp ? comp.windowAnimationRunning : false)
     property alias wrapperMystic: mysticWrapper
     property alias applicationLayer: appLayer
     // Qt::WindowType enum has no option for an Input Method window type. This is a magic value
@@ -608,6 +613,8 @@ Item {
 
         property real shadePanelHeight: 0
         property bool gestureSwipeActive: root.gestureSwipeActive
+        property bool windowAnimationRunning: false
+        readonly property bool appTransitioning: root.appTransitioning
         property var lastClick: []
 
         function setClickCoordinate(coord) {
