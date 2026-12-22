@@ -217,10 +217,27 @@ Item {
         Item {
             id: statusbarLayer
             z: 6
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: Theme.itemHeightSmall
+            property int o: {
+                if (!comp || comp.screenOrientation === undefined)
+                    return 0
+                var a = Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation)
+                return ((a % 360) + 360) % 360
+            }
+            property real barH: Theme.itemHeightSmall
+            width: (o === 90 || o === 270) ? parent.height : parent.width
+            height: barH
+            x: {
+                if (o === 270) return -(parent.height - barH) / 2
+                if (o === 90) return parent.width - (parent.height + barH) / 2
+                return 0
+            }
+            y: {
+                if (o === 90 || o === 270) return (parent.height - barH) / 2
+                if (o === 180) return parent.height - barH
+                return 0
+            }
+            rotation: o
+            transformOrigin: Item.Center
             visible: {
                 var topmost = comp ? comp.topmostWindow : null
                 if (topmost && topmost.fullscreen === true) return false
