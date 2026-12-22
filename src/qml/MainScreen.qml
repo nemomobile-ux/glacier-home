@@ -462,12 +462,10 @@ Item {
 
         AppDock {
             id: appDock
+            width: Math.min(parent.width, parent.height) - Theme.itemSpacingLarge * 2
             anchors {
-                left: parent.left
-                right: parent.right
+                horizontalCenter: parent.horizontalCenter
                 bottom: parent.bottom
-                leftMargin: Theme.itemSpacingLarge
-                rightMargin: Theme.itemSpacingLarge
                 bottomMargin: Theme.itemSpacingLarge
             }
             launcherModel: launcher.launcherFolderModel
