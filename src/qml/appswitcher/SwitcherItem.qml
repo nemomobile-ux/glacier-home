@@ -24,6 +24,7 @@
 // Copyright (c) 2018-2025, Sergey Chupligin <neochapay@gmail.com>
 
 import QtQuick
+import Nemo
 import Nemo.Controls
 
 import org.nemomobile.lipstick 0.1
@@ -36,6 +37,7 @@ Item {
         anchors.fill: parent
         windowId: model.window
         smooth: true
+        radius: Theme.itemSpacingLarge
 
         opacity: switcherRoot.closeMode ? .6 : 1
         Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }

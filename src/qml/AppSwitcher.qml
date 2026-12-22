@@ -106,18 +106,10 @@ Item {
  
                     //TODO: fix this QtGraphicalEffects removed from Qt6
                     /*FastBlur {
-                        anchors.fill: switcherItemBG
+                        anchors.fill: switcherItem
                         source: wallpaper
                         radius: 100
                     }*/
-
-                    Rectangle {
-                        id: switcherItemBG
-                        color: Theme.backgroundColor
-                        anchors.fill: switcherItem
-                        opacity: 0.5 * switcherItem.opacity
-                        scale: switcherItem.scale
-                    }
 
                     SwitcherItem {
                         id: switcherItem
