@@ -99,7 +99,7 @@ Item {
 
             Repeater{
                 id: statusesRepeater
-                model: statusNotifierModel
+                model: typeof statusNotifierModel !== "undefined" ? statusNotifierModel : null
 
                 delegate: StatusbarItem{
                     iconSize: statusbarLeft.height
