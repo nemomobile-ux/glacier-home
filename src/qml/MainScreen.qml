@@ -722,7 +722,20 @@ Item {
 
     Lockscreen {
         id: lockScreen
-        visible: LipstickSettings.lockscreenVisible
+        width: parent.width
+        height: parent.height
+        z: 200
+        x: 0
+        y: LipstickSettings.lockscreenVisible ? 0 : -height
+        visible: LipstickSettings.lockscreenVisible || lockscreenHideAnim.running
+
+        Behavior on y {
+            NumberAnimation {
+                id: lockscreenHideAnim
+                duration: 280
+                easing.type: Easing.InOutCubic
+            }
+        }
 
         onVisibleChanged: {
             if (!visible) {
@@ -730,10 +743,6 @@ Item {
                 suppressDrawerSwipeTimer.restart()
             }
         }
-
-        width: parent.width
-        height: parent.height
-        z: 200
     }
 
     AudioWarningDialog{
