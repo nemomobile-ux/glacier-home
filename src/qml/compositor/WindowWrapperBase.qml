@@ -46,6 +46,11 @@ Item {
 
     ParallelAnimation{
         id: openFromIcon
+        onRunningChanged: {
+            if (typeof comp !== "undefined" && comp) {
+                comp.windowAnimationRunning = running
+            }
+        }
         PropertyAnimation{
             target: window
             property: "width"

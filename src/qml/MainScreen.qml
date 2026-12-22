@@ -446,7 +446,7 @@ Item {
     Item {
         id: backgroundLayer
         anchors.fill: parent
-        visible: !Lipstick.compositor || !Lipstick.compositor.appActive || Lipstick.compositor.gestureSwipeActive
+        visible: !Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true)
 
         Wallpaper{
             id: wallpaper
@@ -473,7 +473,7 @@ Item {
             launcherModel: launcher.launcherFolderModel
             dockApps: desktop.dockApps
             z: 20
-            visible: !appDrawer.opened && (!Lipstick.compositor || !Lipstick.compositor.appActive || Lipstick.compositor.gestureSwipeActive)
+            visible: !appDrawer.opened && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
             onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }
             onMoveRequested: function(fromIndex, toIndex) { desktop.moveDockApp(fromIndex, toIndex) }
             onOrderChanged: function(apps) { desktop.saveDockApps(apps) }
