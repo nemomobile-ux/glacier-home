@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Nemo
 import Nemo.Controls
 import org.nemomobile.lipstick
@@ -67,7 +68,8 @@ Rectangle {
         return null
     }
 
-    height: (width / 4) * 0.58 + Theme.itemSpacingLarge * 2
+    readonly property real referenceWidth: Math.min(Screen.width, Screen.height)
+    height: (referenceWidth / 4) * 0.58 + Theme.itemSpacingLarge * 2
     radius: Theme.dp(28)
     color: "transparent"
     border.width: 0
@@ -131,7 +133,7 @@ Rectangle {
                     HomescreenAppIcon {
                         anchors.fill: parent
                         appObj: dockDelegate.appObj
-                        iconSize: dockDelegate.slotWidth * 0.58
+                        iconSize: (root.referenceWidth / 4) * 0.58
                         showLabel: false
                     }
                 }
