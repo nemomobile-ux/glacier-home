@@ -76,7 +76,7 @@ Item {
 
         anchors {
             top: parent.top
-            topMargin: closeMode ? Theme.itemSpacingLarge : Theme.itemSpacingSmall
+            topMargin: statusbar.height + (closeMode ? Theme.itemSpacingLarge : Theme.itemSpacingSmall)
             bottom: toolBar.top
             left: parent.left
             // no right anchor to avoid double margin (complicated math)
