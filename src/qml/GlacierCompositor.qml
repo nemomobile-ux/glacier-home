@@ -34,6 +34,9 @@ Item {
     id: root
     anchors.fill: parent
     property bool isShaderUsed: false
+    property bool gestureSwipeActive: false
+    property bool swipeAxisDecided: false
+    property bool swipeHorizontal: false
     property alias wrapperMystic: mysticWrapper
     property alias applicationLayer: appLayer
     // Qt::WindowType enum has no option for an Input Method window type. This is a magic value
@@ -110,6 +113,8 @@ Item {
             anchors.fill: parent
             visible: true
         }
+
+
 
         Item {
             id: appLayer
@@ -243,42 +248,291 @@ Item {
         }
     }
 
+
+
     Connections {
         target: SwipeDetector
 
+        function swipeTargetLayer() {
+            if (!comp) return appLayer
+            return comp.topmostAlarmWindow == null ? appLayer : alarmsLayer
+        }
+
+        function swipeTargetBaseY() {
+            return swipeTargetLayer() === appLayer ? appLayer.statusBarHeight : 0
+        }
+
+        function resetAppSwipe() {
+            if (swipeCloseAnimation.running || swipeAnimation.running || cancelAnimation.running) {
+                return
+            }
+            var w = comp ? comp.topmostWindow : null
+            var layer = swipeTargetLayer()
+            cancelOpacity.target = w
+            cancelX.target = layer
+            cancelY.target = layer
+            cancelX.to = 0
+            cancelY.to = swipeTargetBaseY()
+            cancelAnimation.start()
+        }
+
+        function onDeltaChanged() {
+            if (!SwipeDetector.active) {
+                return
+            }
+            if (!comp || !comp.appActive || !comp.topmostWindow || comp.shadePanelHeight > 0 || LipstickSettings.lockscreenVisible) {
+                return
+            }
+            if (SwipeDetector.edgeGesture && SwipeDetector.edge === SwipeDetector.Top) {
+                return
+            }
+            if (swipeCloseAnimation.running || swipeAnimation.running) {
+                return
+            }
+            if (cancelAnimation.running) {
+                cancelAnimation.stop()
+            }
+
+            var layer = swipeTargetLayer()
+            var baseY = swipeTargetBaseY()
+            var dx = SwipeDetector.deltaX
+            var dy = SwipeDetector.deltaY
+            if (!root.gestureSwipeActive) {
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+                    return
+                }
+                root.gestureSwipeActive = true
+                root.swipeAxisDecided = false
+                if (comp.homeWindow) {
+                    comp.homeWindow.visible = true
+                    comp.homeWindow.opacity = 1.0
+                    if (comp.homeWindow.window) {
+                        comp.homeWindow.window.visible = true
+                    }
+                }
+            }
+
+            if (!root.swipeAxisDecided) {
+                if (Math.abs(dx) >= 12 || Math.abs(dy) >= 12) {
+                    root.swipeHorizontal = Math.abs(dx) > Math.abs(dy)
+                    root.swipeAxisDecided = true
+                } else {
+                    return
+                }
+            }
+
+            if (root.swipeHorizontal) {
+                layer.x = dx
+                layer.y = baseY
+                comp.topmostWindow.opacity = 1.0 - Math.min(1.0, Math.abs(dx) / Math.max(1, root.width))
+            } else {
+                layer.y = baseY + dy
+                layer.x = 0
+                comp.topmostWindow.opacity = 1.0 - Math.min(1.0, Math.abs(dy) / Math.max(1, root.height))
+            }
+        }
+
+        function onActiveChanged() {
+            if (!SwipeDetector.active) {
+                if (root.gestureSwipeActive) {
+                    resetAppSwipe()
+                } else {
+                    root.swipeAxisDecided = false
+                    appLayer.x = 0
+                    appLayer.y = appLayer.statusBarHeight
+                    alarmsLayer.x = 0
+                    alarmsLayer.y = 0
+                    if (comp && comp.topmostWindow) {
+                        comp.topmostWindow.opacity = 1.0
+                    }
+                }
+            }
+        }
+
         function onSwipeDetected(direction) {
-            if (direction === SwipeDetector.Up && comp.appActive && comp.topmostWindow && comp.shadePanelHeight <= 0) {
+            if (LipstickSettings.lockscreenVisible && comp && comp.homeActive) {
+                if (direction === SwipeDetector.Down) {
+                    LipstickSettings.lockScreen(true)
+                    comp.setDisplayOff()
+                } else if (direction === SwipeDetector.Up && DeviceLock.state !== DeviceLock.Locked) {
+                    LipstickSettings.lockscreenVisible = false
+                }
+                return
+            }
+
+            if (!comp || !comp.appActive || !comp.topmostWindow || comp.shadePanelHeight > 0) {
+                root.gestureSwipeActive = false
+                return
+            }
+
+            var layer = swipeTargetLayer()
+            var baseY = swipeTargetBaseY()
+            if (direction === SwipeDetector.Up) {
+                swipeCloseOpacity.target = comp.topmostWindow
+                swipeCloseX.target = layer
+                swipeCloseY.target = layer
+                swipeCloseX.to = layer.x
+                swipeCloseY.to = -root.height
+                swipeCloseAnimation.windowId = comp.topmostWindow.window ? comp.topmostWindow.window.windowId : 0
                 swipeCloseAnimation.start()
-                Lipstick.compositor.closeClientForWindowId(comp.topmostWindow.window.windowId)
+            } else if (direction === SwipeDetector.LeftDir || direction === SwipeDetector.RightDir) {
+                swipeHomeOpacity.target = comp.topmostWindow
+                swipeHomeX.target = layer
+                swipeHomeY.target = layer
+                swipeHomeX.to = direction === SwipeDetector.LeftDir ? -root.width : root.width
+                swipeHomeY.to = baseY
+                swipeAnimation.start()
+            } else {
+                resetAppSwipe()
             }
         }
 
         function onEdgeSwipeDetected(edge) {
-            if (edge === SwipeDetector.Bottom && comp.appActive && comp.topmostWindow && comp.shadePanelHeight <= 0) {
+            if (!comp || !comp.appActive || !comp.topmostWindow || comp.shadePanelHeight > 0) {
+                root.gestureSwipeActive = false
+                return
+            }
+
+            var layer = swipeTargetLayer()
+            var baseY = swipeTargetBaseY()
+            if (edge === SwipeDetector.Bottom) {
+                swipeCloseOpacity.target = comp.topmostWindow
+                swipeCloseX.target = layer
+                swipeCloseY.target = layer
+                swipeCloseX.to = layer.x
+                swipeCloseY.to = -root.height
+                swipeCloseAnimation.windowId = comp.topmostWindow.window ? comp.topmostWindow.window.windowId : 0
                 swipeCloseAnimation.start()
-                Lipstick.compositor.closeClientForWindowId(comp.topmostWindow.window.windowId)
+            } else if (edge === SwipeDetector.Left || edge === SwipeDetector.Right) {
+                swipeHomeOpacity.target = comp.topmostWindow
+                swipeHomeX.target = layer
+                swipeHomeY.target = layer
+                swipeHomeX.to = edge === SwipeDetector.Left ? root.width : -root.width
+                swipeHomeY.to = baseY
+                swipeAnimation.start()
+            } else {
+                resetAppSwipe()
             }
         }
     }
 
-    SequentialAnimation {
+    ParallelAnimation {
         id: swipeCloseAnimation
+        property int windowId: 0
 
         NumberAnimation {
-            target: comp ? comp.topmostWindow : null
+            id: swipeCloseOpacity
             property: "opacity"
+            to: 0
+            duration: 220
+            easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            id: swipeCloseX
+            property: "x"
+            to: 0
+            duration: 220
+            easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            id: swipeCloseY
+            property: "y"
+            to: -root.height
+            duration: 220
+            easing.type: Easing.OutQuint
+        }
+
+        onFinished: {
+            if (comp.topmostWindow) {
+                comp.topmostWindow.opacity = 1.0
+            }
+            appLayer.x = 0
+            appLayer.y = appLayer.statusBarHeight
+            alarmsLayer.x = 0
+            alarmsLayer.y = 0
+            root.gestureSwipeActive = false
+            root.swipeAxisDecided = false
+            comp.setCurrentWindow(comp.homeWindow)
+            if (swipeCloseAnimation.windowId > 0) {
+                Lipstick.compositor.closeClientForWindowId(swipeCloseAnimation.windowId)
+            }
+        }
+    }
+
+    ParallelAnimation {
+        id: swipeAnimation
+
+        NumberAnimation {
+            id: swipeHomeOpacity
+            property: "opacity"
+            to: 0
+            duration: 220
+            easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            id: swipeHomeX
+            property: "x"
+            to: 0
+            duration: 220
+            easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            id: swipeHomeY
+            property: "y"
+            to: 0
+            duration: 220
+            easing.type: Easing.OutQuint
+        }
+
+        onFinished: {
+            if (comp.topmostWindow) {
+                comp.topmostWindow.opacity = 1.0
+            }
+            appLayer.x = 0
+            appLayer.y = appLayer.statusBarHeight
+            alarmsLayer.x = 0
+            alarmsLayer.y = 0
+            root.gestureSwipeActive = false
+            root.swipeAxisDecided = false
+            comp.setCurrentWindow(comp.homeWindow)
+        }
+    }
+
+    ParallelAnimation {
+        id: cancelAnimation
+
+        NumberAnimation {
+            id: cancelOpacity
+            property: "opacity"
+            to: 1.0
+            duration: 200
+            easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            id: cancelX
+            property: "x"
+            to: 0
+            duration: 200
+            easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            id: cancelY
+            property: "y"
             to: 0
             duration: 200
             easing.type: Easing.OutQuint
         }
 
-        ScriptAction {
-            script: {
-                if (comp.topmostWindow) {
-                    comp.topmostWindow.opacity = 1.0
-                }
-                comp.setCurrentWindow(comp.homeWindow)
+        onFinished: {
+            if (comp && comp.topmostWindow) {
+                comp.topmostWindow.opacity = 1.0
             }
+            appLayer.x = 0
+            appLayer.y = appLayer.statusBarHeight
+            alarmsLayer.x = 0
+            alarmsLayer.y = 0
+            root.gestureSwipeActive = false
+            root.swipeAxisDecided = false
         }
     }
 
@@ -313,7 +567,7 @@ Item {
 
     Component {
         id: alphaWrapper
-        WindowWrapperBase {
+        WindowWrapperAlpha {
             id: overlayWrapper
             // The keyboard keeps the portrait size and stands on the lower edge of an app window that the home screen
             // rotates. In an app that rotates itself Maliit turns the keys, and contentRotation of the app is 0.
@@ -353,6 +607,7 @@ Item {
 
 
         property real shadePanelHeight: 0
+        property bool gestureSwipeActive: root.gestureSwipeActive
         property var lastClick: []
 
         function setClickCoordinate(coord) {
