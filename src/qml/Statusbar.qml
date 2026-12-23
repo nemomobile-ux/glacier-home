@@ -32,6 +32,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import Nemo
 import Nemo.Controls
 
@@ -45,7 +46,7 @@ import "statusbar"
 Item {
     id: root
     z: 198
-    height: Theme.itemHeightSmall
+    height: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
     width: parent.width
     anchors.top: parent.top
 
