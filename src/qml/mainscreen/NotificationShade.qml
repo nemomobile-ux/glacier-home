@@ -298,6 +298,7 @@ Item {
                                     value: displaySettings.brightness
                                     enabled: !displaySettings.autoBrightnessEnabled && root.togglesEnabled
                                     opacity: enabled ? 1.0 : 0.5
+                                    onPressedChanged: SwipeDetector.enabled = !pressed
                                     onValueChanged: {
                                         if (pressed) {
                                             displaySettings.brightness = value
