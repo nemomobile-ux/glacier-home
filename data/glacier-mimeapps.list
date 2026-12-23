@@ -1,4 +1,17 @@
 [Default Applications]
+image/bmp=glacier-gallery-openfile.desktop
+image/gif=glacier-gallery-openfile.desktop
+image/jpeg=glacier-gallery-openfile.desktop
+image/png=glacier-gallery-openfile.desktop
+image/svg+xml=glacier-gallery-openfile.desktop
+image/tiff=glacier-gallery-openfile.desktop
+image/webp=glacier-gallery-openfile.desktop
+video/mp4=glacier-gallery-openfile.desktop
+video/mpeg=glacier-gallery-openfile.desktop
+video/ogg=glacier-gallery-openfile.desktop
+video/quicktime=glacier-gallery-openfile.desktop
+video/webm=glacier-gallery-openfile.desktop
+video/x-matroska=glacier-gallery-openfile.desktop
 text/html=glacier-browser.desktop
 application/xhtml+xml=glacier-browser.desktop
 x-scheme-handler/http=glacier-browser.desktop
