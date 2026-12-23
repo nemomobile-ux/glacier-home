@@ -93,9 +93,14 @@ Item {
         WindowPixmapItem {
             id: windowPixmap
             property int angle: switcherItemRoot.window ? Screen.angleBetween(switcherItemRoot.window.contentOrientation, Screen.primaryOrientation) : 0
-            property real srcW: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width) : (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height)
-            property real srcH: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height) : (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width)
-            property real fitScale: Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
+            // An app that rotates itself (Nemo Controls) draws turned content into a buffer of the panel's shape:
+            // keep the shape of the buffer, turn it back, and fit the turned thumbnail into the card
+            property bool turned: Math.abs(angle) % 180 !== 0
+            property real srcW: switcherItemRoot.window ? switcherItemRoot.window.width : parent.width
+            property real srcH: switcherItemRoot.window ? switcherItemRoot.window.height : parent.height
+            property real fitScale: turned
+                                    ? Math.min(parent.width / Math.max(1, srcH), parent.height / Math.max(1, srcW))
+                                    : Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
             // Size of the card on the screen, after the rotation and the scale
             property real shownWidth: (Math.abs(angle) % 180 === 0 ? width : height) * scale
             property real shownHeight: (Math.abs(angle) % 180 === 0 ? height : width) * scale
