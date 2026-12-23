@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Nemo
 import Nemo.Controls
 import org.nemomobile.lipstick
@@ -83,7 +84,7 @@ Item {
                     HomescreenAppIcon {
                         anchors.fill: parent
                         appObj: desktopDelegate.appObj
-                        iconSize: Math.min(parent.width * 0.58, Theme.itemHeightExtraLarge)
+                        iconSize: Math.min(Screen.width, Screen.height) / 4 * 0.58
                         showLabel: true
                         labelText: desktopDelegate.appObj ? desktopDelegate.appObj.title : ""
                     }
