@@ -32,6 +32,7 @@
 import QtQuick
 import Nemo
 import Nemo.Controls
+import Nemo.Notifications 1.0
 
 import Amber.Mpris
 
@@ -381,11 +382,12 @@ Item {
         visible: !codePad.visible
 
         anchors {
-            bottom: lockScreen.bottom
+            bottom: backgroundImage.bottom
             bottomMargin: Theme.itemSpacingHuge
-            horizontalCenter: parent.horizontalCenter
-            left: parent.left
+            left: backgroundImage.left
             leftMargin: Theme.itemSpacingSmall
+            right: backgroundImage.right
+            rightMargin: Theme.itemSpacingSmall
         }
 
         move: Transition {
@@ -394,19 +396,215 @@ Item {
 
         spacing: Theme.itemSpacingLarge
 
-        Repeater {
-            model: NotificationListModel{
-                id: notifmodel
-            }
+        property var expandedGroups: ({})
+        property var notificationGroups: []
 
-            delegate: NotificationItem{
-                width: parent.width
-                Rectangle{
+        function groupKeyForNotification(n) {
+            if (!n) {
+                return "unknown"
+            }
+            return String(n.appName || n.desktopEntry || "unknown")
+        }
+
+        Component.onCompleted: rebuildNotificationGroups()
+
+        function rebuildNotificationGroups() {
+            var groups = []
+            var map = {}
+            var count = groupScanRepeater.count
+            for (var i = 0; i < count; i++) {
+                var key = "unknown"
+                var scanItem = groupScanRepeater.itemAt(i)
+                if (scanItem) {
+                    key = scanItem.groupKey
+                } else if (typeof notifmodel.get === "function") {
+                    var n = notifmodel.get(i)
+                    if (n) {
+                        key = groupKeyForNotification(n)
+                    }
+                }
+                if (!map.hasOwnProperty(key)) {
+                    var group = { key: key, count: 0, indices: [] }
+                    map[key] = group
+                    groups.push(group)
+                }
+                map[key].count++
+                map[key].indices.push(i)
+            }
+            notificationGroups = groups
+        }
+
+        NotificationListModel {
+            id: notifmodel
+        }
+
+        Connections {
+            target: notifmodel
+            function onRowsInserted() { lockscreenNotificationColumn.rebuildNotificationGroups() }
+            function onRowsRemoved() { lockscreenNotificationColumn.rebuildNotificationGroups() }
+            function onModelReset() { lockscreenNotificationColumn.rebuildNotificationGroups() }
+            function onLayoutChanged() { lockscreenNotificationColumn.rebuildNotificationGroups() }
+        }
+
+        Repeater {
+            id: groupScanRepeater
+            model: notifmodel
+            delegate: Item {
+                visible: false
+                width: 0
+                height: 0
+                property string groupKey: modelData ? String(modelData.appName || modelData.desktopEntry || "unknown") : "unknown"
+                property var groupTimestamp: modelData ? modelData.timestamp : null
+            }
+            onCountChanged: lockscreenNotificationColumn.rebuildNotificationGroups()
+            onItemAdded: lockscreenNotificationColumn.rebuildNotificationGroups()
+            onItemRemoved: lockscreenNotificationColumn.rebuildNotificationGroups()
+        }
+
+        Repeater {
+            model: lockscreenNotificationColumn.notificationGroups.length
+            delegate: Item {
+                id: groupDelegate
+                width: lockscreenNotificationColumn.width
+                property var group: lockscreenNotificationColumn.notificationGroups[index] ? lockscreenNotificationColumn.notificationGroups[index] : null
+                property string groupKey: group ? String(group.key) : ""
+                property bool expanded: lockscreenNotificationColumn.expandedGroups[groupKey] === true
+                property bool stacked: group && group.count > 2 && !expanded
+                property int itemCount: group && group.count ? group.count : 0
+                property real stackOffset: stacked ? Theme.itemSpacingSmall : 0
+                property var indices: group && group.indices ? group.indices : []
+                property var latestTimestamp: {
+                    var latest = null
+                    for (var i = 0; i < indices.length; i++) {
+                        var it = groupScanRepeater.itemAt(indices[i])
+                        if (it && it.groupTimestamp) {
+                            if (!latest || it.groupTimestamp > latest) {
+                                latest = it.groupTimestamp
+                            }
+                        }
+                    }
+                    return latest
+                }
+
+                onExpandedChanged: {
+                    if (expanded && itemCount > 2) {
+                        collapseTimer.restart()
+                    }
+                }
+
+                function isInGroup(idx) {
+                    return indices.indexOf(idx) !== -1
+                }
+                function isFirstInGroup(idx) {
+                    return indices.length > 0 && indices[0] === idx
+                }
+
+                height: groupColumn.height + (stacked ? stackOffset * 2 : 0)
+
+                Behavior on height {
+                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                }
+
+                Rectangle {
+                    visible: opacity > 0.01
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: groupColumn.y + stackOffset * 2
+                    width: groupColumn.width - Theme.itemSpacingLarge
+                    height: Theme.itemHeightLarge
+                    radius: height / 2
+                    color: Theme.fillColor
+                    opacity: stacked ? 0.2 : 0.0
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+
+                Rectangle {
+                    visible: opacity > 0.01
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: groupColumn.y + stackOffset
+                    width: groupColumn.width - Theme.itemSpacingMedium
+                    height: Theme.itemHeightLarge
+                    radius: height / 2
+                    color: Theme.fillColor
+                    opacity: stacked ? 0.3 : 0.0
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+
+                Column {
+                    id: groupColumn
+                    width: parent.width
+                    spacing: Theme.itemSpacingSmall
+
+                    Repeater {
+                        model: notifmodel
+                        delegate: Item {
+                            width: groupColumn.width
+                            property bool inGroup: groupDelegate.isInGroup(index)
+                            property bool shown: inGroup && (!groupDelegate.stacked || groupDelegate.isFirstInGroup(index))
+                            visible: height > 0
+                            height: shown ? notifItemDelegate.height + Theme.itemSpacingExtraSmall : 0
+                            opacity: shown ? 1.0 : 0.0
+                            clip: true
+
+                            Behavior on height {
+                                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                            }
+                            Behavior on opacity {
+                                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                            }
+
+                            NotificationItem {
+                                id: notifItemDelegate
+                                width: parent.width
+                                notification: modelData
+                                groupedCount: groupDelegate.stacked && groupDelegate.isFirstInGroup(index) ? groupDelegate.itemCount : 0
+                                groupExpanded: groupDelegate.expanded
+                                showGroupHeader: groupDelegate.expanded && groupDelegate.isFirstInGroup(index) && groupDelegate.itemCount > 2
+                                displayTimestamp: groupDelegate.stacked && groupDelegate.isFirstInGroup(index) ? groupDelegate.latestTimestamp : (modelData ? modelData.timestamp : null)
+                                onGroupToggleRequested: {
+                                    var next = Object.assign({}, lockscreenNotificationColumn.expandedGroups)
+                                    next[groupDelegate.groupKey] = !groupDelegate.expanded
+                                    lockscreenNotificationColumn.expandedGroups = next
+                                }
+                            }
+                        }
+                    }
+                }
+
+                MouseArea {
                     anchors.fill: parent
-                    color: Theme.backgroundColor
-                    opacity: 0.5
-                    radius: Theme.itemSpacingSmall
-                    z: -1
+                    enabled: groupDelegate.stacked
+                    onClicked: {
+                        var next = Object.assign({}, lockscreenNotificationColumn.expandedGroups)
+                        next[groupDelegate.groupKey] = true
+                        lockscreenNotificationColumn.expandedGroups = next
+                    }
+                }
+
+                Timer {
+                    id: collapseTimer
+                    interval: 3000
+                    repeat: false
+                    running: groupDelegate.expanded && groupDelegate.itemCount > 2
+                    onTriggered: {
+                        var next = Object.assign({}, lockscreenNotificationColumn.expandedGroups)
+                        next[groupDelegate.groupKey] = false
+                        lockscreenNotificationColumn.expandedGroups = next
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: groupColumn
+                    enabled: groupDelegate.expanded && groupDelegate.itemCount > 2
+                    propagateComposedEvents: true
+                    onPressed: function(mouse) {
+                        collapseTimer.restart()
+                        mouse.accepted = false
+                    }
+                    onReleased: function(mouse) {
+                        mouse.accepted = false
+                    }
                 }
             }
         }
