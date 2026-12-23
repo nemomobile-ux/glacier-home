@@ -135,13 +135,15 @@ Item {
 
             onHeightChanged: {
                 if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window && windowedMode.value === false
-                        && comp.topmostApplicationWindow.window.fullscreen !== true) {
+                        && comp.topmostApplicationWindow.window.fullscreen !== true
+                        && !root.gestureSwipeActive && !swipeCloseAnimation.running && !swipeAnimation.running && !cancelAnimation.running) {
                     comp.topmostApplicationWindow.window.resize(Qt.size(width, height))
                 }
             }
             onWidthChanged: {
                 if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window && windowedMode.value === false
-                        && comp.topmostApplicationWindow.window.fullscreen !== true) {
+                        && comp.topmostApplicationWindow.window.fullscreen !== true
+                        && !root.gestureSwipeActive && !swipeCloseAnimation.running && !swipeAnimation.running && !cancelAnimation.running) {
                     comp.topmostApplicationWindow.window.resize(Qt.size(width, height))
                 }
             }
@@ -309,7 +311,10 @@ Item {
             if (!comp || !comp.appActive || !comp.topmostWindow || comp.shadePanelHeight > 0 || LipstickSettings.lockscreenVisible) {
                 return
             }
-            if (SwipeDetector.edgeGesture && SwipeDetector.edge === SwipeDetector.Top) {
+            if (!SwipeDetector.edgeGesture) {
+                return
+            }
+            if (SwipeDetector.edge === SwipeDetector.Top) {
                 return
             }
             if (swipeCloseAnimation.running || swipeAnimation.running) {
@@ -397,6 +402,10 @@ Item {
                 root.gestureSwipeActive = false
                 return
             }
+            if (!SwipeDetector.edgeGesture) {
+                root.gestureSwipeActive = false
+                return
+            }
 
             var layer = swipeTargetLayer()
             var baseY = swipeTargetBaseY()
@@ -442,20 +451,33 @@ Item {
 
             var layer = swipeTargetLayer()
             var baseY = swipeTargetBaseY()
+            var oEdge = comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
+            oEdge = ((oEdge % 360) + 360) % 360
+            var ldxDir = 0
+            var ldyDir = 0
+            if (edge === SwipeDetector.Bottom) ldyDir = -1
+            else if (edge === SwipeDetector.Left) ldxDir = 1
+            else if (edge === SwipeDetector.Right) ldxDir = -1
+            var dxDir = ldxDir
+            var dyDir = ldyDir
+            if (oEdge === 90) { dxDir = -ldyDir; dyDir = ldxDir }
+            else if (oEdge === 180) { dxDir = -ldxDir; dyDir = -ldyDir }
+            else if (oEdge === 270) { dxDir = ldyDir; dyDir = -ldxDir }
+
             if (edge === SwipeDetector.Bottom) {
                 swipeCloseOpacity.target = comp.topmostWindow
                 swipeCloseX.target = layer
                 swipeCloseY.target = layer
-                swipeCloseX.to = layer.x
-                swipeCloseY.to = -root.height
+                swipeCloseX.to = dxDir !== 0 ? (dxDir < 0 ? -root.width : root.width) : layer.x
+                swipeCloseY.to = dyDir !== 0 ? (dyDir < 0 ? -root.height : root.height) : baseY
                 swipeCloseAnimation.windowId = comp.topmostWindow.window ? comp.topmostWindow.window.windowId : 0
                 swipeCloseAnimation.start()
             } else if (edge === SwipeDetector.Left || edge === SwipeDetector.Right) {
                 swipeHomeOpacity.target = comp.topmostWindow
                 swipeHomeX.target = layer
                 swipeHomeY.target = layer
-                swipeHomeX.to = edge === SwipeDetector.Left ? root.width : -root.width
-                swipeHomeY.to = baseY
+                swipeHomeX.to = dxDir !== 0 ? (dxDir < 0 ? -root.width : root.width) : layer.x
+                swipeHomeY.to = dyDir !== 0 ? (dyDir < 0 ? -root.height : root.height) : baseY
                 swipeAnimation.start()
             } else {
                 resetAppSwipe()
