@@ -124,7 +124,7 @@ QPointF SwipeDetector::mapPoint(const QPointF& pos, qreal width, qreal height) c
     }
 }
 
-void SwipeDetector::mapSize(qreal &width, qreal &height) const
+void SwipeDetector::mapSize(qreal& width, qreal& height) const
 {
     if (m_orientation == 90 || m_orientation == 270) {
         const qreal tmp = width;
