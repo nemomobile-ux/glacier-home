@@ -157,6 +157,15 @@ Item {
         property int lockscreenX
         property int lockscreenY
         enabled: DeviceLock.state != DeviceLock.Locked
+        // An app turns its content itself (contentOrientation) or lipstick turns the window (contentRotation)
+        contentAngle: {
+            const window = comp && comp.topmostWindow ? comp.topmostWindow.window : null
+            if (!window) {
+                return 0
+            }
+            const turned = Screen.angleBetween(window.contentOrientation, Screen.primaryOrientation)
+            return (window.contentRotation + turned) % 360
+        }
 
         onPositionChanged: function(gesture){
             if (root.appActive && diagonal && gestureArea.progress >= swipeThreshold) {
