@@ -83,6 +83,15 @@ Item {
             // More than 8 apps: the last place shows the number of the rest instead of an icon
             property int moreCount: modelData.object.itemCount > iconCount - 1 ? modelData.object.itemCount - (iconCount - 1) : 0
             property var icons: addIcons()
+            // An app started from the folder: the folder closes at once, so its icon shows the launch
+            property bool appLaunching: {
+                for (let i = 0; i < modelData.object.itemCount; i++) {
+                    if (modelData.object.get(i).isLaunching === true) {
+                        return true
+                    }
+                }
+                return false
+            }
 
             function addIcons() {
                 var iconsList = []
@@ -138,6 +147,13 @@ Item {
                         }
                     }
                 }
+            }
+
+            Spinner {
+                anchors.centerIn: iconFolderViwe
+                width: parent.width - Theme.itemSpacingHuge
+                height: width
+                enabled: folderIconStack.appLaunching
             }
         }
         // Caption for the icon
