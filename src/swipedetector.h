@@ -87,7 +87,7 @@ protected:
 
 private:
     QPointF mapPoint(const QPointF& pos, qreal width, qreal height) const;
-    void mapSize(qreal &width, qreal &height) const;
+    void mapSize(qreal& width, qreal& height) const;
     void handlePress(const QPointF& pos, qreal width, qreal height);
     void handleMove(const QPointF& pos);
     void handleRelease(const QPointF& pos, qreal width, qreal height);
