@@ -3,3 +3,5 @@ text/html=glacier-browser.desktop
 application/xhtml+xml=glacier-browser.desktop
 x-scheme-handler/http=glacier-browser.desktop
 x-scheme-handler/https=glacier-browser.desktop
+x-scheme-handler/tel=glacier-dialer.desktop
+x-scheme-handler/sms=glacier-messages.desktop
