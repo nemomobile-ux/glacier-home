@@ -4,9 +4,15 @@ var defaultIcon = "/usr/share/glacier-home/qml/images/glacier.svg"
 
 function iconAlias(icon) {
 
+    // Sailfish OS theme names that services such as commhistoryd send, and the Glacier theme icons for them
     var aliases = {
+        'icon-lock-missed-call' : 'phone-slash',
+        'icon-lock-sms' : 'sms',
+        'icon-lock-voicemail' : 'voicemail',
+        'icon-system-battery' : 'battery',
         'icon-system-charging' : 'plug',
-        'icon-system-usb' : 'usb'
+        'icon-system-usb' : 'usb',
+        'icon-system-warning' : 'warning'
     }
     if (aliases[icon] !== undefined) {
         return aliases[icon];
