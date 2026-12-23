@@ -186,7 +186,8 @@ Item {
             anchors.top: parent.top
             anchors.margins: Theme.itemSpacingMedium
 
-            source: NotificationImage.notificationImage(modelData.icon, modelData.appIcon)
+            // A lipstick notification has no icon property: the image of the notification is the image-path hint
+            source: NotificationImage.notificationImage(modelData.hints["image-path"], modelData.appIcon)
 
             onStatusChanged: {
                 if (appIcon.status == Image.Error) {
