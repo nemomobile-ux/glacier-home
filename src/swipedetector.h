@@ -81,6 +81,7 @@ signals:
     void orientationChanged();
     void edgeSwipeDetected(SwipeDetector::Edge edge);
     void swipeDetected(SwipeDetector::Direction direction);
+    void threeFingerSwipeDetected();
 
 protected:
     bool eventFilter(QObject* obj, QEvent* event) override;
@@ -96,6 +97,7 @@ private:
     bool m_tracking;
     bool m_trackingTouch;
     bool m_edgeGesture;
+    bool m_threeFingerCandidate;
     Edge m_edge;
     QPointF m_start;
     QPointF m_last;
