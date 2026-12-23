@@ -125,7 +125,7 @@ Item {
             id: appLayer
             z: 2
 
-            property real statusBarHeight: Theme.itemHeightSmall > 0 ? Theme.itemHeightSmall : Theme.dp(48)
+            property real statusBarHeight: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
 
             x: 0
             y: statusBarHeight
@@ -225,7 +225,7 @@ Item {
                 var a = Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation)
                 return ((a % 360) + 360) % 360
             }
-            property real barH: Theme.itemHeightSmall
+            property real barH: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
             width: (o === 90 || o === 270) ? parent.height : parent.width
             height: barH
             x: {
