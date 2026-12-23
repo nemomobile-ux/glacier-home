@@ -81,9 +81,38 @@ Page {
         ListElement { name: qsTr("Full") }
     }
 
+    ConfigurationValue {
+        id: orientationLock
+        key: "/lipstick/orientationLock"
+        defaultValue: "dynamic"
+    }
+
+    ListModel {
+        id: orientationModel
+        ListElement { name: qsTr("Auto"); value: "dynamic" }
+        ListElement { name: qsTr("Portrait"); value: "portrait" }
+        ListElement { name: qsTr("Landscape"); value: "landscape" }
+    }
+
+    property bool _orientationReady: false
+
+    function orientationIndexFromValue(v) {
+        for (var i = 0; i < orientationModel.count; ++i) {
+            if (orientationModel.get(i).value === v) {
+                return i
+            }
+        }
+        return -1
+    }
+
     Component.onCompleted: {
         searchModeRoller.currentIndex = alwaysShowSearch.value ? 0 : (showSearchOnPull.value ? 1 : 2)
         shadeOnLockscreenRoller.currentIndex = shadeOnLockscreen.value
+        var orientationIndex = orientationIndexFromValue(orientationLock.value)
+        if (orientationIndex >= 0) {
+            orientationRoller.currentIndex = orientationIndex
+        }
+        _orientationReady = true
     }
 
     SettingsColumn{
@@ -126,6 +155,33 @@ Page {
             checked: infinityPager.value
             onClicked: infinityPager.value = checked
             label: qsTr("Infinite scrolling main screen");
+        }
+
+        GlacierRoller {
+            id: orientationRoller
+            width: parent.width
+            clip: true
+            label: qsTr("Screen orientation")
+            model: orientationModel
+            delegate: GlacierRollerItem {
+                Text {
+                    height: orientationRoller.itemHeight
+                    verticalAlignment: Text.AlignVCenter
+                    text: name
+                    color: Theme.textColor
+                    font.pixelSize: Theme.fontSizeMedium
+                    font.bold: (orientationRoller.activated && orientationRoller.currentIndex === index)
+                }
+            }
+            onCurrentIndexChanged: {
+                if (!desktopSettingsPage._orientationReady) {
+                    return
+                }
+                var newValue = orientationModel.get(currentIndex).value
+                if (orientationLock.value !== newValue) {
+                    orientationLock.value = newValue
+                }
+            }
         }
 
         RightCheckBox{
