@@ -21,10 +21,20 @@ function iconAlias(icon) {
 
 }
 
+// A file is a photo (for example the contact that sent an SMS), a theme name is an icon
+function isPhoto(image, appIcon) {
+    if (!image || image === appIcon) {
+        return false
+    }
+    return image.indexOf("/") === 0 || image.indexOf("file://") === 0
+}
+
 function notificationImage(icon, appIcon) {
     if (icon) {
         if(icon.indexOf("/") === 0) {
             return "file://" + icon
+        } else if (icon.indexOf("://") > 0) {
+            return icon
         } else {
             return "image://theme/" + iconAlias(icon)
         }
