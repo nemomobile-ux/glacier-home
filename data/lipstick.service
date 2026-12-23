@@ -10,6 +10,8 @@ Type=notify
 EnvironmentFile=-/var/lib/environment/compositor/*.conf
 # xdg-desktop-portal reads glacier-portals.conf and GIO glacier-mimeapps.list; D-Bus activated services get it too
 Environment=XDG_CURRENT_DESKTOP=Glacier
+# Mesa 26 has no EGL_WL_bind_wayland_display (wl_drm): without linux-dmabuf-v1, clients get no GPU device
+Environment=QT_WAYLAND_HARDWARE_INTEGRATION=linux-dmabuf-v1
 ExecStartPre=/usr/bin/systemctl --user import-environment XDG_CURRENT_DESKTOP
 ExecStart=/usr/bin/lipstick $LIPSTICK_OPTIONS --systemd
 ExecStartPost=/usr/bin/systemctl --user --no-block start glacier-session.target
