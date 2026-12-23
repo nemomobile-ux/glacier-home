@@ -790,6 +790,17 @@ Item {
         }
     }
 
+    Screenshot {
+        id: threeFingerScreenshot
+    }
+
+    Connections {
+        target: SwipeDetector
+        function onThreeFingerSwipeDetected() {
+            threeFingerScreenshot.capture()
+        }
+    }
+
     function orientationCalc() {
         if (Lipstick.compositor.orientationLock == "portrait") {
             return Qt.PortraitOrientation

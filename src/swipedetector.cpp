@@ -44,6 +44,7 @@ SwipeDetector::SwipeDetector(QObject* parent)
     , m_tracking(false)
     , m_trackingTouch(false)
     , m_edgeGesture(false)
+    , m_threeFingerCandidate(false)
     , m_edge(Top)
     , m_start()
     , m_last()
@@ -133,6 +134,8 @@ void SwipeDetector::mapSize(qreal& width, qreal& height) const
     }
 }
 
+
+
 bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
 {
     if (!m_enabled) {
@@ -196,12 +199,16 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
         if (!touchEvent->points().isEmpty()) {
             m_trackingTouch = true;
             handlePress(mapPoint(touchEvent->points().first().position(), rawWidth, rawHeight), width, height);
+            m_threeFingerCandidate = touchEvent->points().size() >= 3;
         }
         break;
     }
     case QEvent::TouchUpdate: {
         QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
         if (m_tracking && m_trackingTouch && !touchEvent->points().isEmpty()) {
+            if (!m_threeFingerCandidate && touchEvent->points().size() >= 3) {
+                m_threeFingerCandidate = true;
+            }
             handleMove(mapPoint(touchEvent->points().first().position(), rawWidth, rawHeight));
         }
         break;
@@ -210,6 +217,9 @@ bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
     case QEvent::TouchCancel: {
         QTouchEvent* touchEvent = static_cast<QTouchEvent*>(event);
         if (m_tracking && m_trackingTouch) {
+            if (touchEvent && touchEvent->points().size() >= 3) {
+                m_threeFingerCandidate = true;
+            }
             if (!touchEvent->points().isEmpty()) {
                 handleRelease(mapPoint(touchEvent->points().first().position(), rawWidth, rawHeight), width, height);
             } else {
@@ -234,6 +244,7 @@ void SwipeDetector::handlePress(const QPointF& pos, qreal width, qreal height)
     m_deltaX = 0;
     m_deltaY = 0;
     m_edgeGesture = false;
+    m_threeFingerCandidate = false;
     m_edge = Top;
 
     const qreal edgeMargin = qMin(width, height) / 4.0;
@@ -279,6 +290,13 @@ void SwipeDetector::handleRelease(const QPointF& pos, qreal width, qreal height)
 
     const qreal absX = qAbs(delta.x());
     const qreal absY = qAbs(delta.y());
+
+    if (m_threeFingerCandidate && delta.x() >= (width / 2.0) && absX >= absY) {
+        emit threeFingerSwipeDetected();
+        emit activeChanged();
+        m_threeFingerCandidate = false;
+        return;
+    }
 
     bool hasDirection = false;
     Direction direction = Up;
