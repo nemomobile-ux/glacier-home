@@ -217,13 +217,13 @@ Item {
                     if (action.type == "exec") {
                         var app = launcherModel.get(action.app_id)
                         var winId = switcher.switchModel.windowIdForApp(app)
+                        var p = mouse.mapToItem(null, event.x, event.y)
+                        if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
+                            Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
+                        }
                         if (winId == 0 && !app.isLaunching) {
-                            var p = mouse.mapToItem(null, event.x, event.y)
-                            if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
-                                Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
-                            }
                             app.launchApplication()
-                        } else {
+                        } else if (winId != 0) {
                             Lipstick.compositor.windowToFront(winId)
                         }
                         searchList.cleanup()
