@@ -1,0 +1,4 @@
+module org.nemomobile.lipstick
+singleton Lipstick 1.0 Lipstick.qml
+singleton LipstickSettings 1.0 LipstickSettings.qml
+Compositor 1.0 Compositor.qml
