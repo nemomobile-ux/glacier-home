@@ -8,6 +8,7 @@ Rectangle {
     id: root
 
     property var launcherModel
+    property var switcher
     property var dockApps: [
         "glacier-dialer.desktop",
         "glacier-messages.desktop",
@@ -152,11 +153,19 @@ Rectangle {
 
                     onClicked: {
                         if (!root.draggingActive && dockDelegate.appObj) {
+                            var winId = 0
+                            if (root.switcher && root.switcher.switchModel && root.switcher.switchModel.windowIdForApp) {
+                                winId = root.switcher.switchModel.windowIdForApp(dockDelegate.appObj)
+                            }
                             var p = iconMouse.mapToItem(null, width / 2, height / 2)
                             if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
                                 Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
                             }
-                            dockDelegate.appObj.launchApplication()
+                            if (winId == 0 && !dockDelegate.appObj.isLaunching) {
+                                dockDelegate.appObj.launchApplication()
+                            } else if (winId != 0) {
+                                Lipstick.compositor.windowToFront(winId)
+                            }
                         }
                     }
 

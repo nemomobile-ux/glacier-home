@@ -470,6 +470,7 @@ Item {
             }
             launcherModel: launcher.launcherFolderModel
             dockApps: desktop.dockApps
+            switcher: switcher
             z: 20
             visible: !appDrawer.opened && !switcher.closeMode && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
             onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }

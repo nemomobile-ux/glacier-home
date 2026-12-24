@@ -64,12 +64,12 @@ MouseArea {
         // TODO: disallow if close mode enabled
         if (modelData.object.type !== LauncherModel.Folder) {
             var winId = switcher.switchModel.windowIdForApp(modelData.object)
+            var globalPosition = mapToGlobal(mouse.x, mouse.y)
+            Lipstick.compositor.setClickCoordinate(globalPosition)
 
             if (winId == 0 && !modelData.object.isLaunching) {
-                var globalPosition = mapToGlobal(mouse.x, mouse.y)
-                Lipstick.compositor.setClickCoordinate(globalPosition)
                 modelData.object.launchApplication()
-            } else {
+            } else if (winId != 0) {
                 Lipstick.compositor.windowToFront(winId)
             }
             launched()

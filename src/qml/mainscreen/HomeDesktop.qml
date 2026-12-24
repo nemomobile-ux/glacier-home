@@ -109,11 +109,19 @@ Item {
 
                     onClicked: {
                         if (!dragging && desktopDelegate.appObj) {
+                            var winId = 0
+                            if (root.switcher && root.switcher.switchModel && root.switcher.switchModel.windowIdForApp) {
+                                winId = root.switcher.switchModel.windowIdForApp(desktopDelegate.appObj)
+                            }
                             var p = dragArea.mapToItem(null, width / 2, height / 2)
                             if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
                                 Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
                             }
-                            desktopDelegate.appObj.launchApplication()
+                            if (winId == 0 && !desktopDelegate.appObj.isLaunching) {
+                                desktopDelegate.appObj.launchApplication()
+                            } else if (winId != 0) {
+                                Lipstick.compositor.windowToFront(winId)
+                            }
                         }
                     }
 
