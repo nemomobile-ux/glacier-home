@@ -41,7 +41,7 @@ Column {
 
     property var expandedGroups: ({})
     property var notificationGroups: []
-    readonly property int count: notifmodel.count
+    readonly property int count: notifmodel ? (notifmodel.count || 0) : 0
 
     spacing: Theme.itemSpacingSmall
 
