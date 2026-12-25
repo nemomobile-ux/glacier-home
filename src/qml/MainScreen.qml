@@ -267,6 +267,7 @@ Item {
     /*Bluetooth section */
     Connections{
         target: bluetoothAgent
+        ignoreUnknownSignals: true
 
         function onShowRequestDialog(btMacAddress, name, code) {
             btRequestConfirmationDialog.deviceCode = code
@@ -278,6 +279,7 @@ Item {
 
     Connections{
         target: bluetoothObexAgent
+        ignoreUnknownSignals: true
 
         function onShowRequestDialog(deviceName, fileName) {
             btObexRequestConfirmationDialog.deviceName = deviceName
