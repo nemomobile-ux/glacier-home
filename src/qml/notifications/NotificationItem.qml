@@ -59,6 +59,13 @@ Item {
     property string timeText: ""
     property int swipeTreshold: notifyArea.width / 3
 
+    Timer {
+        interval: 60000
+        running: notifyArea.visible && notifyArea.displayTimestamp !== null && notifyArea.displayTimestamp !== undefined
+        repeat: true
+        onTriggered: notifyArea.refreshTimestamp()
+    }
+
     readonly property bool hasProgress: notification && notification.hasProgress
     readonly property real progressValue: notification ? notification.progress : 0
     readonly property var remoteActions: {
@@ -200,7 +207,7 @@ Item {
         id: card
         width: parent.width
         height: contentColumn.y + contentColumn.height + Theme.itemSpacingMedium
-        radius: height / 2
+        radius: Theme.dp(28)
         color: Theme.fillColor
         opacity: notifyMouseArea.pressed ? 0.45 : 0.28
     }
