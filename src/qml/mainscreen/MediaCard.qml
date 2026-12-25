@@ -47,11 +47,15 @@ Rectangle {
 
     Connections {
         target: mprisManager
+        ignoreUnknownSignals: true
         function onPositionChanged() {
             root.updatePosition()
         }
         function onPlaybackStatusChanged() {
             root.updatePosition()
+            root.updateCover()
+        }
+        function onMetaDataChanged() {
             root.updateCover()
         }
         function onMetadataChanged() {
@@ -254,7 +258,7 @@ Rectangle {
                     text: root.formatTime(root.trackPosition)
                     color: Theme.textColor
                     opacity: 0.75
-                    font.pixelSize: Theme.fontSizeExtraSmall
+                    font.pixelSize: Theme.fontSizeExtraSmall || 0
                 }
 
                 Label {
@@ -262,7 +266,7 @@ Rectangle {
                     text: root.formatTime(root.trackLength)
                     color: Theme.textColor
                     opacity: 0.75
-                    font.pixelSize: Theme.fontSizeExtraSmall
+                    font.pixelSize: Theme.fontSizeExtraSmall || 0
                 }
             }
         }
