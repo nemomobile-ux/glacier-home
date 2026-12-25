@@ -368,6 +368,9 @@ Item {
         target: LipstickSettings
         function onLockscreenVisibleChanged(visible) {
             glacierRotation.rotateRotationParent(orientationCalc())
+            if (LipstickSettings.lockscreenVisible) {
+                notificationShade.close()
+            }
         }
     }
 
