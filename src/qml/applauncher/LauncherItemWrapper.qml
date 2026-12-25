@@ -49,10 +49,10 @@ MouseArea {
     onXChanged: moved()
     onYChanged: moved()
 
-    drag.minimumX: (parentItem.contentItem !== null) ? parentItem.contentItem.x - width/2 : 0
-    drag.maximumX: (parentItem.contentItem !== null) ? parentItem.contentItem.childrenRect.width + width/2 : 0
-    drag.minimumY: (parentItem.contentItem !== null) ? parentItem.contentItem.y -height/2 -height/4 : 0
-    drag.maximumY: (parentItem.contentItem !== null) ? parentItem.contentItem.childrenRect.height +height/2 : 0
+    drag.minimumX: (parentItem && parentItem.contentItem) ? parentItem.contentItem.x - width / 2 : 0
+    drag.maximumX: (parentItem && parentItem.contentItem) ? parentItem.contentItem.width + width / 2 : 0
+    drag.minimumY: (parentItem && parentItem.contentItem) ? parentItem.contentItem.y - height / 2 - height / 4 : 0
+    drag.maximumY: (parentItem && parentItem.contentItem) ? parentItem.contentItem.height + height / 2 : 0
 
     // Feedback while an icon is dragged: it grows, an icon it would make a folder with shrinks, a folder it would
     // go into grows
