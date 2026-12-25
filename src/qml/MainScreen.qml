@@ -243,9 +243,9 @@ Item {
 
         signal replyToAgentRequest(int requestId, int error, string passkey)
 
-        onPair: bluetoothAgent.pair(address)
-        onUnPair: bluetoothAgent.unPair(address)
-        onConnectDevice: bluetoothAgent.connectDevice(address)
+        onPair: function(address) { bluetoothAgent.pair(address) }
+        onUnPair: function(address) { bluetoothAgent.unPair(address) }
+        onConnectDevice: function(address) { bluetoothAgent.connectDevice(address) }
     }
 
     //USB mode selector connections
