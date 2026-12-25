@@ -134,8 +134,6 @@ void SwipeDetector::mapSize(qreal& width, qreal& height) const
     }
 }
 
-
-
 bool SwipeDetector::eventFilter(QObject* obj, QEvent* event)
 {
     if (!m_enabled) {
