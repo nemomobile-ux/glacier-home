@@ -53,6 +53,8 @@ Item {
     property var displayTimestamp: notification ? notification.timestamp : null
 
     signal groupToggleRequested()
+    signal groupRemoveRequested()
+    signal interacted()
 
     property string timeText: ""
     property int swipeTreshold: notifyArea.width / 3
@@ -100,9 +102,7 @@ Item {
         if (LipstickSettings.lockscreenVisible === true) {
             return
         }
-        if (remoteActions.length > 0) {
-            dbus.invokeRemoteAction(remoteActions[0])
-        }
+        notification.actionInvoked("default")
     }
 
     function dismissNotification() {
@@ -121,10 +121,15 @@ Item {
         drag.axis: Drag.XAxis
         drag.minimumX: -notifyArea.width
         drag.maximumX: notifyArea.width
+        onPressed: notifyArea.interacted()
         drag.onActiveChanged: {
             if (!drag.active) {
-                if ((notifyArea.x < -swipeTreshold) && notification && !notification.hasProgress) {
-                    slideReverseAnimation.start()
+                if (notification && !notification.hasProgress && (notifyArea.x < -swipeTreshold || notifyArea.x > swipeTreshold)) {
+                    if (notifyArea.x > 0) {
+                        slideAnimation.start()
+                    } else {
+                        slideReverseAnimation.start()
+                    }
                 } else {
                     slideBackAnimation.start()
                 }
@@ -148,10 +153,14 @@ Item {
         to: notifyArea.width
         easing.type: Easing.InOutQuad
         onStopped: {
-            if (notification && notification.userRemovable) {
-                notification.removeRequested()
-            } else {
-                notifyArea.x = 0
+            if (groupedCount > 1) {
+                notifyArea.groupRemoveRequested()
+            } else if (notification) {
+                if (notification.close) {
+                    notification.close()
+                } else {
+                    notification.removeRequested()
+                }
             }
         }
     }
@@ -165,8 +174,14 @@ Item {
         to: -notifyArea.width
         easing.type: Easing.InOutQuad
         onStopped: {
-            if (notification) {
-                notification.removeRequested()
+            if (groupedCount > 1) {
+                notifyArea.groupRemoveRequested()
+            } else if (notification) {
+                if (notification.close) {
+                    notification.close()
+                } else {
+                    notification.removeRequested()
+                }
             }
         }
     }

@@ -63,6 +63,23 @@ Item {
 
     Component.onCompleted: rebuildNotificationGroups()
 
+    function removeNotificationGroup(group) {
+        if (!group || !group.indices) {
+            return
+        }
+        var indices = group.indices.slice().sort(function(a, b) { return b - a })
+        for (var i = 0; i < indices.length; i++) {
+            var idx = indices[i]
+            var scanItem = groupScanRepeater.itemAt(idx)
+            var n = scanItem && scanItem.notificationObject ? scanItem.notificationObject : (typeof notifmodel.get === "function" ? notifmodel.get(idx) : null)
+            if (n && n.close) {
+                n.close()
+            } else if (n && n.removeRequested) {
+                n.removeRequested()
+            }
+        }
+    }
+
     function rebuildNotificationGroups() {
         var groups = []
         var map = {}
@@ -382,6 +399,7 @@ Item {
                             visible: false
                             width: 0
                             height: 0
+                            property var notificationObject: modelData
                             property string groupKey: modelData ? String(modelData.appName || modelData.desktopEntry || "unknown") : "unknown"
                             property string groupAppName: modelData ? String(modelData.appName || "") : ""
                             property string groupIcon: modelData ? String(modelData.appIcon || "") : ""
@@ -499,6 +517,14 @@ Item {
                                                 next[groupDelegate.groupKey] = !groupDelegate.expanded
                                                 root.expandedGroups = next
                                             }
+                                            onGroupRemoveRequested: {
+                                                root.removeNotificationGroup(groupDelegate.group)
+                                            }
+                                            onInteracted: {
+                                                if (groupDelegate.expanded && groupDelegate.itemCount > 2) {
+                                                    collapseTimer.restart()
+                                                }
+                                            }
                                             Connections {
                                                 target: timestampTimer
                                                 function onTriggered() {
@@ -515,16 +541,6 @@ Item {
                                 }
                             }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                enabled: groupDelegate.stacked
-                                onClicked: {
-                                    var next = Object.assign({}, root.expandedGroups)
-                                    next[groupDelegate.groupKey] = true
-                                    root.expandedGroups = next
-                                }
-                            }
-
                             Timer {
                                 id: collapseTimer
                                 interval: 3000
@@ -534,19 +550,6 @@ Item {
                                     var next = Object.assign({}, root.expandedGroups)
                                     next[groupDelegate.groupKey] = false
                                     root.expandedGroups = next
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: groupColumn
-                                enabled: groupDelegate.expanded && groupDelegate.itemCount > 2
-                                propagateComposedEvents: true
-                                onPressed: function(mouse) {
-                                    collapseTimer.restart()
-                                    mouse.accepted = false
-                                }
-                                onReleased: function(mouse) {
-                                    mouse.accepted = false
                                 }
                             }
                         }
