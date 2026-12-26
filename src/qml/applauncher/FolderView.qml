@@ -22,6 +22,8 @@ import QtQuick
 import Nemo
 import Nemo.Controls
 
+import Nemo.Configuration
+
 import org.nemomobile.lipstick
 
 Item{
@@ -40,6 +42,13 @@ Item{
     property alias count: folderGridView.count
     property alias reorderItem: folderGridView.reorderItem
     signal contextMenuRequested(var appObject)
+
+    // The folder fades in and out like the app windows (GlacierCompositor.qml)
+    ConfigurationValue {
+        id: windowAnimation
+        key: "/home/glacier/homeScreen/windowAnimation"
+        defaultValue: true
+    }
 
     Rectangle {
         width: folderLoader.width
@@ -169,9 +178,10 @@ Item{
     }
 
     Behavior on opacity {
+        enabled: windowAnimation.value
         NumberAnimation {
-            easing.type: Easing.InQuad
-            duration: 400
+            easing.type: Easing.OutQuad
+            duration: 150
         }
     }
 

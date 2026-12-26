@@ -1,6 +1,7 @@
 add_subdirectory(lockscreen_preview)
 add_subdirectory(lockscreen_clock)
 add_subdirectory(launch_watcher)
+add_subdirectory(home_folder)
 add_subdirectory(glacier_window_model)
 add_subdirectory(pager)
 add_subdirectory(window_rotation)
