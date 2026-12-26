@@ -77,11 +77,12 @@ Page {
         spacing: Theme.itemSpacingLarge
 
 
-        RightCheckBox{
+        CheckDelegate {
             id: windowedModeCheck
+            width: parent.width
+            text: qsTr("Enable windowed mode")
             checked: windowedMode.value
             onClicked: windowedMode.value = checked
-            label: qsTr("Enable windowed mode");
         }
 
         GlacierRoller {
@@ -107,18 +108,20 @@ Page {
             }
         }
 
-        RightCheckBox{
+        CheckDelegate {
             id: infinityPagerCheck
+            width: parent.width
+            text: qsTr("Infinite scrolling main screen")
             checked: infinityPager.value
             onClicked: infinityPager.value = checked
-            label: qsTr("Infinite scrolling main screen");
         }
 
-        RightCheckBox{
+        CheckDelegate {
             id: windowAnimationCheck
+            width: parent.width
+            text: qsTr("Window animation")
             checked: windowAnimation.value
             onClicked: windowAnimation.value = checked
-            label: qsTr("Window animation");
         }
 
     }
