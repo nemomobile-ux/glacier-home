@@ -146,7 +146,7 @@
     </message>
     <message numerus="yes">
         <location filename="../src/qml/notifications/NotificationItem.qml" line="122"/>
-        <source>%n months(s) ago</source>
+        <source>%n month(s) ago</source>
         <comment>notifications</comment>
         <translation><numerusform>hace mes</numerusform><numerusform>%n hace meses</numerusform><numerusform>%n hace meses</numerusform></translation>
     </message>
@@ -158,13 +158,13 @@
     </message>
     <message numerus="yes">
         <location filename="../src/qml/notifications/NotificationItem.qml" line="126"/>
-        <source>%n hours(s) ago</source>
+        <source>%n hour(s) ago</source>
         <comment>notifications</comment>
         <translation><numerusform>hace hora</numerusform><numerusform>%n hace horas</numerusform><numerusform>%n hace horas</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/qml/notifications/NotificationItem.qml" line="128"/>
-        <source>%n minutes(s) ago</source>
+        <source>%n minute(s) ago</source>
         <comment>notifications</comment>
         <translation><numerusform>hace minuto</numerusform><numerusform>%n hace minutos</numerusform><numerusform>%n hace minutos</numerusform></translation>
     </message>

@@ -118,13 +118,13 @@ Item {
         if (years >= 1) {
             timeAgo = qsTr("%n year(s) ago", "notifications", years)
         } else if (months >= 1) {
-            timeAgo = qsTr("%n months(s) ago", "notifications", months)
+            timeAgo = qsTr("%n month(s) ago", "notifications", months)
         } else if (days >= 1) {
             timeAgo = qsTr("%n day(s) ago", "notifications", days)
         } else if (hours >= 1) {
-            timeAgo = qsTr("%n hours(s) ago", "notifications", hours)
+            timeAgo = qsTr("%n hour(s) ago", "notifications", hours)
         } else if (minutes >= 1) {
-            timeAgo = qsTr("%n minutes(s) ago", "notifications", minutes)
+            timeAgo = qsTr("%n minute(s) ago", "notifications", minutes)
         } else {
             timeAgo = qsTr("Just now")
         }

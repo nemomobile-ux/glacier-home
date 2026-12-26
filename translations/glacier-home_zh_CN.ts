@@ -150,7 +150,7 @@
         </message>
         <message numerus="yes">
             <location filename="../src/qml/notifications/NotificationItem.qml" line="122" />
-            <source>%n months(s) ago</source>
+            <source>%n month(s) ago</source>
             <comment>notifications</comment>
             <translation>
                 <numerusform>%n个月前</numerusform>
@@ -166,7 +166,7 @@
         </message>
         <message numerus="yes">
             <location filename="../src/qml/notifications/NotificationItem.qml" line="126" />
-            <source>%n hours(s) ago</source>
+            <source>%n hour(s) ago</source>
             <comment>notifications</comment>
             <translation>
                 <numerusform>%n小时前</numerusform>
@@ -174,7 +174,7 @@
         </message>
         <message numerus="yes">
             <location filename="../src/qml/notifications/NotificationItem.qml" line="128" />
-            <source>%n minutes(s) ago</source>
+            <source>%n minute(s) ago</source>
             <comment>notifications</comment>
             <translation>
                 <numerusform>%n分钟前</numerusform>

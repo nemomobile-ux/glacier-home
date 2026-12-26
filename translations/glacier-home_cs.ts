@@ -146,7 +146,7 @@
     </message>
     <message numerus="yes">
         <location filename="../src/qml/notifications/NotificationItem.qml" line="122"/>
-        <source>%n months(s) ago</source>
+        <source>%n month(s) ago</source>
         <comment>notifications</comment>
         <translation><numerusform>před měsícem</numerusform><numerusform>před %n měsíci</numerusform><numerusform>před %n měsíci</numerusform><numerusform>před %n měsíci</numerusform></translation>
     </message>
@@ -158,13 +158,13 @@
     </message>
     <message numerus="yes">
         <location filename="../src/qml/notifications/NotificationItem.qml" line="126"/>
-        <source>%n hours(s) ago</source>
+        <source>%n hour(s) ago</source>
         <comment>notifications</comment>
         <translation><numerusform>před hodinou</numerusform><numerusform>před %n hodinami</numerusform><numerusform>před %n hodinami</numerusform><numerusform>před %n hodinami</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/qml/notifications/NotificationItem.qml" line="128"/>
-        <source>%n minutes(s) ago</source>
+        <source>%n minute(s) ago</source>
         <comment>notifications</comment>
         <translation><numerusform>před minutou</numerusform><numerusform>před %n minutami</numerusform><numerusform>před %n minutami</numerusform><numerusform>před %n minutami</numerusform></translation>
     </message>
