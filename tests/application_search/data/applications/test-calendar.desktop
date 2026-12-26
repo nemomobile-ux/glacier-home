@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+Exec=test-calendar
+Icon=icon-launcher-calendar
