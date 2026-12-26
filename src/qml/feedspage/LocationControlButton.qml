@@ -20,28 +20,20 @@
 import QtQuick
 import Nemo.Controls
 
-import Nemo.Configuration
+import org.nemomobile.systemsettings
 
+// The main switch of the location settings page in glacier-settings
 ControlButton {
     id: locationButton
 
     image: "image://theme/map-marker-alt"
-    assignedSettingsPage: "gps"
+    assignedSettingsPage: "location"
 
-    activated: loactionLevel.value != 0
+    activated: locationSettings.locationEnabled
 
-    ConfigurationValue {
-        id: loactionLevel
-        key: "/home/glacier/loaction/enabled"
-        defaultValue: "0"
+    LocationSettings {
+        id: locationSettings
     }
 
-    onClicked: {
-        if(loactionLevel.value == 0) {
-            loactionLevel.value = 1
-        } else {
-            loactionLevel.value = 0
-        }
-        loactionLevel.sync()
-    }
+    onClicked: locationSettings.locationEnabled = !locationSettings.locationEnabled
 }
