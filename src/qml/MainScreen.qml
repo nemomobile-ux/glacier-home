@@ -38,6 +38,7 @@ import Nemo.Controls
 import Nemo.Time
 import Nemo.Configuration
 import Nemo.DBus
+import Amber.Mpris 1.0
 import org.nemomobile.lipstick
 import org.nemomobile.devicelock
 import org.nemomobile.statusnotifier
@@ -264,52 +265,15 @@ Item {
         id: statusNotifierModel
     }
 
-    /*Bluetooth section */
-    Connections{
-        target: bluetoothAgent
-        ignoreUnknownSignals: true
 
-        function onShowRequestDialog(btMacAddress, name, code) {
-            btRequestConfirmationDialog.deviceCode = code
-            btRequestConfirmationDialog.deviceName = name
-            btRequestConfirmationDialog.mac = btMacAddress
-            btRequestConfirmationDialog.open();
-        }
-    }
 
-    Connections{
-        target: bluetoothObexAgent
-        ignoreUnknownSignals: true
-
-        function onShowRequestDialog(deviceName, fileName) {
-            btObexRequestConfirmationDialog.deviceName = deviceName
-            btObexRequestConfirmationDialog.fileName = fileName
-            btObexRequestConfirmationDialog.open()
-        }
-
-        function onTransferError() {
-            btObexRequestConfirmationDialog.close()
-        }
-
-        function onTransferFinished(resultPath) {
-            btObexRequestConfirmationDialog.close()
-        }
-    }
-
-    BtRequestConfirmationDialog{
-        id: btRequestConfirmationDialog
-    }
-
-    BtObexRequestConfirmationDialog{
-        id: btObexRequestConfirmationDialog
-    }
 
     UsbModeDialog{
         id: usbModedDialog
     }
 
     property alias lockscreen: lockScreen
-    property alias switcher: switcher
+    property alias switcher: appSwitcher
     property alias statusbar: statusbar
 
     readonly property int isUiPortrait: Lipstick.compositor.screenOrientation == Qt.PortraitOrientation || Lipstick.compositor.screenOrientation == Qt.InvertedPortraitOrientation
@@ -324,6 +288,36 @@ Item {
             if (pageStack.depth > 1) {
                 pageStack.pop();
                 event.accepted = true;
+            }
+        }
+    }
+
+    MprisController {
+        id: mprisKeysController
+    }
+
+    Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_MediaNext) {
+            if (mprisKeysController.canGoNext) {
+                mprisKeysController.next()
+                event.accepted = true
+            }
+        } else if (event.key === Qt.Key_MediaPrevious) {
+            if (mprisKeysController.canGoPrevious) {
+                mprisKeysController.previous()
+                event.accepted = true
+            }
+        } else if (event.key === Qt.Key_MediaPlay
+                   || event.key === Qt.Key_MediaPause
+                   || event.key === Qt.Key_MediaTogglePlayPause) {
+            if (mprisKeysController.canPlay || mprisKeysController.canPause) {
+                mprisKeysController.playPause()
+                event.accepted = true
+            }
+        } else if (event.key === Qt.Key_MediaStop) {
+            if (mprisKeysController.canControl) {
+                mprisKeysController.stop()
+                event.accepted = true
             }
         }
     }
@@ -393,27 +387,12 @@ Item {
             height: pager.height
             launcherModel: launcher.launcherFolderModel
             homescreenModel: homescreenModel
-            switcher: switcher
+            switcher: appSwitcher
             dockTopY: appDock.y
             onOpenAppDrawer: appDrawer.open()
             onIconDragStarted: SwipeDetector.enabled = false
             onIconDragEnded: SwipeDetector.enabled = true
             onMoveIconToDock: function(desktopFile) { desktop.moveDesktopAppToDock(desktopFile) }
-        }
-        AppSwitcher {
-            id: switcher
-            width: visible ? pager.width : 0
-            height: visible ? pager.height : 0
-            visibleInHome: x > -width && x < desktop.width
-            launcher: launcher
-            wallpaper: wallpaper
-            // The infinite pager would show an empty page in place of a hidden switcher
-            visible: switcher.runningAppsCount > 0 || infinityPager.value
-            onRunningAppsCountChanged: {
-                if (runningAppsCount === 0 && pager.item && pager.item.currentIndex === 1) {
-                    pager.item.currentIndex = 0
-                }
-            }
         }
     }
 
@@ -475,9 +454,9 @@ Item {
             }
             launcherModel: launcher.launcherFolderModel
             dockApps: desktop.dockApps
-            switcher: switcher
+            switcher: appSwitcher
             z: 20
-            visible: !appDrawer.opened && !switcher.closeMode && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
+            visible: !appDrawer.opened && !appSwitcher.opened && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
             onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }
             onMoveRequested: function(fromIndex, toIndex) { desktop.moveDockApp(fromIndex, toIndex) }
             onOrderChanged: function(apps) { desktop.saveDockApps(apps) }
@@ -569,7 +548,7 @@ Item {
             AppLauncher {
                 id: launcher
                 anchors.fill: parent
-                switcher: switcher
+                switcher: appSwitcher
                 dockApps: desktop.dockApps
                 onCloseDrawer: appDrawer.close()
                 onAddToDock: function(desktopFile) { desktop.addDockApp(desktopFile) }
@@ -626,6 +605,13 @@ Item {
                 return
             }
 
+            if (appSwitcher.opened) {
+                if (direction === SwipeDetector.Down) {
+                    appSwitcher.close()
+                }
+                return
+            }
+
             if (appDrawer.opened) {
                 if (direction === SwipeDetector.Up || direction === SwipeDetector.Down) {
                     appDrawer.close(direction === SwipeDetector.Down)
@@ -660,21 +646,26 @@ Item {
                     suppressDrawerSwipeTimer.restart()
                     return
                 }
-                if (desktop.suppressDrawerSwipe
-                        || LipstickSettings.lockscreenVisible
-                        || (Lipstick.compositor && Lipstick.compositor.appActive)) {
+                if (desktop.suppressDrawerSwipe || LipstickSettings.lockscreenVisible) {
                     return
                 }
                 if (appDrawer.opened) {
                     appDrawer.close(false)
-                    return
                 }
-                var currentItem = pager.item ? pager.item.currentItem : null
-                if (currentItem === homeDesktop && desktop.displayOn) {
-                    appDrawer.open(true)
+                if (appSwitcher.opened) {
+                    appSwitcher.close()
+                } else {
+                    appSwitcher.open()
                 }
             }
         }
+    }
+
+    AppSwitcher {
+        id: appSwitcher
+        anchors.fill: parent
+        z: 155
+        launcherModel: launcher.launcherFolderModel
     }
 
     NotificationShade {
