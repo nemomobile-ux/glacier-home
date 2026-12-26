@@ -51,6 +51,7 @@ add_subdirectory(settings-plugins)
 
 if(USE_SYSTEMD)
     install(FILES data/lipstick.service data/glacier-session.target DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
+    install(FILES data/10-obex-root.conf DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user/obex.service.d)
 endif()
 
 if(BUILD_TESTS)
