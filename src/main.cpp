@@ -30,13 +30,12 @@
 #include <QScreen>
 #include <QTranslator>
 
-#include <QtCore/qmath.h>
-
 #include <homeapplication.h>
 #include <homewindow.h>
 #include <lipstickcompositor.h>
 #include <lipstickqmlpath.h>
 
+#include "bluetoothdeviceclass.h"
 #include "models/controlcenterbuttonsmodel.h"
 #include "models/glacierwindowmodel.h"
 #include "models/homescreenappmodel.h"
@@ -117,6 +116,9 @@ int main(int argc, char** argv)
     FileUtils* fileUtils = new FileUtils();
     PkgUtils* pkgUtils = new PkgUtils();
     MceConnect* mceConnect = new MceConnect(nullptr, !desktopMode);
+
+    BluetoothDeviceClass btDeviceClass;
+    btDeviceClass.apply();
 
     Qt::ScreenOrientation nativeOrientation = app.primaryScreen()->nativeOrientation();
     QByteArray v = qgetenv("GLACIER_NATIVEORIENTATION");
