@@ -1,0 +1,3 @@
+module org.nemomobile.systemsettings
+LocationSettings 1.0 LocationSettings.qml
+singleton LocationStore 1.0 LocationStore.qml
