@@ -258,7 +258,7 @@ Rectangle {
                     text: root.formatTime(root.trackPosition)
                     color: Theme.textColor
                     opacity: 0.75
-                    font.pixelSize: Theme.fontSizeExtraSmall || 0
+                    font.pixelSize: Theme.fontSizeTiny
                 }
 
                 Label {
@@ -266,7 +266,7 @@ Rectangle {
                     text: root.formatTime(root.trackLength)
                     color: Theme.textColor
                     opacity: 0.75
-                    font.pixelSize: Theme.fontSizeExtraSmall || 0
+                    font.pixelSize: Theme.fontSizeTiny
                 }
             }
         }

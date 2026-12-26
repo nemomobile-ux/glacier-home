@@ -129,26 +129,11 @@ Item {
             spacing: statusbarRight.height / 3
             layoutDirection: Qt.RightToLeft
 
-            Item {
+            StatusbarClock {
                 id: clock
-                width: hours.width
                 height: statusbarLeft.height
-
-                Text {
-                    id: hours
-                    wrapMode: Text.WrapAnywhere
-                    font.pixelSize: statusbarRight.height
-                    color: Theme.textColor
-                    height: statusbarLeft.height
-
-                    verticalAlignment: Text.AlignVCenter
-
-                    text: {
-                        //Todo: Get regional settings
-                        var separator = ":"
-                        return Qt.formatDateTime(root.wallClockTime, "hh") + separator + Qt.formatDateTime(root.wallClockTime, "mm")
-                    }
-                }
+                barHeight: root.height
+                time: root.wallClockTime
             }
 
             BatteryIndicator{

@@ -62,7 +62,7 @@ Row{
 
         delegate: Text{
             id: operatorText
-            font.pointSize: 9
+            font.pixelSize: Theme.fontSizeTiny
             color: Theme.textColor
             horizontalAlignment: Text.AlignHCenter
 
