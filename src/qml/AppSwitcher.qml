@@ -1,27 +1,3 @@
-// This file is part of colorful-home, a nice user experience for touchscreens.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in
-// all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-// SOFTWARE.
-//
-// Copyright (c) 2011, Tom Swindell <t.swindell@rubyx.co.uk>
-// Copyright (c) 2012, Timur Kristóf <venemo@fedoraproject.org>
-// Copyright (c) 2021-2024, Chupligin Sergey <neochapay@gmail.com>
-
 import QtQuick
 import org.nemomobile.lipstick
 import Nemo
@@ -30,186 +6,172 @@ import org.nemomobile.glacier
 
 import "appswitcher"
 
-// App Switcher page
-// The place for browsing already running apps
-
 Item {
     id: switcherRoot
-    property bool closeMode: false
-    property bool visibleInHome: false
-    property alias runningAppsCount: switcherModel.itemCount
-    property var switchModel: switcherModel
-    property var launcher: null
-    property var wallpaper: null
 
-    onVisibleInHomeChanged: {
-        // Exit close mode when scrolling out of view
-        if (!visibleInHome && closeMode) {
-            closeMode = false;
+    property bool opened: false
+    property alias runningAppsCount: switcherModel.itemCount
+    property alias switchModel: switcherModel
+    property var launcherModel: null
+
+    visible: opened || closeAnim.running
+    opacity: opened ? 1 : 0
+
+    function open() {
+        opened = true
+    }
+
+    function close() {
+        opened = false
+    }
+
+    Behavior on opacity {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
+
+    NumberAnimation {
+        id: closeAnim
+        target: switcherRoot
+        property: "opacity"
+        duration: 0
+    }
+
+    onRunningAppsCountChanged: {
+        if (runningAppsCount === 0) {
+            close()
         }
     }
-    clip: true
 
     GlacierWindowModel {
-        id:switcherModel
+        id: switcherModel
     }
 
-    ScrollDecorator{
-        id: decorator
-        flickable: flickable
-    }
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, 0.55)
 
-    Flickable {
-        id: flickable
-        contentHeight: gridview.height
-        width: closeMode ? parent.width - Theme.itemSpacingLarge : parent.width - Theme.itemSpacingSmall // see comment re right anchor below
         MouseArea {
-            height: flickable.contentHeight > flickable.height ? flickable.contentHeight : flickable.height
-            width: flickable.width
-            onPressAndHold: closeMode = !closeMode
-            enabled: gridRepeater.count > 0
+            anchors.fill: parent
+            enabled: switcherRoot.opened
+            onClicked: switcherRoot.close()
+        }
+    }
+
+    Item {
+        id: contentRoot
+        anchors.fill: parent
+        anchors.topMargin: statusbar.height + Theme.itemSpacingLarge
+        anchors.bottomMargin: Theme.itemSpacingHuge
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: switcherRoot.close()
+        }
+
+        Label {
+            id: titleLabel
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Recent apps")
+            font.pixelSize: Theme.fontSizeLarge
+            font.weight: Font.DemiBold
+            color: Theme.textColor
+        }
+
+
+
+        Label {
+            anchors.centerIn: parent
+            visible: switcherModel.itemCount === 0
+            text: qsTr("No recent apps")
+            font.pixelSize: Theme.fontSizeMedium
+            color: Theme.textColor
+            opacity: 0.7
+        }
+
+        ListView {
+            id: cardsList
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: titleLabel.bottom
+            anchors.topMargin: Theme.itemSpacingLarge
+            anchors.bottom: closeAllButton.top
+            anchors.bottomMargin: Theme.itemSpacingLarge
+            orientation: ListView.Horizontal
+            clip: true
+            spacing: Theme.itemSpacingLarge
+            snapMode: ListView.SnapToItem
+            highlightRangeMode: ListView.StrictlyEnforceRange
+            preferredHighlightBegin: (width - currentItemWidth) / 2
+            preferredHighlightEnd: (width + currentItemWidth) / 2
+            cacheBuffer: width
+            boundsBehavior: Flickable.StopAtBounds
+
+            property real currentItemWidth: Math.min(width * 0.74, Theme.dp(420))
+            property real cardHeight: height - Theme.itemSpacingSmall
+
+            model: switcherModel
+
+            delegate: Item {
+                id: delegateRoot
+                width: cardsList.currentItemWidth
+                height: cardsList.cardHeight
+                property string appIcon: switcherItem.appIcon
+
+                function closeWindow() {
+                    switcherItem.close()
+                }
+
+                SwitcherItem {
+                    id: switcherItem
+                    anchors.fill: parent
+                    launcherModel: switcherRoot.launcherModel
+                    onActivated: switcherRoot.close()
+                    onDismissed: {
+                        if (switcherModel.itemCount <= 1) {
+                            switcherRoot.close()
+                        }
+                    }
+                }
+            }
+
+            onCountChanged: {
+                if (count === 0) {
+                    switcherRoot.close()
+                }
+            }
+        }
+
+        Button {
+            id: closeAllButton
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            visible: switcherModel.itemCount > 0
+            text: qsTr("Close all")
             onClicked: {
-                if (closeMode)
-                    closeMode = false
-            }
-        }
-
-        anchors {
-            top: parent.top
-            topMargin: statusbar.height + (closeMode ? Theme.itemSpacingLarge : Theme.itemSpacingSmall)
-            bottom: toolBar.top
-            left: parent.left
-            // no right anchor to avoid double margin (complicated math)
-            leftMargin: closeMode ? Theme.itemSpacingLarge : Theme.itemSpacingSmall
-        }
-
-        Grid {
-            id: gridview
-            columns: switcherModel.itemCount > 4  ? 3 : 2
-            spacing: closeMode ? Theme.itemSpacingLarge : Theme.itemSpacingSmall
-            move: Transition {
-                NumberAnimation {
-                    properties: "x,y"
-                }
-            }
-
-            Repeater {
-                id: gridRepeater
-                model: switcherModel
-
-                delegate: Item {
-                    width: (desktop.width - (gridview.spacing * (gridview.columns + 1))) / gridview.columns
-                    height: (desktop.height - (gridview.spacing * (gridview.columns + 1))) / gridview.columns
-
-                    // The outer Item is necessary because of animations in SwitcherItem changing
-                    // its size, which would break the Grid.
-
-                    SwitcherItem {
-                        id: switcherItem
-                        width: parent.width
-                        height: parent.height
-                    }
-
-                    function close() {
-                        switcherItem.close()
+                for (var i = cardsList.count - 1; i >= 0; i--) {
+                    var delegateItem = cardsList.itemAtIndex(i)
+                    if (delegateItem && delegateItem.closeWindow) {
+                        delegateItem.closeWindow()
                     }
                 }
             }
         }
     }
 
-    Connections {
-        target:gridRepeater
-        function onCountChanged(count) {
-            if(gridRepeater.count < 1) {
-                closeMode = false
-            }
-        }
-    }
     Connections {
         target: Lipstick.compositor
         function onDisplayOff() {
-            closeMode = false
+            switcherRoot.close()
         }
     }
+
     Connections {
         target: lockScreen
         function onVisibleChanged() {
-            if(LipstickSettings.lockscreenVisible) {
-                closeMode = false
+            if (LipstickSettings.lockscreenVisible) {
+                switcherRoot.close()
             }
         }
     }
-    Connections {
-        target: pager.item
-        function onFlickEnded() {
-            closeMode = false
-        }
-    }
-    Item {
-        id: toolBar
-        property int padding: Theme.itemSpacingSmall
-        anchors {
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-            margins: -1
-            bottomMargin: switcherRoot.closeMode ? 0 : -height
-        }
-        Behavior on anchors.bottomMargin { PropertyAnimation { duration: 100 } }
-        z: 202
-        height:Theme.itemHeightLarge + 2 * toolBar.padding
-
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.fillDarkColor
-            opacity: 0.3
-            border {
-                width: Theme.dp(1)
-                color: Theme.backgroundColor
-            }
-        }
-
-        Row {
-            anchors {
-                top: parent.top
-                margins: toolBar.padding
-                right: parent.right
-                left: parent.left
-                bottom:  parent.bottom
-            }
-            spacing: toolBar.padding * 2
-
-            Button {
-                id: toolBarDone
-                anchors {
-                    top: parent.top
-                    bottom: parent.bottom
-                }
-                width: parent.width / 2 - toolBar.padding
-                onClicked: {
-                    switcherRoot.closeMode = false;
-                }
-                text: qsTr("Done")
-            }
-
-            Button {
-                id: toolBarCloseAll
-                anchors {
-                    top: parent.top
-                    bottom: parent.bottom
-                }
-                width: parent.width / 2 - toolBar.padding
-                onClicked: {
-                    // TODO: use close animation inside item
-                    for (var i = gridRepeater.count - 1; i >= 0; i--) {
-                        gridRepeater.itemAt(i).close()
-                    }
-                }
-                text: qsTr("Close All")
-                primary: true
-            }
-        }
-    }
-
 }

@@ -424,13 +424,7 @@ Item {
             else if (o2 === 270) { dxDir = ldyDir; dyDir = -ldxDir }
 
             if (direction === SwipeDetector.Up) {
-                swipeCloseOpacity.target = comp.topmostWindow
-                swipeCloseX.target = layer
-                swipeCloseY.target = layer
-                swipeCloseX.to = dxDir !== 0 ? (dxDir < 0 ? -root.width : root.width) : layer.x
-                swipeCloseY.to = dyDir !== 0 ? (dyDir < 0 ? -root.height : root.height) : baseY
-                swipeCloseAnimation.windowId = comp.topmostWindow.window ? comp.topmostWindow.window.windowId : 0
-                swipeCloseAnimation.start()
+                resetAppSwipe()
             } else if (direction === SwipeDetector.LeftDir || direction === SwipeDetector.RightDir) {
                 swipeHomeOpacity.target = comp.topmostWindow
                 swipeHomeX.target = layer
@@ -464,15 +458,7 @@ Item {
             else if (oEdge === 180) { dxDir = -ldxDir; dyDir = -ldyDir }
             else if (oEdge === 270) { dxDir = ldyDir; dyDir = -ldxDir }
 
-            if (edge === SwipeDetector.Bottom) {
-                swipeCloseOpacity.target = comp.topmostWindow
-                swipeCloseX.target = layer
-                swipeCloseY.target = layer
-                swipeCloseX.to = dxDir !== 0 ? (dxDir < 0 ? -root.width : root.width) : layer.x
-                swipeCloseY.to = dyDir !== 0 ? (dyDir < 0 ? -root.height : root.height) : baseY
-                swipeCloseAnimation.windowId = comp.topmostWindow.window ? comp.topmostWindow.window.windowId : 0
-                swipeCloseAnimation.start()
-            } else if (edge === SwipeDetector.Left || edge === SwipeDetector.Right) {
+            if (edge === SwipeDetector.Bottom || edge === SwipeDetector.Left || edge === SwipeDetector.Right) {
                 swipeHomeOpacity.target = comp.topmostWindow
                 swipeHomeX.target = layer
                 swipeHomeY.target = layer

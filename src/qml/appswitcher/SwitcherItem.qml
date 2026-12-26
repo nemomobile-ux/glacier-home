@@ -1,28 +1,3 @@
-
-// This file is part of colorful-home, a nice user experience for touchscreens.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in
-// all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-// SOFTWARE.
-//
-// Copyright (c) 2011, Tom Swindell <t.swindell@rubyx.co.uk>
-// Copyright (c) 2012, Timur Kristóf <venemo@fedoraproject.org>
-// Copyright (c) 2018-2025, Sergey Chupligin <neochapay@gmail.com>
-
 import QtQuick
 import QtQuick.Window
 import Nemo
@@ -33,76 +8,249 @@ import org.nemomobile.lipstick 0.1
 Item {
     id: switcherItemRoot
 
-    WindowPixmapItem {
-        id: windowPixmap
-        property var win: Lipstick.compositor ? Lipstick.compositor.windowForId(model.window) : null
-        property int angle: win ? Screen.angleBetween(win.contentOrientation, Screen.primaryOrientation) : 0
-        anchors.centerIn: parent
-        width: (Math.abs(angle) % 180 === 0) ? parent.width : parent.height
-        height: (Math.abs(angle) % 180 === 0) ? parent.height : parent.width
-        rotation: -angle
-        windowId: model.window
-        smooth: true
-        radius: Theme.itemSpacingLarge
+    property real dragOffsetY: 0
+    property bool draggingAway: false
+    property bool closing: false
+    property var launcherModel: null
 
-        opacity: switcherRoot.closeMode ? .6 : 1
-        Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
+    signal activated()
+    signal dismissed()
+
+    readonly property var window: Lipstick.compositor ? Lipstick.compositor.windowForId(model.window) : null
+    function resolveIconSource(iconId) {
+        if (!iconId || iconId.length === 0) {
+            return ""
+        }
+        if (iconId.indexOf("/") === 0) {
+            return "file://" + iconId
+        }
+        if (iconId.indexOf("://") !== -1) {
+            return iconId
+        }
+        return "image://theme/" + iconId
+    }
+
+    property string appIcon: {
+        try {
+            if (window) {
+                var winIcon = window.icon || window.appIcon || ""
+                var resolved = resolveIconSource(String(winIcon))
+                if (resolved.length > 0) {
+                    return resolved
+                }
+            }
+
+            if (launcherModel && window) {
+                var appId = String(window.appId || "")
+                var title = String(window.title || "")
+                var count = launcherModel.count !== undefined ? launcherModel.count : (launcherModel.rowCount ? launcherModel.rowCount() : 0)
+                for (var i = 0; i < count; i++) {
+                    var entry = launcherModel.get ? launcherModel.get(i) : (launcherModel.item ? launcherModel.item(i) : null)
+                    if (!entry) {
+                        continue
+                    }
+                    var entryFile = String(entry.filePath || entry.filename || entry.desktopFile || "")
+                    var entryName = entryFile.split("/").pop().replace(/\.desktop$/, "")
+                    var entryExec = String(entry.exec || "")
+                    var match = false
+                    if (appId.length > 0 && entryName === appId) {
+                        match = true
+                    }
+                    if (!match && appId.length > 0 && entryExec.indexOf(appId) !== -1) {
+                        match = true
+                    }
+                    if (!match && title.length > 0 && String(entry.title || entry.name || "") === title) {
+                        match = true
+                    }
+                    if (match) {
+                        var iconId = String(entry.iconId || entry.icon || "")
+                        var iconResolved = resolveIconSource(iconId)
+                        if (iconResolved.length > 0) {
+                            return iconResolved
+                        }
+                    }
+                }
+            }
+
+            var modelIcon = resolveIconSource(String(model.icon || ""))
+            if (modelIcon.length > 0) {
+                return modelIcon
+            }
+        } catch (e) {
+        }
+        return "image://theme/application-x-executable"
+    }
+
+    width: parent ? parent.width : 0
+    height: parent ? parent.height : 0
+
+    Item {
+        id: previewCard
+        anchors.fill: parent
+        clip: true
+
+        WindowPixmapItem {
+            id: windowPixmap
+            property int angle: switcherItemRoot.window ? Screen.angleBetween(switcherItemRoot.window.contentOrientation, Screen.primaryOrientation) : 0
+            property real srcW: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width) : (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height)
+            property real srcH: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height) : (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width)
+            property real fitScale: Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
+            anchors.centerIn: parent
+            width: srcW
+            height: srcH
+            rotation: -angle
+            scale: fitScale
+            windowId: model.window
+            smooth: true
+            radius: Theme.dp(28)
+
+            Image {
+                id: iconImage
+                anchors.verticalCenter: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.iconSizeLauncher * 2
+                height: Theme.iconSizeLauncher * 2
+                source: switcherItemRoot.appIcon
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                asynchronous: true
+                visible: status === Image.Ready
+                z: 2
+            }
+
+            CloseButton {
+                id: closeButton
+                anchors.verticalCenter: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.iconSizeLauncher * 2
+                height: Theme.iconSizeLauncher * 2
+                z: 5
+                onClicked: switcherItemRoot.close()
+            }
+        }
+    }
+
+    transform: Translate { y: switcherItemRoot.dragOffsetY }
+
+    opacity: closing ? 0 : (1 - Math.min(0.45, Math.abs(dragOffsetY) / Math.max(1, height)))
+    scale: closing ? 0.96 : 1
+
+    Behavior on dragOffsetY {
+        enabled: !dragArea.pressed && !switcherItemRoot.closing
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
+    Behavior on opacity {
+        enabled: !dragArea.pressed
+        NumberAnimation { duration: 150 }
+    }
+    Behavior on scale {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
 
     function close() {
-        Lipstick.compositor.closeClientForWindowId(model.window)
+        if (closing) {
+            return
+        }
+        closing = true
+        dragOffsetY = -height * 0.35
+        closeTimer.restart()
+    }
+
+    Timer {
+        id: closeTimer
+        interval: 160
+        repeat: false
+        onTriggered: {
+            if (Lipstick.compositor && model.window !== undefined) {
+                Lipstick.compositor.closeClientForWindowId(model.window)
+            }
+            switcherItemRoot.dismissed()
+        }
     }
 
     MouseArea {
+        id: dragArea
         anchors.fill: parent
-        onClicked: {
-            if (!switcherRoot.closeMode) {
-                Lipstick.compositor.windowToFront(model.window);
-            } else {
-                switcherRoot.closeMode = false
+        z: 1
+        property real pressY: 0
+        property real pressX: 0
+        property bool moved: false
+        property bool horizontal: false
+
+        function isOnCloseButton(mouse) {
+            var p = closeButton.mapFromItem(dragArea, mouse.x, mouse.y)
+            return p.x >= -Theme.itemSpacingSmall && p.x <= closeButton.width + Theme.itemSpacingSmall
+                && p.y >= -Theme.itemSpacingSmall && p.y <= closeButton.height + Theme.itemSpacingSmall
+        }
+
+        onPressed: function(mouse) {
+            if (switcherItemRoot.closing) {
+                return
+            }
+            pressY = mouse.y
+            pressX = mouse.x
+            moved = false
+            horizontal = false
+            switcherItemRoot.draggingAway = false
+        }
+
+        onPositionChanged: function(mouse) {
+            if (switcherItemRoot.closing || horizontal) {
+                return
+            }
+            var dy = mouse.y - pressY
+            var dx = mouse.x - pressX
+            if (!moved) {
+                if (Math.abs(dx) > Theme.dp(8) && Math.abs(dx) > Math.abs(dy)) {
+                    horizontal = true
+                    switcherItemRoot.dragOffsetY = 0
+                    return
+                }
+                if (Math.abs(dy) > Theme.dp(8) && Math.abs(dy) > Math.abs(dx)) {
+                    moved = true
+                    switcherItemRoot.draggingAway = true
+                }
+            }
+            if (moved) {
+                switcherItemRoot.dragOffsetY = Math.min(Theme.dp(40), dy)
+                if (dy < 0) {
+                    switcherItemRoot.dragOffsetY = dy
+                }
             }
         }
 
-        onPressAndHold: {
-            switcherRoot.closeMode = true;
+        onReleased: function(mouse) {
+            if (switcherItemRoot.closing) {
+                return
+            }
+            var dy = mouse.y - pressY
+            if (moved && !horizontal && dy < -height * 0.22) {
+                switcherItemRoot.close()
+                return
+            }
+            switcherItemRoot.dragOffsetY = 0
+            switcherItemRoot.draggingAway = false
         }
 
-    }
-    SequentialAnimation {
-        id: closeAnimation
-        ParallelAnimation {
-            NumberAnimation {
-                target: switcherItemRoot
-                property: "scale"
-                duration: 200
-                to: 0.0
-            }
-
-            NumberAnimation {
-                target: switcherItemRoot
-                property: "opacity"
-                duration: 150
-                to: 0.0
+        onCanceled: {
+            if (!switcherItemRoot.closing) {
+                switcherItemRoot.dragOffsetY = 0
+                switcherItemRoot.draggingAway = false
             }
         }
-        ScriptAction {
-            script: switcherItemRoot.close()
-        }
-    }
 
-    CloseButton {
-        id: closeButton
-        width: parent.height / 12
-        height: width
-        Behavior on scale { PropertyAnimation { duration: 300; easing.type: Easing.OutBack } }
-        scale: switcherRoot.closeMode ? 1 : 0
-        opacity: scale
-        enabled: !closeAnimation.running
-        anchors {
-            bottom: parent.bottom
-            bottomMargin: height*0.5
-            horizontalCenter: parent.horizontalCenter
+        onClicked: function(mouse) {
+            if (switcherItemRoot.closing || moved || horizontal) {
+                return
+            }
+            if (isOnCloseButton(mouse)) {
+                switcherItemRoot.close()
+                return
+            }
+            if (Lipstick.compositor && model.window !== undefined) {
+                Lipstick.compositor.windowToFront(model.window)
+            }
+            switcherItemRoot.activated()
         }
-        onClicked: closeAnimation.start()
     }
 }
