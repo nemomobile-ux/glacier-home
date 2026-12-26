@@ -65,9 +65,9 @@ void BluetoothDeviceClass::apply()
         QStringLiteral("/org/bluez/hci0"),
         QStringLiteral("org.freedesktop.DBus.Properties"),
         QDBusConnection::systemBus())
-                                           .call(QStringLiteral("Get"),
-                                               QStringLiteral("org.bluez.Adapter1"),
-                                               QStringLiteral("Powered"));
+                                          .call(QStringLiteral("Get"),
+                                              QStringLiteral("org.bluez.Adapter1"),
+                                              QStringLiteral("Powered"));
     if (poweredReply.type() != QDBusMessage::ErrorMessage) {
         hasAdapter = true;
     }
