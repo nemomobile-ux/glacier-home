@@ -236,6 +236,17 @@ Item {
 
             comp.gestureOnGoing = false
         }
+
+        // The touch was taken away before the release: put the app back as a short swipe does
+        onCanceled: {
+            resizeBorder.visible = false
+            if (comp.appActive && comp.topmostWindow) {
+                comp.topmostWindow.opacity = 1.0
+            }
+            cancelAnimation.start()
+            comp.gestureOnGoing = false
+        }
+
         // States are for the animations that follow your finger during swipes
         states: [
             State {
