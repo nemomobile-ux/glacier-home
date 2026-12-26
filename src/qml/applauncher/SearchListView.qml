@@ -37,153 +37,58 @@ import Nemo.DBus
 import org.nemomobile.lipstick
 import org.nemomobile.glacier
 
-
 Item {
-    id:searchList
-    height: calculateHeight()
-    anchors.bottomMargin:Theme.itemSpacingHuge
+    id: searchList
+    height: searchActive ? (parent ? parent.height : 0) : (searchRow.height + Theme.itemSpacingLarge * 2)
+
     property alias searchField: searchField
     property alias searchString: searchField.text
-    property int oldHeight
+    property bool searchActive: searchField.activeFocus || searchField.text.length > 0
+    property real keyboardMargin: (Qt.inputMethod.visible && Qt.inputMethod.keyboardRectangle.height > 0)
+        ? Qt.inputMethod.keyboardRectangle.height
+        : (searchField.activeFocus ? parent.height * 0.32 : 0)
 
-    GlacierSearchModel{
+    GlacierSearchModel {
         id: searchModel
     }
 
-    DBusInterface{
+    DBusInterface {
         id: callingIface
         bus: DBus.SessionBus
     }
 
-    function cleanup(){
+    function cleanup() {
         searchField.focus = false
         appLauncher.searchString = ""
         searchField.text = ""
+    }
 
-        if(alwaysShowSearch.value == false)
-        {
-            searchListView.visible = false;
-            searchListView.height = 0
+    onSearchActiveChanged: {
+        if (!searchActive) {
+            searchField.focus = false
         }
     }
 
-    function calculateHeight()
-    {
-        console.log("calculateHeight")
-        if(searchList.visible){
-            if(searchField.text.length > 0){
-                return  parent.height
-            }
-            return searchRow.height+Theme.itemSpacingMedium
-        }
-        else
-        {
-            return 0;
-        }
-    }
-
-    onVisibleChanged: {
-        if(visible){
-            searchList.height = calculateHeight()
-        } else {
-            cleanup()
-        }
-        oldHeight=height
-    }
-
-    Row {
-        id:searchRow
-        spacing: Theme.itemSpacingMedium
-        anchors {
-            top: parent.top
-            left: parent.left
-            right: parent.right
-            topMargin: Theme.itemSpacingMedium
-            leftMargin: Theme.itemSpacingMedium
-            rightMargin: Theme.itemSpacingMedium
-            bottomMargin:Theme.itemSpacingMedium
-        }
-
-        Image {
-            id:searchIcon
-            anchors.verticalCenter: parent.verticalCenter
-            width:height
-            height: searchField.height
-            fillMode: Image.PreserveAspectFit
-            source: "image://theme/search"
-
-            MouseArea{
-                id: hideShowMouseArea
-                anchors.fill: parent
-                onPressAndHold: {
-                    hideShowRow.visible = true
-                    searchList.height = searchList.height+hideShowRow.height
-                }
-            }
-        }
-
-        TextField {
-            id:searchField
-            width:parent.width - searchIcon.width - Theme.itemSpacingMedium
-            placeholderText: qsTr("Search")
-
-            onTextChanged: {
-                if(searchField.text.length > 0) {
-                    searchField.forceActiveFocus()
-                    searchModel.search(searchField.text)
-                }
-            }
-
-            placeholderTextColor: Theme.textColor
-        }
-    }
-
-    Row{
-        id: hideShowRow
-        visible: false
-        width: parent.width-Theme.itemSpacingMedium*2
-        height: visible ? hideShowButton.height+Theme.itemSpacingMedium : 0
-        anchors{
-            top: searchRow.bottom
-            topMargin: visible ? Theme.itemSpacingMedium : 0
-        }
-
-        Button{
-            id: hideShowButton
-            text: alwaysShowSearch.value == true ? qsTr("Hide search panel") : qsTr("Pinup search panel")
-            width: parent.width
-            onClicked: {
-                searchList.height = searchList.height-hideShowRow.height
-                hideShowRow.visible = false
-                if(alwaysShowSearch.value == true)
-                {
-                    alwaysShowSearch.value = false
-                }
-                else
-                {
-                    alwaysShowSearch.value = true
-                }
-            }
-        }
-
-        InverseMouseArea {
-            anchors.fill: parent
-            onPressed: {
-                searchList.height = searchList.height-hideShowRow.height
-                hideShowRow.visible = false
+    Connections {
+        target: Lipstick.compositor
+        function onAppActiveChanged() {
+            if (Lipstick.compositor && Lipstick.compositor.appActive) {
+                searchList.cleanup()
             }
         }
     }
 
     ListView {
         id: searchResultListView
-        clip: true
-        width: parent.width
-        height:contentHeight
-        anchors{
-            top: searchRow.bottom
-            topMargin: searchModel.count > 0 ? Theme.itemSpacingSmall : 0
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            bottom: searchRow.top
+            topMargin: Theme.itemSpacingSmall
+            bottomMargin: Theme.itemSpacingSmall
         }
+        clip: true
         visible: searchModel.count > 0 && searchField.text.length > 0
         section.property: 'category'
         section.delegate: Component{
@@ -220,31 +125,24 @@ Item {
             }
         }
 
-        Behavior on height {
-            NumberAnimation{ duration: 300 }
-        }
-
-        Connections {
-            target: appLauncher
-            function onSearchStringChanged() { searchResultListView.update() }
-        }
-
-
         model: searchModel
 
         delegate: Item {
             width: searchResultListView.width
-            height:Theme.itemHeightExtraLarge*1.2
+            height: Theme.itemHeightExtraLarge * 1.2
+
             Rectangle {
                 anchors.fill: parent
-                color: "#11ffffff"
+                color: Theme.textColor
+                opacity: 0.07
                 visible: mouse.pressed
             }
+
             Image {
                 id: iconImage
-                width: parent.height-Theme.itemSpacingMedium
+                width: parent.height - Theme.itemSpacingMedium
                 height: width
-                source:iconSource
+                source: iconSource
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.leftMargin: Theme.itemSpacingLarge
@@ -254,10 +152,11 @@ Item {
                     }
                 }
             }
+
             Spinner {
                 id: spinner
                 anchors {
-                    centerIn:  iconImage
+                    centerIn: iconImage
                 }
                 width: height
                 height: parent.height - Theme.itemSpacingHuge
@@ -266,12 +165,13 @@ Item {
                 Connections {
                     target: Lipstick.compositor
                     function onWindowAdded(window) {
-                        if(window.category=="" && window.title !== "Home"){
+                        if (window.category == "" && window.title !== "Home") {
                             spinner.stop()
                         }
                     }
                 }
             }
+
             Item {
                 id: labelWrapper
                 anchors {
@@ -282,52 +182,116 @@ Item {
                     rightMargin: Theme.itemSpacingLarge
                 }
                 height: labelWrapper.childrenRect.height
+
                 Label {
-                    id:mainLabel
-                    text:iconTitle
+                    id: mainLabel
+                    text: iconTitle
                     anchors {
                         left: parent.left
                         right: parent.right
                     }
-                    font.pixelSize:Theme.fontSizeMedium
-                    color:Theme.textColor
-                    elide:Text.ElideRight
-                    verticalAlignment:Text.AlignVCenter
+                    font.pixelSize: Theme.fontSizeMedium
+                    color: Theme.textColor
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
                 }
+
                 Label {
-                    id:extraLabel
+                    id: extraLabel
                     text: extraCaption ? extraCaption : category === "Application" ? qsTr("Open" + " " + iconCaption) : ""
                     anchors {
-                        top:mainLabel.bottom
-                        left:mainLabel.left
+                        top: mainLabel.bottom
+                        left: mainLabel.left
                     }
-                    font.pixelSize:Theme.fontSizeTiny
-                    color:Theme.textColor
-                    elide:Text.ElideRight
-                    verticalAlignment:Text.AlignVCenter
+                    font.pixelSize: Theme.fontSizeTiny
+                    color: Theme.textColor
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
                 }
             }
-            MouseArea {
-                id:mouse
-                anchors.fill: parent
-                onClicked: if(action.type == "exec") {
-                               var app = launcherModel.get(action.app_id)
-                               var winId = switcher.switchModel.windowIdForApp(app)
-                               if (winId == 0 && !app.isLaunching) {
-                                   app.launchApplication()
-                               } else {
-                                   Lipstick.compositor.windowToFront(winId)
-                               }
-                           } else if (action.type == "dbus") {
-                               callingIface.service = action.dbus_service
-                               callingIface.path = action.dbus_path
-                               callingIface.iface = action.dbus_iface
 
-                               callingIface.call(action.dbus_call, action.dbus_params)
-                           } else {
-                               console.warn("Wrong action type:"+action.type)
-                           }
+            MouseArea {
+                id: mouse
+                anchors.fill: parent
+                onClicked: function(event) {
+                    if (action.type == "exec") {
+                        var app = launcherModel.get(action.app_id)
+                        var winId = switcher.switchModel.windowIdForApp(app)
+                        var p = mouse.mapToItem(null, event.x, event.y)
+                        if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
+                            Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
+                        }
+                        if (winId == 0 && !app.isLaunching) {
+                            app.launchApplication()
+                        } else if (winId != 0) {
+                            Lipstick.compositor.windowToFront(winId)
+                        }
+                        searchList.cleanup()
+                    } else if (action.type == "dbus") {
+                        callingIface.service = action.dbus_service
+                        callingIface.path = action.dbus_path
+                        callingIface.iface = action.dbus_iface
+
+                        callingIface.call(action.dbus_call, action.dbus_params)
+                        searchList.cleanup()
+                    } else {
+                        console.warn("Wrong action type:" + action.type)
+                    }
+                }
             }
+        }
+    }
+
+    Rectangle {
+        id: searchBackground
+        anchors {
+            fill: searchRow
+            leftMargin: -Theme.itemSpacingMedium
+            rightMargin: -Theme.itemSpacingMedium
+            topMargin: -Theme.itemSpacingSmall
+            bottomMargin: -Theme.itemSpacingSmall
+        }
+        radius: height / 2
+        color: Theme.textColor
+        opacity: 0.10
+        visible: searchList.visible
+    }
+
+    Row {
+        id: searchRow
+        width: parent.width * 0.75
+        height: Theme.itemHeightMedium
+        spacing: Theme.itemSpacingMedium
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+            leftMargin: parent.width * 0.125
+            rightMargin: parent.width * 0.125
+            bottomMargin: searchList.keyboardMargin + Theme.itemSpacingExtraSmall
+        }
+
+        Image {
+            id: searchIcon
+            anchors.verticalCenter: parent.verticalCenter
+            width: height
+            height: searchField.height
+            fillMode: Image.PreserveAspectFit
+            source: "image://theme/search"
+        }
+
+        TextField {
+            id: searchField
+            width: parent.width - searchIcon.width - Theme.itemSpacingMedium
+            placeholderText: qsTr("Search")
+
+            onTextChanged: {
+                if (searchField.text.length > 0) {
+                    searchModel.search(searchField.text)
+                }
+            }
+
+            placeholderTextColor: Theme.textColor
         }
     }
 }

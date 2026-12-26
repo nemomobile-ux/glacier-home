@@ -32,6 +32,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import Nemo
 import Nemo.Controls
 
@@ -45,22 +46,32 @@ import "statusbar"
 Item {
     id: root
     z: 198
-    height: Theme.itemHeightSmall
+    height: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
     width: parent.width
     anchors.top: parent.top
 
     property real opacityStart: 0.0
+    property var wallClockTime: new Date()
+
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.wallClockTime = new Date()
+    }
 
     Rectangle {
         id: statusbarPadding
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 1.0; color: "transparent" }
-            GradientStop {
-                position: opacityStart;
-                color: Qt.rgba(0,0,0,0.6)
-            }
-        }
+        color: Theme.backgroundColor
+        opacity: (Lipstick.compositor.topmostWindow
+                  && Lipstick.compositor.topmostWindow !== Lipstick.compositor.homeWindow
+                  && Lipstick.compositor.topmostWindow.fullscreen !== true
+                  && Lipstick.compositor.topmostWindow.width >= parent.width * 0.9)
+                 ? 1.0
+                 : 0.0
+        Behavior on opacity { NumberAnimation { duration: 150 } }
     }
 
     Rectangle {
@@ -89,7 +100,7 @@ Item {
 
             Repeater{
                 id: statusesRepeater
-                model: statusNotifierModel
+                model: typeof statusNotifierModel !== "undefined" ? statusNotifierModel : null
 
                 delegate: StatusbarItem{
                     iconSize: statusbarLeft.height
@@ -135,7 +146,7 @@ Item {
                     text: {
                         //Todo: Get regional settings
                         var separator = ":"
-                        return Qt.formatDateTime(wallClock.time, "hh") + separator + Qt.formatDateTime(wallClock.time, "mm")
+                        return Qt.formatDateTime(root.wallClockTime, "hh") + separator + Qt.formatDateTime(root.wallClockTime, "mm")
                     }
                 }
             }
@@ -182,34 +193,5 @@ Item {
         }
     }
 
-    Loader {
-        id: panel_loader
-        anchors.bottom: root.top
-        height: 0
-        width: parent.width
-        visible: false
-        onVisibleChanged: {
-            if(visible) riseUp.start()
-            else closeDown.start()
-        }
 
-        NumberAnimation {
-            id:riseUp
-            target: panel_loader
-            property: "height"
-            duration: 200
-            from:0
-            to:Theme.itemWidthMedium
-            easing.type: Easing.InOutQuad
-        }
-        NumberAnimation {
-            id:closeDown
-            target: panel_loader
-            property: "height"
-            duration: 200
-            from: panel_loader.height
-            to: 0
-            easing.type: Easing.InOutQuad
-        }
-    }
 }

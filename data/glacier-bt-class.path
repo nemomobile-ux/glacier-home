@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Glacier Bluetooth device class request
+
+[Path]
+PathExists=/tmp/glacier-bt-class
+Unit=glacier-bt-class.service
+
+[Install]
+WantedBy=multi-user.target
