@@ -29,7 +29,7 @@ void ApplicationSearchPlugin::search(QString searchString)
 
     for (int i = 0; i < m_launchModel.itemCount(); i++) {
         QObject* item = m_launchModel.get(i);
-        if (item->property("title").toString().indexOf(searchString, Qt::CaseInsensitive) != -1
+        if (item->property("title").toString().contains(searchString, Qt::CaseInsensitive)
             && !item->property("isBlacklisted").toBool()) {
             SearchResult result;
             result.iconTitle = item->property("title").toString();
@@ -57,7 +57,5 @@ void ApplicationSearchPlugin::search(QString searchString)
         }
     }
 
-    if (!m_searchResults.isEmpty()) {
-        emit searchResultReady(m_searchResults);
-    }
+    emit searchResultReady(m_searchResults);
 }
