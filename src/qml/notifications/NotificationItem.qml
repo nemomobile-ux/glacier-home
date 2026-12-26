@@ -46,6 +46,8 @@ Item {
     height: card.height
     clip: true
 
+    property alias appIcon: appIconImage
+
     property var notification: (typeof modelData !== "undefined" ? modelData : null)
     property int groupedCount: 0
     property bool groupExpanded: false
@@ -227,7 +229,7 @@ Item {
     }
 
     Image {
-        id: appIcon
+        id: appIconImage
         anchors.fill: iconMask
         anchors.margins: 0
         fillMode: Image.PreserveAspectCrop
@@ -237,8 +239,8 @@ Item {
         visible: false
 
         onStatusChanged: {
-            if (appIcon.status == Image.Error) {
-                appIcon.source = NotificationImage.defaultIcon
+            if (appIconImage.status == Image.Error) {
+                appIconImage.source = NotificationImage.defaultIcon
             }
         }
     }
@@ -255,8 +257,8 @@ Item {
             fillMode: Image.PreserveAspectCrop
             smooth: true
             asynchronous: true
-            source: appIcon.source
-            visible: appIcon.status === Image.Ready
+            source: appIconImage.source
+            visible: appIconImage.status === Image.Ready
         }
     }
 
@@ -266,7 +268,7 @@ Item {
         height: width
         source: "image://theme/application-x-executable"
         color: Theme.textColor
-        visible: appIcon.status !== Image.Ready
+        visible: appIconImage.status !== Image.Ready
     }
 
     Column {
