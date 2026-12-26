@@ -37,8 +37,6 @@ import Nemo.Notifications 1.0
 
 import org.nemomobile.lipstick
 
-import "NofiticationImage.js" as NotificationImage
-
 Item {
     id: notifyArea
 
@@ -46,7 +44,7 @@ Item {
     height: card.height
     clip: true
 
-    property alias appIcon: appIconImage
+    property alias appIcon: notificationIcon.mainImage
 
     property var notification: (typeof modelData !== "undefined" ? modelData : null)
     property int groupedCount: 0
@@ -218,13 +216,12 @@ Item {
         opacity: notifyMouseArea.pressed ? 0.45 : 0.28
     }
 
-    Rectangle {
-        id: iconMask
+    NotificationIcon {
+        id: notificationIcon
         width: Theme.itemHeightLarge
         height: width
-        radius: width * 0.35
-        color: Theme.textColor
-        opacity: 0.12
+        image: notification && notification.hints ? notification.hints["image-path"] || "" : ""
+        appIcon: notification ? notification.appIcon || "" : ""
         anchors {
             left: card.left
             leftMargin: Theme.itemSpacingMedium
@@ -232,53 +229,10 @@ Item {
         }
     }
 
-    Image {
-        id: appIconImage
-        anchors.fill: iconMask
-        anchors.margins: 0
-        fillMode: Image.PreserveAspectCrop
-        smooth: true
-        asynchronous: true
-        source: notification ? NotificationImage.notificationImage(notification.hints["image-path"], notification.appIcon) : ""
-        visible: false
-
-        onStatusChanged: {
-            if (appIconImage.status == Image.Error) {
-                appIconImage.source = NotificationImage.defaultIcon
-            }
-        }
-    }
-
-    Rectangle {
-        id: iconClip
-        anchors.fill: iconMask
-        radius: iconMask.radius
-        color: "transparent"
-        clip: true
-
-        Image {
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            smooth: true
-            asynchronous: true
-            source: appIconImage.source
-            visible: appIconImage.status === Image.Ready
-        }
-    }
-
-    NemoIcon {
-        anchors.centerIn: iconMask
-        width: iconMask.width * 0.45
-        height: width
-        source: "image://theme/application-x-executable"
-        color: Theme.textColor
-        visible: appIconImage.status !== Image.Ready
-    }
-
     Column {
         id: contentColumn
         anchors {
-            left: iconMask.right
+            left: notificationIcon.right
             leftMargin: Theme.itemSpacingMedium
             right: chevronArea.left
             rightMargin: chevronArea.visible ? Theme.itemSpacingSmall : Theme.itemSpacingMedium

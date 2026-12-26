@@ -7,7 +7,6 @@ function iconAlias(icon) {
     // Sailfish OS theme names that services such as commhistoryd send, and the Glacier theme icons for them
     var aliases = {
         'icon-lock-missed-call' : 'phone-slash',
-        'icon-lock-sms' : 'sms',
         'icon-lock-voicemail' : 'voicemail',
         'icon-system-battery' : 'battery',
         'icon-system-charging' : 'plug',
@@ -21,10 +20,31 @@ function iconAlias(icon) {
 
 }
 
+// A file is a photo (for example the contact that sent an SMS), a theme name is an icon
+function isPhoto(image, appIcon) {
+    if (!image || image === appIcon) {
+        return false
+    }
+    return image.indexOf("/") === 0 || image.indexOf("file://") === 0
+}
+
+// The Sailfish OS names that commhistoryd sends as app icons, for which a Glacier app has its own icon
+var appIcons = {
+    'icon-lock-sms' : '/usr/share/glacier-messages/glacier-messages.png'
+}
+
 function notificationImage(icon, appIcon) {
+    if (appIcons[icon] !== undefined) {
+        icon = appIcons[icon]
+    }
+    if (appIcons[appIcon] !== undefined) {
+        appIcon = appIcons[appIcon]
+    }
     if (icon) {
         if(icon.indexOf("/") === 0) {
             return "file://" + icon
+        } else if (icon.indexOf("://") > 0) {
+            return icon
         } else {
             return "image://theme/" + iconAlias(icon)
         }
