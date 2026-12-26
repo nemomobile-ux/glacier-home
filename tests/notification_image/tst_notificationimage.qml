@@ -29,5 +29,17 @@ TestCase {
         compare(NotificationImage.notificationImage("", "phone"), "image://theme/phone")
         compare(NotificationImage.notificationImage("/usr/share/icons/app.png", ""), "file:///usr/share/icons/app.png")
         compare(NotificationImage.notificationImage("", ""), NotificationImage.defaultIcon)
+        // commhistoryd sends the photo of a contact as a URL
+        compare(NotificationImage.notificationImage("file:///home/photo.jpg", ""), "file:///home/photo.jpg")
+    }
+
+    // A file is the photo of the contact, a theme name or the app icon itself is an icon
+    function test_isPhoto() {
+        verify(NotificationImage.isPhoto("/home/photo.jpg", "sms"))
+        verify(NotificationImage.isPhoto("file:///home/photo.jpg", "sms"))
+        verify(!NotificationImage.isPhoto("icon-lock-sms", "sms"))
+        verify(!NotificationImage.isPhoto("/usr/share/app.png", "/usr/share/app.png"))
+        verify(!NotificationImage.isPhoto("", "sms"))
+        verify(!NotificationImage.isPhoto(undefined, "sms"))
     }
 }

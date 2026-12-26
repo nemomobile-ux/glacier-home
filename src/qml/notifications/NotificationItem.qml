@@ -36,8 +36,6 @@ import Nemo.DBus
 
 import org.nemomobile.lipstick
 
-import "NofiticationImage.js" as NotificationImage
-
 Item {
     id: notifyArea
 
@@ -173,13 +171,13 @@ Item {
     Item {
         id: littleArea
         width: parent.width
-        height: Math.max(appIcon.height, appSummary.paintedHeight + appBody.paintedHeight +  Theme.itemSpacingExtraSmall) + 2 * Theme.itemSpacingSmall
+        height: Math.max(appIcon.height, appName.paintedHeight + appSummary.paintedHeight + appBody.paintedHeight
+                         + Theme.itemSpacingExtraSmall) + 2 * Theme.itemSpacingSmall
 
 
-        Image {
+        NotificationIcon {
             id: appIcon
 
-            fillMode: Image.PreserveAspectFit
             width: height
             height: Theme.itemHeightLarge
             anchors.left: parent.left
@@ -187,13 +185,8 @@ Item {
             anchors.margins: Theme.itemSpacingMedium
 
             // A lipstick notification has no icon property: the image of the notification is the image-path hint
-            source: NotificationImage.notificationImage(modelData.hints["image-path"], modelData.appIcon)
-
-            onStatusChanged: {
-                if (appIcon.status == Image.Error) {
-                    appIcon.source = NotificationImage.defaultIcon
-                }
-            }
+            image: modelData.hints["image-path"] || ""
+            appIcon: modelData.appIcon
         }
 
 
@@ -223,8 +216,7 @@ Item {
             width: parent.width - (appTimestamp.paintedWidth + appIcon.width + 4*Theme.itemSpacingSmall)
 
             anchors {
-                top: parent.top
-                topMargin: Theme.itemSpacingSmall
+                top: appName.bottom
                 left: appIcon.right
                 leftMargin: Theme.itemSpacingSmall
             }
@@ -237,7 +229,7 @@ Item {
             text: modelData.body || modelData.previewBody
             maximumLineCount: 1
             elide: Text.ElideRight
-            width: parent.width - ( appName.paintedWidth + appIcon.width + 4*Theme.itemSpacingSmall )
+            width: parent.width - (appIcon.width + 4*Theme.itemSpacingSmall)
 
             anchors {
                 top: appSummary.bottom
@@ -255,13 +247,15 @@ Item {
             color: Theme.textColor
             font.pixelSize: Theme.fontSizeTiny
             text: modelData.appName
-            horizontalAlignment: Text.AlignRight
+            maximumLineCount: 1
+            elide: Text.ElideRight
+            width: appSummary.width
 
             anchors {
-                bottom: parent.bottom
-                bottomMargin: Theme.itemSpacingSmall
-                right: parent.right
-                rightMargin: Theme.itemSpacingSmall
+                top: parent.top
+                topMargin: Theme.itemSpacingSmall
+                left: appIcon.right
+                leftMargin: Theme.itemSpacingSmall
             }
         }
 
