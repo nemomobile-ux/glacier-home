@@ -48,6 +48,8 @@ MouseArea {
     property bool horizontal: gesture === "left" || gesture === "right"
     property bool inverted: gesture === "left" || gesture === "up"
     property string diagonal: ""
+    // Clockwise angle of the content of the app on top against the panel
+    property int contentAngle: 0
 
     // Internal
     property int _mouseStart
@@ -66,10 +68,7 @@ MouseArea {
     }
 
     function realGesture(g) {
-        if (!Screen.orientation)
-            return g
-
-        var r = Screen.angleBetween(Lipstick.compositor.screenOrientation, Screen.orientation) / 90
+        var r = contentAngle / 90
         if (r === 0)
             return g
 
