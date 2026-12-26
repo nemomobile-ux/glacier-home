@@ -10,6 +10,8 @@ set(SRC
     mceconnect.h
     swipedetector.cpp
     swipedetector.h
+    bluetoothdeviceclass.cpp
+    bluetoothdeviceclass.h
     logging.h
     logging.cpp
     glacier_global.h
