@@ -198,7 +198,7 @@ Flickable{
 
         GridView {
             id: gridview
-            cellWidth:  parent.width/Math.round(parent.width/Theme.itemWidthSmall)
+            cellWidth:  parent.width/Math.round(parent.width/(Theme.itemWidthSmall + Theme.itemSpacingLarge))
             cellHeight: cellWidth+Theme.itemSpacingMedium+Theme.fontSizeTiny*3
 
             height: parent.height
