@@ -33,7 +33,26 @@ Item {
 
     WindowPixmapItem {
         id: windowPixmap
-        anchors.fill: parent
+        // An app that rotates itself (Nemo Controls) draws turned content into a buffer of the panel's shape. Turn the
+        // thumbnail back and keep the shape of the window as it was drawn, fitted into the cell.
+        readonly property var compositorWindow: Lipstick.compositor.windowForId(model.window)
+        readonly property int contentAngle: compositorWindow
+                                            ? Screen.angleBetween(compositorWindow.contentOrientation,
+                                                                  Screen.primaryOrientation) : 0
+        readonly property bool turned: contentAngle % 180 !== 0
+        readonly property bool hasSize: compositorWindow ? compositorWindow.width > 0 && compositorWindow.height > 0
+                                                         : false
+        readonly property real cellAspect: switcherItemRoot.height > 0
+                                           ? switcherItemRoot.width / switcherItemRoot.height : 1
+        readonly property real windowAspect: hasSize ? compositorWindow.width / compositorWindow.height : cellAspect
+        readonly property real shownAspect: turned ? 1 / windowAspect : windowAspect
+        readonly property real shownWidth: Math.min(switcherItemRoot.width, switcherItemRoot.height * shownAspect)
+        readonly property real shownHeight: shownWidth / shownAspect
+
+        anchors.centerIn: parent
+        width: turned ? shownHeight : shownWidth
+        height: turned ? shownWidth : shownHeight
+        rotation: -contentAngle
         windowId: model.window
         smooth: true
 
