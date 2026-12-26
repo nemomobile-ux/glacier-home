@@ -1,6 +1,6 @@
 /****************************************************************************************
 **
-** Copyright (C) 2023-2024 Chupligin Sergey <neochapay@gmail.com>
+** Copyright (C) 2023-2026 Chupligin Sergey <neochapay@gmail.com>
 ** All rights reserved.
 **
 ** You may use this file under the terms of BSD license as follows:
@@ -31,19 +31,79 @@
 
 import QtQuick
 import Connman
+import Nemo
+import Nemo.Controls
 
-StatusbarItem {
+import org.kde.bluezqt as BluezQt
+
+Item {
     id: bluetoothIndicator
-    iconSize:       parent.height * 0.671875
-    iconSizeHeight: parent.height
-    source: "/usr/share/glacier-home/qml/theme/icon_bluetooth.png"
+
+    property double iconSize: parent.height * 0.671875
+    property double iconSizeHeight: parent.height
+    property bool transparent: true
+
+    width: height
+    height: iconSizeHeight
     visible: bluetoothTechnology.powered
 
-    transparent: true
+    property QtObject _bluetoothManager: BluezQt.Manager
+    property QtObject _adapter: _bluetoothManager ? _bluetoothManager.usableAdapter : null
+    property bool hasConnectedDevice: {
+        if (!_adapter || !_adapter.devices) {
+            return false
+        }
+        var devices = _adapter.devices
+        for (var i = 0; i < devices.length; i++) {
+            if (devices[i] && devices[i].connected) {
+                return true
+            }
+        }
+        return false
+    }
 
+    property string transferStatus: (typeof bluetoothObexAgent !== "undefined" && bluetoothObexAgent && bluetoothObexAgent.transferStatus)
+                                     ? bluetoothObexAgent.transferStatus
+                                     : "idle"
+    property bool transferring: transferStatus !== "idle"
+                                && transferStatus !== "complete"
+                                && transferStatus !== "error"
+                                && transferStatus !== ""
+
+    property real pulseOpacity: 1.0
+
+    NemoIcon {
+        id: icon
+        anchors.centerIn: parent
+        width: parent.width
+        height: parent.height
+        source: "image://theme/bluetooth-b"
+        color: bluetoothIndicator.transferring ? "#4da3ff" : (bluetoothIndicator.hasConnectedDevice ? Theme.textColor : "#9a9a9a")
+        opacity: bluetoothIndicator.transferring ? bluetoothIndicator.pulseOpacity : (bluetoothIndicator.transparent ? 0.5 : 1.0)
+    }
+
+    SequentialAnimation {
+        running: bluetoothIndicator.visible && bluetoothIndicator.transferring
+        loops: Animation.Infinite
+        NumberAnimation { target: bluetoothIndicator; property: "pulseOpacity"; to: 0.25; duration: 500; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: bluetoothIndicator; property: "pulseOpacity"; to: 1.0; duration: 500; easing.type: Easing.InOutQuad }
+    }
+
+    onTransferringChanged: {
+        if (!transferring) {
+            pulseOpacity = 1.0
+        }
+    }
 
     NetworkTechnology {
         id: bluetoothTechnology
         path: "/net/connman/technology/bluetooth"
+    }
+
+    Connections {
+        target: _bluetoothManager
+        function onUsableAdapterChanged() {
+            bluetoothIndicator._adapter = _bluetoothManager ? _bluetoothManager.usableAdapter : null
+        }
     }
 }
