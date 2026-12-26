@@ -1,41 +1,94 @@
-<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="es">
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="es">
+<context>
+    <name>AppLauncher</name>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="397"/>
+        <source>Uninstall</source>
+        <translation>Desinstalar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="425"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="92"/>
+        <source>Uninstalling application</source>
+        <translation>Desinstalando aplicación</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="118"/>
+        <source>Package manager</source>
+        <translation>Gestor de paquetes</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="130"/>
+        <source>%1 did not show a window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="384"/>
+        <source>Add to home screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppLauncher.qml" line="406"/>
+        <location filename="../src/qml/AppLauncher.qml" line="412"/>
+        <source>Package not found</source>
+        <translation>Paquete no encontrado</translation>
+    </message>
+</context>
 <context>
     <name>AppSwitcher</name>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="209"/>
         <source>Done</source>
-        <translation>Terminar</translation>
+        <translation type="vanished">Terminar</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="225"/>
         <source>Close All</source>
-        <translation>Cerrar todos</translation>
+        <translation type="vanished">Cerrar todos</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="235"/>
         <source>Nothing open yet</source>
-        <translation>No hay Apls abiertas</translation>
+        <translation type="vanished">No hay Apls abiertas</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppSwitcher.qml" line="75"/>
+        <source>Recent apps</source>
+        <translation>Aplicaciones recientes</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppSwitcher.qml" line="86"/>
+        <source>No recent apps</source>
+        <translation>No hay aplicaciones recientes</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/AppSwitcher.qml" line="150"/>
+        <source>Close all</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>AudioWarningDialog</name>
     <message>
-        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="46"/>
+        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="44"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="47"/>
+        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="45"/>
         <source>Ok</source>
         <translation>Aceptar</translation>
     </message>
     <message>
-        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="48"/>
+        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="46"/>
         <source>Dangerous volume level!</source>
         <translation>¡Nivel de volumen peligroso!</translation>
     </message>
     <message>
-        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="49"/>
+        <location filename="../src/qml/volumecontrol/AudioWarningDialog.qml" line="47"/>
         <source>Do you want to continue?</source>
         <translation>¿Quieres continuar?</translation>
     </message>
@@ -43,58 +96,99 @@
 <context>
     <name>BtObexRequestConfirmationDialog</name>
     <message>
-        <location filename="../src/qml/dialogs/BtObexRequestConfirmationDialog.qml" line="47"/>
+        <location filename="../src/qml/dialogs/BtObexRequestConfirmationDialog.qml" line="45"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/BtObexRequestConfirmationDialog.qml" line="48"/>
+        <location filename="../src/qml/dialogs/BtObexRequestConfirmationDialog.qml" line="46"/>
         <source>Download</source>
         <translation>Bajar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/BtObexRequestConfirmationDialog.qml" line="49"/>
+        <location filename="../src/qml/dialogs/BtObexRequestConfirmationDialog.qml" line="47"/>
         <source>send you file</source>
         <translation>enviar archivo</translation>
     </message>
 </context>
 <context>
+    <name>BtObexRequestOverlay</name>
+    <message>
+        <location filename="../src/qml/bluetooth/BtObexRequestOverlay.qml" line="85"/>
+        <source>Bluetooth file transfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/BtObexRequestOverlay.qml" line="116"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/BtObexRequestOverlay.qml" line="125"/>
+        <source>Accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BtRequestConfirmationDialog</name>
     <message>
-        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="48"/>
+        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="46"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="49"/>
+        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="47"/>
         <source>Connect</source>
         <translation>Conectar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="50"/>
+        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="48"/>
         <source>Connect to device </source>
         <translation>Conectar a dispositivo</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="51"/>
+        <location filename="../src/qml/dialogs/BtRequestConfirmationDialog.qml" line="49"/>
         <source>code: </source>
         <translation>código: </translation>
     </message>
 </context>
 <context>
+    <name>BtRequestOverlay</name>
+    <message>
+        <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="87"/>
+        <source>Bluetooth pairing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="105"/>
+        <source>Code: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="118"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="127"/>
+        <source>Connect</source>
+        <translation type="unfinished">Conectar</translation>
+    </message>
+</context>
+<context>
     <name>DeviceLockUI</name>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="194"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="193"/>
         <source>Enter security code</source>
         <translation>Marcar código de seguridad</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="198"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="197"/>
         <source>Incorrect code</source>
         <translation>Código incorrecto</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="206"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="205"/>
         <source>Temporarily locked</source>
         <translation>Temporalmente bloqueado</translation>
     </message>
@@ -102,23 +196,47 @@
 <context>
     <name>FileUtils</name>
     <message>
-        <location filename="../src/fileutils.cpp" line="50"/>
         <source>Screenshot</source>
-        <translation>Pantallazo</translation>
+        <translation type="vanished">Pantallazo</translation>
     </message>
 </context>
 <context>
     <name>LauncherItemWrapper</name>
     <message>
-        <location filename="../src/qml/applauncher/LauncherItemWrapper.qml" line="174"/>
+        <location filename="../src/qml/applauncher/LauncherItemWrapper.qml" line="224"/>
         <source>folder</source>
         <translation>carpeta</translation>
     </message>
 </context>
 <context>
+    <name>LockscreenClock</name>
+    <message>
+        <location filename="../src/qml/lockscreen/LockscreenClock.qml" line="73"/>
+        <source>&lt;b&gt;ddd&lt;/b&gt;, MMM d</source>
+        <extracomment>Date pattern of QLocale::toString(), without the year: ddd = short day name, MMM = short month name</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MainScreen</name>
+    <message>
+        <location filename="../src/qml/MainScreen.qml" line="215"/>
+        <source>Device lock by security reason. Lock daemon not started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaCard</name>
+    <message>
+        <location filename="../src/qml/mainscreen/MediaCard.qml" line="195"/>
+        <source>Media player</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MediaController</name>
     <message>
-        <location filename="../src/qml/statusbar/MediaController.qml" line="67"/>
+        <location filename="../src/qml/statusbar/MediaController.qml" line="65"/>
         <source>No music playing</source>
         <translation>No música reproduciendo</translation>
     </message>
@@ -131,58 +249,133 @@
         <translation>Artista desconocido</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/MediaControls.qml" line="57"/>
         <source>Unknown track</source>
-        <translation>Pista desconocida</translation>
+        <translation type="vanished">Pista desconocida</translation>
     </message>
 </context>
 <context>
     <name>NotificationItem</name>
     <message numerus="yes">
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="120"/>
         <source>%n year(s) ago</source>
         <comment>notifications</comment>
-        <translation><numerusform>hace año</numerusform><numerusform>%n hace años</numerusform><numerusform>%n hace años</numerusform></translation>
+        <translation type="vanished">
+            <numerusform>hace año</numerusform>
+            <numerusform>%n hace años</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="122"/>
         <source>%n months(s) ago</source>
         <comment>notifications</comment>
-        <translation><numerusform>hace mes</numerusform><numerusform>%n hace meses</numerusform><numerusform>%n hace meses</numerusform></translation>
+        <translation type="vanished">
+            <numerusform>hace mes</numerusform>
+            <numerusform>%n hace meses</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="124"/>
         <source>%n day(s) ago</source>
         <comment>notifications</comment>
-        <translation><numerusform>hace día</numerusform><numerusform>%n hace días</numerusform><numerusform>%n hace días</numerusform></translation>
+        <translation type="vanished">
+            <numerusform>hace día</numerusform>
+            <numerusform>%n hace días</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="126"/>
         <source>%n hours(s) ago</source>
         <comment>notifications</comment>
-        <translation><numerusform>hace hora</numerusform><numerusform>%n hace horas</numerusform><numerusform>%n hace horas</numerusform></translation>
+        <translation type="vanished">
+            <numerusform>hace hora</numerusform>
+            <numerusform>%n hace horas</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="128"/>
         <source>%n minutes(s) ago</source>
         <comment>notifications</comment>
-        <translation><numerusform>hace minuto</numerusform><numerusform>%n hace minutos</numerusform><numerusform>%n hace minutos</numerusform></translation>
+        <translation type="vanished">
+            <numerusform>hace minuto</numerusform>
+            <numerusform>%n hace minutos</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="130"/>
         <source>Just now</source>
-        <translation>Ahora mismo</translation>
+        <translation type="vanished">Ahora mismo</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/notifications/NotificationItem.qml" line="349"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotificationShade</name>
+    <message>
+        <location filename="../src/qml/mainscreen/NotificationShade.qml" line="237"/>
+        <source>dddd, MMMM d</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/mainscreen/NotificationShade.qml" line="320"/>
+        <source>Other notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RequestConfirmationDialog</name>
+    <message>
+        <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="55"/>
+        <source>Bluetooth pairing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="75"/>
+        <source>Code: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="88"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="98"/>
+        <source>Connect</source>
+        <translation type="unfinished">Conectar</translation>
+    </message>
+</context>
+<context>
+    <name>RequestObexDialog</name>
+    <message>
+        <location filename="../src/qml/bluetooth/RequestObexDialog.qml" line="55"/>
+        <source>Bluetooth file transfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/RequestObexDialog.qml" line="86"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/bluetooth/RequestObexDialog.qml" line="96"/>
+        <source>Accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RotateButton</name>
+    <message>
+        <location filename="../src/qml/compositor/RotateButton.qml" line="53"/>
+        <source>Rotate the screen</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>Screenshot</name>
     <message>
-        <location filename="../src/qml/system/Screenshot.qml" line="67"/>
+        <location filename="../src/qml/system/Screenshot.qml" line="65"/>
         <source>Desktop</source>
         <translation>Escritorio</translation>
     </message>
     <message>
-        <location filename="../src/qml/system/Screenshot.qml" line="68"/>
+        <location filename="../src/qml/system/Screenshot.qml" line="66"/>
         <source>Screenshot saved</source>
         <translation>Pantallazo guardado</translation>
     </message>
@@ -190,43 +383,33 @@
 <context>
     <name>SearchListView</name>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="120"/>
+        <location filename="../src/qml/applauncher/SearchListView.qml" line="286"/>
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="151"/>
         <source>Hide search panel</source>
-        <translation>Ocultar panel Buscar</translation>
+        <translation type="vanished">Ocultar panel Buscar</translation>
     </message>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="151"/>
         <source>Pinup search panel</source>
-        <translation>Fijar panel Buscar</translation>
+        <translation type="vanished">Fijar panel Buscar</translation>
     </message>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="199"/>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="276"/>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="286"/>
         <source>Application</source>
-        <translation>Aplicaciones</translation>
+        <translation type="vanished">Aplicaciones</translation>
     </message>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="201"/>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="297"/>
         <source>Contact</source>
-        <translation>Contactos</translation>
+        <translation type="vanished">Contactos</translation>
     </message>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="203"/>
         <source>Content</source>
-        <translation>Contenido</translation>
+        <translation type="vanished">Contenido</translation>
     </message>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="277"/>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="287"/>
         <source>installed on your device</source>
-        <translation>instalado en dispositivo</translation>
+        <translation type="vanished">instalado en dispositivo</translation>
     </message>
 </context>
 <context>
@@ -240,22 +423,22 @@
 <context>
     <name>USBModeSelector</name>
     <message>
-        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="75"/>
+        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="100"/>
         <source>Current mode: Charging only</source>
         <translation>Modo actual: solo cargar</translation>
     </message>
     <message>
-        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="91"/>
+        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="116"/>
         <source>MTP Mode</source>
         <translation>Modo MTP</translation>
     </message>
     <message>
-        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="111"/>
+        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="139"/>
         <source>Mass Storage Mode</source>
         <translation>Modo almacenamiento</translation>
     </message>
     <message>
-        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="131"/>
+        <location filename="../src/qml/connectivity/USBModeSelector.qml" line="162"/>
         <source>Developer Mode</source>
         <translation>Modo desarrollador</translation>
     </message>
@@ -263,42 +446,41 @@
 <context>
     <name>UsbModeDialog</name>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="74"/>
+        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="71"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="75"/>
+        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="72"/>
         <source>Ok</source>
         <translation>Aceptar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="76"/>
+        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="73"/>
         <source>Select USB mode</source>
         <translation>Elegir modo USB</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="61"/>
+        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="58"/>
         <source>MTP</source>
         <translation>MTP</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="65"/>
+        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="62"/>
         <source>Charging only</source>
         <translation>Solo cargar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="57"/>
+        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="54"/>
         <source>Connection sharing</source>
         <translation>Compartir conexión</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="53"/>
         <source>Ask</source>
-        <translation>Preguntar</translation>
+        <translation type="vanished">Preguntar</translation>
     </message>
     <message>
-        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="69"/>
+        <location filename="../src/qml/dialogs/UsbModeDialog.qml" line="66"/>
         <source>Developer mode</source>
         <translation>Modo desarrollador</translation>
     </message>
@@ -309,39 +491,6 @@
         <location filename="../src/qml/statusbar/WifiPanel.qml" line="41"/>
         <source>Wifi</source>
         <translation>WLAN</translation>
-    </message>
-</context>
-<context>
-    <name>AppLauncher</name>
-    <message>
-        <location filename="../src/qml/AppLauncher.qml" line="291"/>
-        <source>Uninstall</source>
-        <translation >Desinstalar</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/AppLauncher.qml" line="303"/>
-        <source>Cancel</source>
-        <translation >Cancelar</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/AppLauncher.qml" line="77"/>
-        <source>Uninstalling application</source>
-        <translation >Desinstalando aplicación</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/AppLauncher.qml" line="102"/>
-        <source>Package manager</source>
-        <translation >Gestor de paquetes</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/AppLauncher.qml" line="345"/>
-        <source>Package not found</source>
-        <translation >Paquete no encontrado</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/AppLauncher.qml" line="353"/>
-        <source>Package manager unavailable</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>
