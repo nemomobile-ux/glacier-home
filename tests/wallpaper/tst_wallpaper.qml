@@ -31,6 +31,22 @@ Item {
             return null
         }
 
+        function test_differentImagesSwitch() {
+            var component = Qt.createComponent(Qt.resolvedUrl("../../settings-plugins/wallpaper/wallpaper.qml"))
+            compare(component.status, Component.Ready, component.errorString())
+            var page = createTemporaryObject(component, root, {width: root.width, height: root.height})
+            var check = findLabel(page, "Use different images for lockscreen and home screen")
+            var lockScreen = findLabel(page, "Lockscreen wallpaper")
+            verify(check)
+            verify(lockScreen)
+            verify(check.checked)
+            verify(lockScreen.visible)
+            waitForRendering(check)
+            mouseClick(check)
+            verify(!check.checked)
+            verify(!lockScreen.visible)
+        }
+
         function test_missingGalleryIsExplained() {
             var component = Qt.createComponent(Qt.resolvedUrl("../../settings-plugins/wallpaper/wallpaper.qml"))
             compare(component.status, Component.Ready, component.errorString())

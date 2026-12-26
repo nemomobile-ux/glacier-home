@@ -62,9 +62,10 @@ Page {
         id: wallpaperSettings
         spacing: Theme.itemSpacingLarge
 
-        RightCheckBox{
+        CheckDelegate {
             id: differentImagesCheck
-            label: qsTr("Use different images for lockscreen and home screen");
+            width: parent.width
+            text: qsTr("Use different images for lockscreen and home screen")
             checked: differentWallpaper.value
             onClicked: differentWallpaper.value = checked
         }

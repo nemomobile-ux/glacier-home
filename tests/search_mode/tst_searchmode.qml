@@ -130,6 +130,28 @@ Item {
             compare(ConfigurationStore.values[onPullKey] ?? true, data.onPull)
         }
 
+        function test_switchStoresValue_data() {
+            return [
+                { tag: "windowed mode", text: "Enable windowed mode", key: "/home/glacier/windowedMode", value: true },
+                { tag: "infinite pager", text: "Infinite scrolling main screen",
+                    key: "/home/glacier/homeScreen/infinityPager", value: true },
+                { tag: "window animation", text: "Window animation",
+                    key: "/home/glacier/homeScreen/windowAnimation", value: false }
+            ]
+        }
+
+        function test_switchStoresValue(data) {
+            const page = createSettingsPage()
+            page.width = root.width
+            const check = findItem(page, (child) => child.text === data.text && child.checked !== undefined)
+            verify(check)
+            compare(check.width, check.parent.width)
+            waitForRendering(check)
+            mouseClick(check)
+            compare(check.checked, data.value)
+            compare(ConfigurationStore.values[data.key], data.value)
+        }
+
         function test_pullShowsSearch() {
             ConfigurationStore.values = { [alwaysKey]: false }
             compare(pullShowsSearch(), true)
