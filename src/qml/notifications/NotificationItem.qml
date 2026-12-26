@@ -1,6 +1,6 @@
 /****************************************************************************************
 **
-** Copyright (C) 2021-2023 Chupligin Sergey <neochapay@gmail.com>
+** Copyright (C) 2021-2024 Chupligin Sergey <neochapay@gmail.com>
 ** All rights reserved.
 **
 ** You may use this file under the terms of BSD license as follows:
@@ -33,6 +33,7 @@ import QtQuick
 import Nemo
 import Nemo.Controls
 import Nemo.DBus
+import Nemo.Notifications 1.0
 
 import org.nemomobile.lipstick
 
@@ -41,22 +42,44 @@ import "NofiticationImage.js" as NotificationImage
 Item {
     id: notifyArea
 
-    height: littleArea.height + ( (modelData.progress === 0) ? 0 : Theme.itemHeightExtraSmall )
-    width: parent.width
-
+    width: parent ? parent.width : 0
+    height: card.height
     clip: true
 
-    property alias appName: appName
-    property alias appIcon: appIcon
-    property alias appBody: appBody
-    property alias appSummary: appSummary
+    property var notification: (typeof modelData !== "undefined" ? modelData : null)
+    property int groupedCount: 0
+    property bool groupExpanded: false
+    property bool showGroupHeader: false
+    property var displayTimestamp: notification ? notification.timestamp : null
 
-    property alias appTimestamp: appTimestamp
-    property alias pressBg: pressBg
-    property alias iconSize: appIcon.height
-    property string timeAgo
-    property int swipeTreshold: notifyArea.width/3
+    signal groupToggleRequested()
+    signal groupRemoveRequested()
+    signal interacted()
 
+    property string timeText: ""
+    property int swipeTreshold: notifyArea.width / 3
+
+    Timer {
+        interval: 60000
+        running: notifyArea.visible && notifyArea.displayTimestamp !== null && notifyArea.displayTimestamp !== undefined
+        repeat: true
+        onTriggered: notifyArea.refreshTimestamp()
+    }
+
+    readonly property bool hasProgress: notification && notification.hasProgress
+    readonly property real progressValue: notification ? notification.progress : 0
+    readonly property var remoteActions: {
+        var actions = (notification && notification.remoteActions) ? notification.remoteActions : []
+        var filtered = []
+        for (var i = 0; i < actions.length; i++) {
+            var a = actions[i]
+            var name = a && a.name ? String(a.name).toLowerCase() : ""
+            if (name !== "default") {
+                filtered.push(a)
+            }
+        }
+        return filtered
+    }
 
     DBusInterface {
         id: dbus
@@ -69,64 +92,62 @@ Item {
         }
     }
 
-    MouseArea{
-        id: notifyMouseArea
-        anchors.fill: notifyArea
+    function refreshTimestamp() {
+        var ts = displayTimestamp
+        if (!ts) {
+            timeText = ""
+            return
+        }
+        var d = new Date(ts)
+        timeText = Qt.formatTime(d, Qt.DefaultLocaleShortDate)
+    }
 
+    function invokePrimaryAction() {
+        if (!notification) {
+            return
+        }
+        if (LipstickSettings.lockscreenVisible === true) {
+            return
+        }
+        notification.actionInvoked("default")
+    }
+
+    function dismissNotification() {
+        if (!notification) {
+            return
+        }
+        if (notification.userRemovable && !notification.hasProgress) {
+            slideAnimation.start()
+        }
+    }
+
+    MouseArea {
+        id: notifyMouseArea
+        anchors.fill: card
         drag.target: notifyArea
         drag.axis: Drag.XAxis
         drag.minimumX: -notifyArea.width
         drag.maximumX: notifyArea.width
+        onPressed: notifyArea.interacted()
         drag.onActiveChanged: {
-            if(!drag.active ) {
-                if((notifyArea.x > swipeTreshold) && !modelData.hasProgress) {
-                    slideAnimation.start()
-                }else if (notifyArea.x < -swipeTreshold){
-                    slideReverseAnimation.start()
+            if (!drag.active) {
+                if (notification && !notification.hasProgress && (notifyArea.x < -swipeTreshold || notifyArea.x > swipeTreshold)) {
+                    if (notifyArea.x > 0) {
+                        slideAnimation.start()
+                    } else {
+                        slideReverseAnimation.start()
+                    }
                 } else {
                     slideBackAnimation.start()
                 }
             }
         }
-
         onClicked: {
-            if (LipstickSettings.lockscreenVisible === true) {
+            if (groupedCount > 1) {
+                notifyArea.groupToggleRequested()
                 return
             }
-
-            if (modelData.remoteActions.length > 0) {
-                var action = modelData.remoteActions[0];
-                dbus.invokeRemoteAction(action)
-            }
-
-            if (modelData.userRemovable && !modelData.hasProgress) {
-                slideAnimation.start()
-            } else {
-                modelData.actionInvoked("default")
-            }
-        }
-    }
-
-    function refreshTimestamp() {
-        var seconds = Math.floor((new Date() - modelData.timestamp) / 1000)
-        var years = Math.floor(seconds / (365*24*60*60))
-        var months = Math.floor(seconds / (30*24*60*60))
-        var days = Math.floor(seconds / (24*60*60))
-        var hours = Math.floor(seconds / (60*60))
-        var minutes = Math.floor(seconds / 60)
-
-        if (years >= 1) {
-            timeAgo = qsTr("%n year(s) ago", "notifications", years)
-        } else if (months >= 1) {
-            timeAgo = qsTr("%n months(s) ago", "notifications", months)
-        } else if (days >= 1) {
-            timeAgo = qsTr("%n day(s) ago", "notifications", days)
-        } else if (hours >= 1) {
-            timeAgo = qsTr("%n hours(s) ago", "notifications", hours)
-        } else if (minutes >= 1) {
-            timeAgo = qsTr("%n minutes(s) ago", "notifications", minutes)
-        } else {
-            timeAgo = qsTr("Just now")
+            invokePrimaryAction()
         }
     }
 
@@ -138,7 +159,17 @@ Item {
         from: notifyArea.x
         to: notifyArea.width
         easing.type: Easing.InOutQuad
-        onStopped: modelData.actionInvoked("default")
+        onStopped: {
+            if (groupedCount > 1) {
+                notifyArea.groupRemoveRequested()
+            } else if (notification) {
+                if (notification.close) {
+                    notification.close()
+                } else {
+                    notification.removeRequested()
+                }
+            }
+        }
     }
 
     NumberAnimation {
@@ -149,7 +180,17 @@ Item {
         from: notifyArea.x
         to: -notifyArea.width
         easing.type: Easing.InOutQuad
-        onStopped: modelData.removeRequested()
+        onStopped: {
+            if (groupedCount > 1) {
+                notifyArea.groupRemoveRequested()
+            } else if (notification) {
+                if (notification.close) {
+                    notification.close()
+                } else {
+                    notification.removeRequested()
+                }
+            }
+        }
     }
 
     NumberAnimation {
@@ -163,129 +204,194 @@ Item {
     }
 
     Rectangle {
-        id: pressBg
-        anchors.fill: parent
+        id: card
+        width: parent.width
+        height: contentColumn.y + contentColumn.height + Theme.itemSpacingMedium
+        radius: Theme.dp(28)
         color: Theme.fillColor
-        radius: Theme.itemSpacingMedium
-        opacity: notifyMouseArea.pressed ? 0.8 : 0.5
+        opacity: notifyMouseArea.pressed ? 0.45 : 0.28
     }
 
-    Item {
-        id: littleArea
-        width: parent.width
-        height: Math.max(appIcon.height, appSummary.paintedHeight + appBody.paintedHeight +  Theme.itemSpacingExtraSmall) + 2 * Theme.itemSpacingSmall
+    Rectangle {
+        id: iconMask
+        width: Theme.itemHeightLarge
+        height: width
+        radius: width * 0.35
+        color: Theme.textColor
+        opacity: 0.12
+        anchors {
+            left: card.left
+            leftMargin: Theme.itemSpacingMedium
+            verticalCenter: card.verticalCenter
+        }
+    }
 
+    Image {
+        id: appIcon
+        anchors.fill: iconMask
+        anchors.margins: 0
+        fillMode: Image.PreserveAspectCrop
+        smooth: true
+        asynchronous: true
+        source: notification ? NotificationImage.notificationImage(notification.hints["image-path"], notification.appIcon) : ""
+        visible: false
+
+        onStatusChanged: {
+            if (appIcon.status == Image.Error) {
+                appIcon.source = NotificationImage.defaultIcon
+            }
+        }
+    }
+
+    Rectangle {
+        id: iconClip
+        anchors.fill: iconMask
+        radius: iconMask.radius
+        color: "transparent"
+        clip: true
 
         Image {
-            id: appIcon
-
-            fillMode: Image.PreserveAspectFit
-            width: height
-            height: Theme.itemHeightLarge
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: Theme.itemSpacingMedium
-
-            // A lipstick notification has no icon property: the image of the notification is the image-path hint
-            source: NotificationImage.notificationImage(modelData.hints["image-path"], modelData.appIcon)
-
-            onStatusChanged: {
-                if (appIcon.status == Image.Error) {
-                    appIcon.source = NotificationImage.defaultIcon
-                }
-            }
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            smooth: true
+            asynchronous: true
+            source: appIcon.source
+            visible: appIcon.status === Image.Ready
         }
+    }
 
+    NemoIcon {
+        anchors.centerIn: iconMask
+        width: iconMask.width * 0.45
+        height: width
+        source: "image://theme/application-x-executable"
+        color: Theme.textColor
+        visible: appIcon.status !== Image.Ready
+    }
 
-        Label {
-            id: appTimestamp
-            color: Theme.textColor
-            font.pixelSize: Theme.fontSizeTiny
-            text: if(timeAgo) timeAgo
-            horizontalAlignment: Text.AlignRight
-
-            anchors {
-                top: parent.top
-                topMargin: Theme.itemSpacingExtraSmall
-                right:parent.right
-                rightMargin: Theme.itemSpacingSmall
-            }
-            Component.onCompleted: refreshTimestamp()
+    Column {
+        id: contentColumn
+        anchors {
+            left: iconMask.right
+            leftMargin: Theme.itemSpacingMedium
+            right: chevronArea.left
+            rightMargin: chevronArea.visible ? Theme.itemSpacingSmall : Theme.itemSpacingMedium
+            top: card.top
+            topMargin: Theme.itemSpacingMedium
         }
+        spacing: Theme.itemSpacingExtraSmall
 
-        Label {
-            id: appSummary
-            color: Theme.textColor
-            font.pixelSize: Theme.fontSizeMedium
-            text: modelData.summary || modelData.previewSummary
-            maximumLineCount: 1
-            elide: Text.ElideRight
-            width: parent.width - (appTimestamp.paintedWidth + appIcon.width + 4*Theme.itemSpacingSmall)
+        Row {
+            width: parent.width
+            spacing: Theme.itemSpacingSmall
 
-            anchors {
-                top: parent.top
-                topMargin: Theme.itemSpacingSmall
-                left: appIcon.right
-                leftMargin: Theme.itemSpacingSmall
+            Label {
+                id: appSummary
+                width: Math.min(implicitWidth, parent.width - appTimestamp.implicitWidth - Theme.itemSpacingSmall)
+                text: notification ? (notification.appName || "") : ""
+                color: Theme.textColor
+                font.pixelSize: Theme.fontSizeMedium
+                font.bold: true
+                elide: Text.ElideRight
+                maximumLineCount: 1
+            }
+
+            Label {
+                id: appTimestamp
+                text: timeText
+                color: Theme.textColor
+                opacity: 0.65
+                font.pixelSize: Theme.fontSizeTiny
             }
         }
 
         Label {
             id: appBody
+            width: parent.width
+            text: notification ? (notification.summary || notification.previewSummary || notification.body || notification.previewBody || "") : ""
             color: Theme.textColor
+            opacity: 0.8
             font.pixelSize: Theme.fontSizeSmall
-            text: modelData.body || modelData.previewBody
-            maximumLineCount: 1
             elide: Text.ElideRight
-            width: parent.width - ( appName.paintedWidth + appIcon.width + 4*Theme.itemSpacingSmall )
-
-            anchors {
-                top: appSummary.bottom
-                topMargin: Theme.itemSpacingExtraSmall/2
-                left: appIcon.right
-                leftMargin: Theme.itemSpacingSmall
-                bottom: parent.bottom
-                bottomMargin: Theme.itemSpacingSmall
-            }
+            maximumLineCount: 1
+            visible: text.length > 0
         }
 
+        ProgressBar {
+            id: progressBar
+            width: parent.width
+            height: Theme.itemHeightExtraSmall / 3
+            value: progressValue
+            visible: hasProgress
+            indeterminate: progressValue === -1
+        }
+
+        Row {
+            id: actionsRow
+            width: parent.width
+            spacing: Theme.itemSpacingSmall
+            visible: remoteActions.length > 0 && !groupedCount
+
+            Repeater {
+                model: remoteActions
+                delegate: Rectangle {
+                    radius: height / 2
+                    color: Theme.textColor
+                    opacity: actionMouse.pressed ? 0.25 : 0.12
+                    width: actionLabel.implicitWidth + Theme.itemSpacingMedium * 2
+                    height: Theme.itemHeightExtraSmall
+
+                    Label {
+                        id: actionLabel
+                        anchors.centerIn: parent
+                        text: (modelData && (modelData.name || modelData.text || modelData.displayName)) ? (modelData.name || modelData.text || modelData.displayName) : qsTr("Open")
+                        color: Theme.textColor
+                        font.pixelSize: Theme.fontSizeTiny
+                    }
+
+                    MouseArea {
+                        id: actionMouse
+                        anchors.fill: parent
+                        onClicked: {
+                            if (notification && modelData) {
+                                dbus.invokeRemoteAction(modelData)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Item {
+        id: chevronArea
+        width: (groupedCount > 1 || remoteActions.length > 0 || hasProgress) ? Theme.itemHeightExtraSmall : 0
+        height: parent.height
+        visible: groupedCount > 1 || remoteActions.length > 0 || hasProgress
+        anchors {
+            right: card.right
+            rightMargin: visible ? Theme.itemSpacingMedium : 0
+            verticalCenter: card.verticalCenter
+        }
 
         Label {
-            id: appName
+            anchors.centerIn: parent
+            text: groupedCount > 1 ? (groupExpanded ? "‹" : String(groupedCount)) : "›"
+            rotation: groupedCount > 1 ? (groupExpanded ? 90 : 0) : 90
             color: Theme.textColor
-            font.pixelSize: Theme.fontSizeTiny
-            text: modelData.appName
-            horizontalAlignment: Text.AlignRight
+            opacity: 0.7
+            font.pixelSize: groupedCount > 1 && !groupExpanded ? Theme.fontSizeSmall : Theme.fontSizeLarge
+            font.bold: groupedCount > 1 && !groupExpanded
+        }
 
-            anchors {
-                bottom: parent.bottom
-                bottomMargin: Theme.itemSpacingSmall
-                right: parent.right
-                rightMargin: Theme.itemSpacingSmall
+        MouseArea {
+            anchors.fill: parent
+            enabled: showGroupHeader || groupedCount > 1
+            onClicked: {
+                notifyArea.groupToggleRequested()
             }
         }
-
-
-
     }
-
-    ProgressBar {
-        id: progressBar
-        width: notifyArea.width  - Theme.itemSpacingSmall *2
-        height: Theme.itemHeightExtraSmall / 3
-        value: modelData.progress
-
-        anchors{
-            top: littleArea.bottom
-            topMargin: Theme.itemHeightExtraSmall / 3
-            left: littleArea.left
-            leftMargin: Theme.itemSpacingSmall
-        }
-
-        visible: modelData.progress !== 0
-        indeterminate: modelData.progress === -1
-    }
-
 
     Connections {
         target: Lipstick.compositor
@@ -294,56 +400,23 @@ Item {
         }
 
         function onDisplayOff() {
-            updateTimeTimer.stop();
+            updateTimeTimer.stop()
         }
     }
 
-    Timer{
+    Timer {
         id: updateTimeTimer
         repeat: true
         interval: 1000
+        running: true
         onTriggered: {
             refreshTimestamp()
         }
     }
 
+    onDisplayTimestampChanged: refreshTimestamp()
+
     Component.onCompleted: {
         refreshTimestamp()
-
-        /*
-        console.log(
-            "appName: " +modelData.appName + "\n" +
-            "explicitAppName : " + modelData.explicitAppName + "\n" +
-            "disambiguatedAppName: " + modelData.disambiguatedAppName + "\n" +
-            "id: " + modelData.id + "\n" +
-            "appIcon: " + modelData.appIcon + "\n" +
-            "appIconOrigin: " + modelData.appIconOrigin + "\n" +
-            "summary: " +modelData.summary + "\n" +
-            "body: " + modelData.body  + "\n" +
-            "actions: " +modelData.actions + "\n" +
-            "hints: " +modelData.hints  + "\n" +
-            "expireTimeout: " + modelData.expireTimeout  + "\n" +
-            "timestamp: " + modelData.timestamp  + "\n" +
-            "previewSummary: " + modelData.previewSummary  + "\n" +
-            "previewBody: " + modelData.previewBody  + "\n" +
-            "subText: " + modelData.subText  + "\n" +
-            "urgency: " + modelData.urgency + "\n" +
-            "itemCount: " + modelData.itemCount  + "\n" +
-            "priority: " +modelData.priority  + "\n" +
-            "category: " + modelData.category  + "\n" +
-            "userRemovable: " + modelData.userRemovable  + "\n" +
-            "remoteActions: " + modelData.remoteActions  + "\n" +
-            "owner: " + modelData.owner  + "\n" +
-            "progress: " + modelData.progress  + "\n" +
-            "hasProgress: " + modelData.hasProgress  + "\n" +
-            "isTransient: " + modelData.isTransient  + "\n" +
-            "color: " + modelData.color + "\n"
-        )
-        */
-
-
     }
-
-
-
 }

@@ -24,6 +24,8 @@
 // Copyright (c) 2018-2025, Sergey Chupligin <neochapay@gmail.com>
 
 import QtQuick
+import QtQuick.Window
+import Nemo
 import Nemo.Controls
 
 import org.nemomobile.lipstick 0.1
@@ -33,9 +35,15 @@ Item {
 
     WindowPixmapItem {
         id: windowPixmap
-        anchors.fill: parent
+        property var win: Lipstick.compositor ? Lipstick.compositor.windowForId(model.window) : null
+        property int angle: win ? Screen.angleBetween(win.contentOrientation, Screen.primaryOrientation) : 0
+        anchors.centerIn: parent
+        width: (Math.abs(angle) % 180 === 0) ? parent.width : parent.height
+        height: (Math.abs(angle) % 180 === 0) ? parent.height : parent.width
+        rotation: -angle
         windowId: model.window
         smooth: true
+        radius: Theme.itemSpacingLarge
 
         opacity: switcherRoot.closeMode ? .6 : 1
         Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
@@ -84,7 +92,7 @@ Item {
 
     CloseButton {
         id: closeButton
-        width: parent.height / 4
+        width: parent.height / 12
         height: width
         Behavior on scale { PropertyAnimation { duration: 300; easing.type: Easing.OutBack } }
         scale: switcherRoot.closeMode ? 1 : 0

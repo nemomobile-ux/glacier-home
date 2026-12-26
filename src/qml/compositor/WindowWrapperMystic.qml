@@ -40,13 +40,7 @@ WindowWrapperBase {
         property Item source: wrapper.window ? wrapper.window : null
         visible: wrapper.window !== null
 
-        fragmentShader: "
-           uniform sampler2D source;
-           uniform mediump float qt_Opacity;
-           varying highp vec2 qt_TexCoord0;
-           void main() {
-               gl_FragColor = qt_Opacity * vec4(texture2D(source, qt_TexCoord0).rgb, 1);
-           }"
+        fragmentShader: "ww_mystic.frag.qsb"
     }
     onWindowChanged: {
         if (window) {

@@ -76,7 +76,7 @@ Item {
 
         anchors {
             top: parent.top
-            topMargin: closeMode ? Theme.itemSpacingLarge : Theme.itemSpacingSmall
+            topMargin: statusbar.height + (closeMode ? Theme.itemSpacingLarge : Theme.itemSpacingSmall)
             bottom: toolBar.top
             left: parent.left
             // no right anchor to avoid double margin (complicated math)
@@ -103,21 +103,6 @@ Item {
 
                     // The outer Item is necessary because of animations in SwitcherItem changing
                     // its size, which would break the Grid.
- 
-                    //TODO: fix this QtGraphicalEffects removed from Qt6
-                    /*FastBlur {
-                        anchors.fill: switcherItemBG
-                        source: wallpaper
-                        radius: 100
-                    }*/
-
-                    Rectangle {
-                        id: switcherItemBG
-                        color: Theme.backgroundColor
-                        anchors.fill: switcherItem
-                        opacity: 0.5 * switcherItem.opacity
-                        scale: switcherItem.scale
-                    }
 
                     SwitcherItem {
                         id: switcherItem
@@ -169,7 +154,7 @@ Item {
             right: parent.right
             bottom: parent.bottom
             margins: -1
-            bottomMargin: switcherRoot.closeMode ? statusbar.height : -height
+            bottomMargin: switcherRoot.closeMode ? 0 : -height
         }
         Behavior on anchors.bottomMargin { PropertyAnimation { duration: 100 } }
         z: 202
@@ -227,25 +212,4 @@ Item {
         }
     }
 
-    // Empty switcher indicator
-    Text {
-        id: noAppsOpenText
-        visible: switcherModel.itemCount === 0
-        text: qsTr("Nothing open yet")
-        anchors.centerIn: parent
-        fontSizeMode: Text.Fit
-        font.pixelSize: Theme.fontSizeMedium
-        color: Theme.textColor
-    }
-    //TODO: fix this QtGraphicalEffects removed from Qt6
-    /*DropShadow {
-        anchors.fill: noAppsOpenText
-        horizontalOffset: noAppsOpenText.height/15
-        verticalOffset: noAppsOpenText.height/10
-        radius: noAppsOpenText.height/10
-        samples: 4
-        color: "#80000000"
-        source: noAppsOpenText
-        visible: switcherModel.itemCount === 0
-    }*/
 }

@@ -66,10 +66,8 @@ Item{
     Row {
         id: fastActions
 
-        spacing: (controlCenterArea.width-Theme.itemHeightExtraLarge*5)/4
-
         width: parent.width
-        height: parent.height
+        spacing: buttonRepeater.count > 1 ? (width - buttonRepeater.count * Theme.itemHeightExtraLarge) / (buttonRepeater.count - 1) : 0
 
         Repeater{
             id: buttonRepeater

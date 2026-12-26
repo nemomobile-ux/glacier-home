@@ -17,29 +17,84 @@
 <context>
     <name>desktop</name>
     <message>
-        <location filename="../desktop.qml" line="32"/>
+        <location filename="../desktop.qml" line="31"/>
         <source>Desktop</source>
         <translation>Рабочий стол</translation>
     </message>
     <message>
-        <location filename="../desktop.qml" line="67"/>
+        <location filename="../desktop.qml" line="54"/>
+        <source>Always</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="55"/>
+        <source>On pull down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="56"/>
+        <location filename="../desktop.qml" line="79"/>
+        <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="80"/>
+        <source>Notifications only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="81"/>
+        <source>Full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="92"/>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="93"/>
+        <source>Portrait</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="94"/>
+        <source>Landscape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="127"/>
         <source>Enable windowed mode</source>
         <translation>Включить поддержку многооконности</translation>
     </message>
     <message>
-        <location filename="../desktop.qml" line="74"/>
+        <location filename="../desktop.qml" line="134"/>
+        <source>Show search panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="198"/>
+        <source>Shade on lock screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Always show search panel</source>
-        <translation>Всегда показывать панель поиска</translation>
+        <translation type="vanished">Всегда показывать панель поиска</translation>
     </message>
     <message>
-        <location filename="../desktop.qml" line="81"/>
+        <location filename="../desktop.qml" line="157"/>
         <source>Infinite scrolling main screen</source>
-        <translation >Бесконечная прокрутка главного экрана</translation>
+        <translation>Бесконечная прокрутка главного экрана</translation>
     </message>
     <message>
-        <location filename="../desktop.qml" line="88"/>
+        <location filename="../desktop.qml" line="164"/>
+        <source>Screen orientation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../desktop.qml" line="191"/>
         <source>Window animation</source>
-        <translation >Анимация окон</translation>
+        <translation>Анимация окон</translation>
     </message>
 </context>
 </TS>

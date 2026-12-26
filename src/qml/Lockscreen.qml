@@ -32,6 +32,7 @@
 import QtQuick
 import Nemo
 import Nemo.Controls
+import Nemo.Notifications 1.0
 
 import Amber.Mpris
 
@@ -381,11 +382,12 @@ Item {
         visible: !codePad.visible
 
         anchors {
-            bottom: lockScreen.bottom
+            bottom: backgroundImage.bottom
             bottomMargin: Theme.itemSpacingHuge
-            horizontalCenter: parent.horizontalCenter
-            left: parent.left
+            left: backgroundImage.left
             leftMargin: Theme.itemSpacingSmall
+            right: backgroundImage.right
+            rightMargin: Theme.itemSpacingSmall
         }
 
         move: Transition {
@@ -394,21 +396,8 @@ Item {
 
         spacing: Theme.itemSpacingLarge
 
-        Repeater {
-            model: NotificationListModel{
-                id: notifmodel
-            }
-
-            delegate: NotificationItem{
-                width: parent.width
-                Rectangle{
-                    anchors.fill: parent
-                    color: Theme.backgroundColor
-                    opacity: 0.5
-                    radius: Theme.itemSpacingSmall
-                    z: -1
-                }
-            }
+        NotificationGroupList {
+            width: parent.width
         }
     }
 }

@@ -1,0 +1,6 @@
+[Unit]
+Description=Apply Glacier Bluetooth device class
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'set -e; class_file=/tmp/glacier-bt-class; [ -r "$class_file" ] || exit 0; read major minor < "$class_file"; /usr/bin/btmgmt class "$major" "$minor"; rm -f "$class_file"'

@@ -30,16 +30,17 @@
 #include <QScreen>
 #include <QTranslator>
 
-#include <QtCore/qmath.h>
-
 #include <homeapplication.h>
 #include <homewindow.h>
 #include <lipstickcompositor.h>
 #include <lipstickqmlpath.h>
 
+#include "bluetoothdeviceclass.h"
 #include "models/controlcenterbuttonsmodel.h"
 #include "models/glacierwindowmodel.h"
+#include "models/homescreenappmodel.h"
 #include "models/searchmodel.h"
+#include "swipedetector.h"
 
 #ifdef USE_GEOCLUE2
 #include "geoclueagent.h"
@@ -116,6 +117,9 @@ int main(int argc, char** argv)
     PkgUtils* pkgUtils = new PkgUtils();
     MceConnect* mceConnect = new MceConnect(nullptr, !desktopMode);
 
+    BluetoothDeviceClass btDeviceClass;
+    btDeviceClass.apply();
+
     Qt::ScreenOrientation nativeOrientation = app.primaryScreen()->nativeOrientation();
     QByteArray v = qgetenv("GLACIER_NATIVEORIENTATION");
     if (!v.isEmpty()) {
@@ -150,6 +154,10 @@ int main(int argc, char** argv)
     qmlRegisterType<MceConnect>("org.nemomobile.glacier", 1, 0, "GlacierMceConnect");
     qmlRegisterType<ControlCenterButtonsModel>("org.nemomobile.glacier", 1, 0, "ControlCenterButtonsModel");
     qmlRegisterType<SearchModel>("org.nemomobile.glacier", 1, 0, "GlacierSearchModel");
+    qmlRegisterType<HomescreenAppModel>("org.nemomobile.glacier", 1, 0, "HomescreenAppModel");
+
+    SwipeDetector* swipeDetector = new SwipeDetector(&app);
+    qmlRegisterSingletonInstance("org.nemomobile.glacier", 1, 0, "SwipeDetector", swipeDetector);
 #ifdef USE_GEOCLUE2
     app.engine()->rootContext()->setContextProperty("usegeoclue2", true);
     qmlRegisterType<GeoclueAgent>("org.nemomobile.glacier", 1, 0, "GlacierGeoAgent");

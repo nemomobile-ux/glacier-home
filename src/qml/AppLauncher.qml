@@ -39,12 +39,26 @@ import "applauncher"
 
 Flickable{
     id: appLauncher
-    width: parent.width
-    height: desktop.height
     property var switcher: null
     property alias searchString: searchListView.searchString
+    property alias launcherFolderModel: launcherModel
     property var contextMenuItem: null
     property string uninstallingDesktopFile: ""
+    property var dockApps: []
+    signal closeDrawer()
+    signal addToDock(string desktopFile)
+    signal removeFromDock(string desktopFile)
+
+    onVisibleChanged: {
+        if (!visible) {
+            searchListView.cleanup()
+        }
+    }
+    signal addToHomeScreen(string desktopFile)
+    signal removeFromHomeScreen(string desktopFile)
+
+    interactive: false
+    boundsBehavior: Flickable.StopAtBounds
 
     ConfigurationValue {
         id: alwaysShowSearch
@@ -130,10 +144,12 @@ Flickable{
         id: searchListView
         width: appLauncher.width
         visible: alwaysShowSearch.value
+        z: 2
 
         anchors{
-            top: parent.top
-            topMargin: Theme.itemHeightSmall
+            top: searchActive ? parent.top : undefined
+            bottom: parent.bottom
+            bottomMargin: searchActive ? 0 : (Theme.itemSpacingHuge + Theme.itemSpacingLarge)
         }
 
         Timer{
@@ -192,17 +208,25 @@ Flickable{
     Item {
         id: appLauncherGridContainer
         width: parent.width
-        height: parent.height - searchListView.height
+        height: parent.height - (searchListView.visible ? searchListView.height + Theme.itemSpacingLarge : 0)
+        visible: !searchListView.searchActive
 
-        anchors.top: searchListView.bottom
+        anchors.top: parent.top
 
         GridView {
             id: gridview
-            cellWidth:  parent.width/Math.round(parent.width/Theme.itemWidthSmall)
-            cellHeight: cellWidth+Theme.itemSpacingMedium+Theme.fontSizeTiny*3
+            property real referenceWidth: Math.min(appLauncher.width, appLauncher.height)
+            property int gridColumns: Math.max(4, Math.floor(width / (referenceWidth / 4)))
+            property real referenceCellWidth: referenceWidth / 4
+            cellWidth:  width / gridColumns
+            cellHeight: referenceCellWidth * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+            boundsBehavior: Flickable.StopAtBounds
 
-            height: parent.height
-            width: parent.width
+            height: parent.height - statusbar.height - Theme.itemSpacingLarge
+            width: parent.width - Theme.itemSpacingLarge
+            anchors.top: parent.top
+            anchors.topMargin: statusbar.height + Theme.itemSpacingLarge
+            anchors.horizontalCenter: parent.horizontalCenter
 
             cacheBuffer: (gridview.contentHeight > 0) ? gridview.contentHeight : 0
 
@@ -219,7 +243,7 @@ Flickable{
             property int rows: Math.floor(parent.height / cellWidth)
             property int columns:  Math.floor(parent.width / cellHeight)
 
-            y: Theme.itemSpacingHuge
+            y: 0
 
             Behavior on y {
                 NumberAnimation { duration: 200 }
@@ -228,15 +252,16 @@ Flickable{
             onContentYChanged: {
                 if( contentY < -Theme.itemHeightHuge && !alwaysShowSearch.value && showSearchOnPull.value ) {
                     searchListView.visible = true
+                    searchListView.anchors.bottomMargin = Theme.itemSpacingLarge
                     searchListView.searchField.forceActiveFocus()
                     searchListViewTimer.running = true
                 }
             }
 
             property int folderIndex: -1
-            property bool isRootFolder:true
-            property bool newFolderActive
-            property bool newFolder: newFolderActive &&  isRootFolder && folderIndex >= 0
+            property bool isRootFolder:false
+            property bool newFolderActive: false
+            property bool newFolder: false
             clip: true
 
             footer: Item {
@@ -256,7 +281,7 @@ Flickable{
                 onYChanged: item.y = y
                 property QtObject modelData : model
                 property int cellIndex: index
-                sourceComponent: object.type == LauncherModel.Folder ? folder : app
+                sourceComponent: object.type == LauncherModel.Folder ? null : app
             }
 
             Component {
@@ -351,6 +376,19 @@ Flickable{
                     color: Theme.textColor
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
+                }
+
+                Button {
+                    width: parent.width
+                    height: Theme.itemHeightSmall
+                    text: qsTr("Add to home screen")
+                    onClicked: {
+                        if (appLauncher.contextMenuItem) {
+                            var filePath = String(appLauncher.contextMenuItem.filePath || "")
+                            appLauncher.addToHomeScreen(filePath)
+                        }
+                        appLauncher.contextMenuItem = null
+                    }
                 }
 
                 Button {

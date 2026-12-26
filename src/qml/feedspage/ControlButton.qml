@@ -43,7 +43,7 @@ Item {
         width: contolButton.width
         height: contolButton.height
 
-        radius: parent.height*0.5
+        radius: height / 2
 
         color: activated ? Theme.accentColor : Theme.textColor
 
