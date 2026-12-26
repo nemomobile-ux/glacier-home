@@ -40,6 +40,7 @@
 #include "models/controlcenterbuttonsmodel.h"
 #include "models/glacierwindowmodel.h"
 #include "models/searchmodel.h"
+#include "models/widgetmodel.h"
 
 #ifdef USE_GEOCLUE2
 #include "geoclueagent.h"
@@ -150,6 +151,7 @@ int main(int argc, char** argv)
     qmlRegisterType<MceConnect>("org.nemomobile.glacier", 1, 0, "GlacierMceConnect");
     qmlRegisterType<ControlCenterButtonsModel>("org.nemomobile.glacier", 1, 0, "ControlCenterButtonsModel");
     qmlRegisterType<SearchModel>("org.nemomobile.glacier", 1, 0, "GlacierSearchModel");
+    qmlRegisterType<WidgetModel>("org.nemomobile.glacier", 1, 0, "GlacierWidgetModel");
 #ifdef USE_GEOCLUE2
     app.engine()->rootContext()->setContextProperty("usegeoclue2", true);
     qmlRegisterType<GeoclueAgent>("org.nemomobile.glacier", 1, 0, "GlacierGeoAgent");
