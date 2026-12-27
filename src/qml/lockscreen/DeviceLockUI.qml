@@ -1,6 +1,6 @@
 /****************************************************************************************
 **
-** Copyright (C) 2020-2024 Chupligin Sergey <neochapay@gmail.com>
+** Copyright (C) 2020-2026 Chupligin Sergey <neochapay@gmail.com>
 ** All rights reserved.
 **
 ** You may use this file under the terms of BSD license as follows:
@@ -42,142 +42,186 @@ Item {
 
     property int remainingAttempts
     property AuthenticationInput authenticationInput
+
     signal authOK()
+
+    implicitWidth: codePadColumn.implicitWidth
+    implicitHeight: codePadColumn.implicitHeight
+    width: parent ? parent.width : implicitWidth
+    height: implicitHeight
+
+    readonly property real keypadSize: Math.min(width, parent ? parent.height : width) * 0.6
+    readonly property real keypadSpacing: Theme.itemSpacingLarge
+    readonly property real buttonSize: (keypadSize - keypadSpacing * 2) / 3
+
+    SequentialAnimation {
+        id: animation
+        SequentialAnimation {
+            loops: 4
+            NumberAnimation {
+                target: codePad
+                property: "xOffset"
+                to: Theme.itemSpacingHuge
+                duration: 50
+            }
+            NumberAnimation {
+                target: codePad
+                property: "xOffset"
+                to: 0
+                duration: 50
+            }
+        }
+        NumberAnimation {
+            target: codePad
+            property: "xOffset"
+            to: 0
+            duration: 100
+        }
+    }
 
     Column {
         id: codePadColumn
-        anchors.fill: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(root.width, Theme.itemWidthExtraLarge * 2)
+        spacing: Theme.itemSpacingLarge
 
-        SequentialAnimation  {
-            id: animation;
-            SequentialAnimation  {
-                loops: 4
-                NumberAnimation { target: codePad; property: "anchors.horizontalCenterOffset"; to: 55; duration: 50 }
-                NumberAnimation { target: codePad; property: "anchors.horizontalCenterOffset"; to: 0; duration: 50 }
-            }
-            NumberAnimation { target: codePad; property: "anchors.horizontalCenterOffset"; to: 0; duration: 100 }
-        }
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
+        Label {
+            id: feedbackLabel
             width: parent.width
-            Label {
-                id: feedbackLabel
-                width: parent.width
-                font.pixelSize: Theme.fontSizeMedium
-                text: " "
-                horizontalAlignment: Text.AlignHCenter
-            }
-            Label {
-                id: attemptsRemainingLabel
-                font.pixelSize: Theme.fontSizeMedium
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: " "
-            }
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: Theme.fontSizeLarge
+            font.weight: Font.Light
+            color: Theme.textColor
+            wrapMode: Text.WordWrap
+            text: " "
         }
 
-        Rectangle{
+        Label {
+            id: attemptsRemainingLabel
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.textColor
+            opacity: 0.7
+            visible: text !== " "
+            text: " "
+        }
+
+        Item {
             id: lockCode
-            width: parent.width*0.85
+            width: parent.width
             height: Theme.itemHeightExtraLarge
-            radius: Theme.itemSpacingSmall
-
-            anchors.horizontalCenter: parent.horizontalCenter
-
-            color: "transparent"
-            clip: true
-
-            Rectangle{
-                anchors.fill: parent
-                color: Theme.backgroundColor
-                opacity: 0.5
-                radius: Theme.itemSpacingSmall
-            }
 
             TextField {
                 id: lockCodeField
-
-                anchors{
+                anchors {
                     left: parent.left
-                    leftMargin: Theme.itemSpacingSmall
+                    right: parent.right
+                    leftMargin: Theme.itemSpacingHuge
+                    rightMargin: Theme.itemSpacingHuge
                     verticalCenter: parent.verticalCenter
                 }
-
                 readOnly: true
                 echoMode: TextInput.PasswordEchoOnEdit
-                font.pixelSize: Theme.fontSizeMedium
-            }
-
-            Image {
-                width: parent.height-Theme.itemSpacingSmall*2
-                height: width
-
-                anchors{
-                    right: parent.right
-                    rightMargin: Theme.itemSpacingSmall*2
-                    verticalCenter: parent.verticalCenter
-                }
-                fillMode: Image.PreserveAspectFit
-                source:  (lockCodeField.echoMode == TextInput.PasswordEchoOnEdit) ? "image://theme/eye-slash" : "image://theme/eye"
-
-                MouseArea{
-                    anchors.fill: parent
-                    onPressAndHold: {
-                        if(lockCodeField.echoMode == TextInput.PasswordEchoOnEdit) {
-                            lockCodeField.echoMode = TextInput.Normal
-                        } else {
-                            lockCodeField.echoMode = TextInput.PasswordEchoOnEdit
-                        }
-                    }
-                }
+                font.pixelSize: Theme.fontSizeLarge
+                color: Theme.textColor
+                horizontalAlignment: Text.AlignHCenter
+                background: Item { }
             }
         }
 
-        Grid {
+        Item {
             id: codePad
-            height: childrenRect.height
-            anchors.horizontalCenter: parent.horizontalCenter
-            columns: 3
-            Repeater {
-                model: ["1","2","3","4","5","6","7","8","9","<","0","OK"]
-                delegate:
-                    Rectangle {
-                    id:button
-                    width: Math.max(40, Math.min(root.width/3, (root.height - 160)/4))
-                    height: width
+            property real xOffset: 0
+            width: parent.width
+            height: keypadGrid.implicitHeight
+            implicitHeight: keypadGrid.implicitHeight
 
-                    color: "transparent"
+            Grid {
+                id: keypadGrid
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenterOffset: codePad.xOffset
+                columns: 3
+                rowSpacing: root.keypadSpacing
+                columnSpacing: root.keypadSpacing
 
-                    Text {
-                        id: numLabel
-                        text: modelData
-                        font.pixelSize: Theme.fontSizeLarge
-                        anchors.centerIn: parent
-                        color: "white"
-                    }
+                Repeater {
+                    model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "<", "0", "OK"]
 
-                    MouseArea{
-                        anchors.fill: parent
+                    delegate: Item {
+                        id: button
+                        property bool isAction: modelData === "<" || modelData === "OK"
+                        property bool isOk: modelData === "OK"
+                        property bool isBackspace: modelData === "<"
 
-                        onClicked: {
-                            feedbackLabel.text = " "
-                            attemptsRemainingLabel.text = " "
-                            if (numLabel.text !== "<" && numLabel.text !== "OK") {
-                                lockCodeField.insert(lockCodeField.cursorPosition, numLabel.text)
-                            } else {
-                                if (numLabel.text === "OK") {
-                                    authenticationInput.enterSecurityCode(lockCodeField.text)
-                                    lockCodeField.text = ""
-                                } else if (numLabel.text === "<"){
-                                    lockCodeField.text = lockCodeField.text.slice(0, -1)
-                                }
+                        width: root.buttonSize
+                        height: width
+
+                        Rectangle {
+                            id: buttonBackground
+                            anchors.centerIn: parent
+                            width: parent.width
+                            height: parent.height
+                            radius: width / 2
+                            color: button.isOk ? Theme.accentColor : Theme.backgroundColor
+                            opacity: button.isOk ? 0.9 : 0.25
+                            border.width: button.isAction ? 0 : 1
+                            border.color: Qt.rgba(Theme.textColor.r, Theme.textColor.g, Theme.textColor.b, 0.10)
+
+                            Behavior on color {
+                                ColorAnimation { duration: 120 }
+                            }
+                            Behavior on opacity {
+                                NumberAnimation { duration: 120 }
                             }
                         }
 
-                        onPressAndHold: {
-                            if (numLabel.text === "<"){
-                                lockCodeField.text = ""
+                        Text {
+                            id: numLabel
+                            anchors.centerIn: parent
+                            text: modelData
+                            font.pixelSize: button.isAction ? Theme.fontSizeMedium : Theme.fontSizeExtraLarge
+                            font.weight: button.isAction ? Font.Medium : Font.Light
+                            color: button.isOk ? Theme.backgroundColor : Theme.textColor
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+
+                            onPressed: {
+                                buttonBackground.opacity = button.isOk ? 1.0 : 0.45
+                                if (!button.isOk) {
+                                    buttonBackground.color = Theme.accentColor
+                                }
+                            }
+
+                            onReleased: {
+                                buttonBackground.color = button.isOk ? Theme.accentColor : Theme.backgroundColor
+                                buttonBackground.opacity = button.isOk ? 0.9 : 0.25
+                            }
+
+                            onCanceled: {
+                                buttonBackground.color = button.isOk ? Theme.accentColor : Theme.backgroundColor
+                                buttonBackground.opacity = button.isOk ? 0.9 : 0.25
+                            }
+
+                            onClicked: {
+                                feedbackLabel.text = " "
+                                attemptsRemainingLabel.text = " "
+                                if (!button.isAction) {
+                                    lockCodeField.insert(lockCodeField.cursorPosition, numLabel.text)
+                                } else if (button.isOk) {
+                                    authenticationInput.enterSecurityCode(lockCodeField.text)
+                                    lockCodeField.text = ""
+                                } else if (button.isBackspace) {
+                                    lockCodeField.text = lockCodeField.text.slice(0, -1)
+                                }
+                            }
+
+                            onPressAndHold: {
+                                if (button.isBackspace) {
+                                    lockCodeField.text = ""
+                                }
                             }
                         }
                     }
@@ -187,34 +231,43 @@ Item {
     }
 
     function displayFeedback(feedback, data) {
-        switch(feedback) {
-
+        switch (feedback) {
         case AuthenticationInput.EnterSecurityCode:
             feedbackLabel.text = qsTr("Enter security code")
             break
-
         case AuthenticationInput.IncorrectSecurityCode:
             feedbackLabel.text = qsTr("Incorrect code")
-            if(authenticationInput.maximumAttempts !== -1) {
-                attemptsRemainingLabel.text = qsTr("("+(authenticationInput.maximumAttempts-data.attemptsRemaining)+
-                                                   "/"+authenticationInput.maximumAttempts+")")
+            if (authenticationInput.maximumAttempts !== -1) {
+                attemptsRemainingLabel.text = qsTr("(" + (authenticationInput.maximumAttempts - data.attemptsRemaining)
+                                                   + "/" + authenticationInput.maximumAttempts + ")")
             }
             animation.start()
             break
         case AuthenticationInput.TemporarilyLocked:
             feedbackLabel.text = qsTr("Temporarily locked")
+            break
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible) {
+            lockCodeField.text = ""
+            feedbackLabel.text = " "
+            attemptsRemainingLabel.text = " "
         }
     }
 
     Connections {
         target: root.authenticationInput
 
-        function onFeedback(feedback, data) { root.displayFeedback(feedback, data) }
+        function onFeedback(feedback, data) {
+            root.displayFeedback(feedback, data)
+        }
+
         function onAuthenticationEnded(confirmed) {
-            if(confirmed) {
+            if (confirmed) {
                 authOK()
             }
         }
     }
-
 }
