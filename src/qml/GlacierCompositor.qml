@@ -392,8 +392,6 @@ Item {
                 if (direction === SwipeDetector.Down) {
                     LipstickSettings.lockScreen(true)
                     comp.setDisplayOff()
-                } else if (direction === SwipeDetector.Up && DeviceLock.state !== DeviceLock.Locked) {
-                    LipstickSettings.lockscreenVisible = false
                 }
                 return
             }

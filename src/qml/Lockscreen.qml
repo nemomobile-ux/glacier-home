@@ -40,6 +40,7 @@ import org.nemomobile.lipstick
 import org.nemomobile.devicelock
 
 import Nemo.Configuration
+import org.nemomobile.glacier
 
 import "notifications"
 import "lockscreen"
@@ -117,6 +118,11 @@ Item {
         target: LipstickSettings
         function onLockscreenVisibleChanged(visible) {
             snapPosition()
+            if (LipstickSettings.lockscreenVisible) {
+                codePad.visible = false
+                numpadBackgroundGradient.opacity = 0
+                backgroundImage.y = 0
+            }
             if (LipstickSettings.lockscreenVisible && displayOn) {
                 displayOffTimer.restart()
             }
@@ -156,56 +162,72 @@ Item {
         duration: 400
     }
 
-    MouseArea {
-        id: mouseArea
-        anchors.fill: parent
+    property bool locked: DeviceLock.state >= DeviceLock.Locked && DeviceLock.state < DeviceLock.Undefined && DeviceLock.automaticLocking >= 0
+    property bool lockscreenDragActive: false
 
-        property int pressY: 0
-        property bool fingerDown
+    Connections {
+        target: SwipeDetector
 
-        property bool locked: DeviceLock.state >= DeviceLock.Locked && DeviceLock.state < DeviceLock.Undefined && DeviceLock.automaticLocking >=0
-
-        onPressed: {
-            pressY = mouseY
-            if(!locked) {
-                fingerDown = true
-                cancelSnap()
+        function onDeltaChanged() {
+            if (!SwipeDetector.active || !LipstickSettings.lockscreenVisible) {
+                return
             }
-        }
 
-        onPositionChanged: {
-            var delta = pressY - mouseY
-            if(!locked) {
-                if (backgroundImage.y - delta > 0) {
+            var deltaY = -SwipeDetector.deltaY
+            if (Math.abs(deltaY) < Theme.dp(8) && Math.abs(SwipeDetector.deltaX) < Theme.dp(8)) {
+                return
+            }
+
+            if (lockScreen.locked) {
+                if (codePad.visible) {
                     return
                 }
-                backgroundImage.y = -delta
-            } else {
-                var backOpacity = 0.75*(Math.abs(mouseY - pressY)/lockScreen.height*3);
-                if(backOpacity > 0.75) {
-                    backOpacity = 0.75
+                if (deltaY <= 0) {
+                    numpadBackgroundGradient.opacity = 0
+                    return
                 }
-                numpadBackgroundGradient.opacity = backOpacity;
+                var revealThreshold = Math.min(lockScreen.height / 5, Theme.itemHeightHuge * 2)
+                var backOpacity = Math.min(0.75, 0.75 * (deltaY / revealThreshold))
+                numpadBackgroundGradient.opacity = backOpacity
+                lockScreen.lockscreenDragActive = true
+                return
             }
+
+            if (deltaY <= 0) {
+                return
+            }
+
+            lockScreen.lockscreenDragActive = true
+            cancelSnap()
+            backgroundImage.y = -deltaY
         }
 
-        onReleased: {
-            pressY = 0
-            if(!locked) {
-                displayOffTimer.restart()
-                // The same distance in portrait and landscape
-                if(backgroundImage.y < -(Math.min(lockScreen.width, lockScreen.height)/3)) {
-                    unlockAnimation.start()
-                } else {
-                    lockScreen.snapPosition()
+        function onActiveChanged() {
+            if (SwipeDetector.active || !lockScreen.lockscreenDragActive) {
+                return
+            }
+
+            lockScreen.lockscreenDragActive = false
+            if (lockScreen.locked) {
+                if (codePad.visible) {
+                    return
                 }
-            } else {
-                if(numpadBackgroundGradient.opacity < 0.75) {
+                var revealThreshold = Math.min(lockScreen.height / 5, Theme.itemHeightHuge * 2)
+                if (numpadBackgroundGradient.opacity >= 0.75 || -SwipeDetector.deltaY >= revealThreshold) {
+                    codePad.visible = true
+                    numpadBackgroundGradient.opacity = 0.5
+                } else {
                     numpadBackgroundGradient.opacity = 0
                     codePad.visible = false
-                } else {
-                    codePad.visible = true
                 }
+                return
+            }
+
+            displayOffTimer.restart()
+            if (backgroundImage.y < -(Math.min(lockScreen.width, lockScreen.height) / 4)) {
+                unlockAnimation.start()
+            } else {
+                lockScreen.snapPosition()
             }
         }
     }
@@ -215,6 +237,12 @@ Item {
         property alias valueTo: unlockNumAnimation.to
         property alias setProperty: unlockNumAnimation.property
 
+        ScriptAction {
+            script: {
+                codePad.visible = false
+                numpadBackgroundGradient.opacity = 0
+            }
+        }
 
         NumberAnimation {
             id: unlockNumAnimation
@@ -333,11 +361,7 @@ Item {
         id: codePad
         visible: false
 
-        anchors{
-            bottom: parent.bottom
-            bottomMargin: Theme.itemSpacingHuge
-            horizontalCenter: parent.horizontalCenter
-        }
+        anchors.centerIn: parent
 
         authenticationInput: DeviceLockAuthenticationInput {
             readonly property bool unlocking: registered && DeviceLock.state >= DeviceLock.Locked && DeviceLock.state < DeviceLock.Undefined
@@ -354,8 +378,8 @@ Item {
             }
 
             onAuthenticationEnded: {
-                if(confirmed) {
-                    unlockAnimationHelper(mouseArea.gesture)
+                if (confirmed) {
+                    unlockAnimation.start()
                 }
             }
 
