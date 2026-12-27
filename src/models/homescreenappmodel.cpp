@@ -37,8 +37,10 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonValue>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QUuid>
 
 HomescreenAppModel::HomescreenAppModel(QObject* parent)
     : QAbstractListModel(parent)
@@ -88,6 +90,18 @@ QVariant HomescreenAppModel::data(const QModelIndex& index, int role) const
     if (role == HeightCellsRole) {
         return item.heightCells;
     }
+    if (role == FolderIdRole) {
+        return item.folderId;
+    }
+    if (role == FolderNameRole) {
+        return item.folderName;
+    }
+    if (role == FolderColorRole) {
+        return item.folderColor;
+    }
+    if (role == FolderAppsRole) {
+        return item.folderApps;
+    }
 
     return QVariant();
 }
@@ -104,12 +118,21 @@ QHash<int, QByteArray> HomescreenAppModel::roleNames() const
     roles[WidgetSourceRole] = "widgetSource";
     roles[WidthCellsRole] = "widthCells";
     roles[HeightCellsRole] = "heightCells";
+    roles[FolderIdRole] = "folderId";
+    roles[FolderNameRole] = "folderName";
+    roles[FolderColorRole] = "folderColor";
+    roles[FolderAppsRole] = "folderApps";
     return roles;
+}
+
+QString HomescreenAppModel::normalizedDesktopFile(const QString& desktopFile) const
+{
+    return QFileInfo(desktopFile).fileName();
 }
 
 void HomescreenAppModel::addDockApp(const QString& desktopFile)
 {
-    const QString name = QFileInfo(desktopFile).fileName();
+    const QString name = normalizedDesktopFile(desktopFile);
     if (name.isEmpty()) {
         return;
     }
@@ -137,7 +160,7 @@ void HomescreenAppModel::addDockApp(const QString& desktopFile)
 
 void HomescreenAppModel::removeDockApp(const QString& desktopFile)
 {
-    const QString name = QFileInfo(desktopFile).fileName();
+    const QString name = normalizedDesktopFile(desktopFile);
     const int row = dockIndexForDesktopFile(name);
     if (row < 0) {
         return;
@@ -179,7 +202,7 @@ void HomescreenAppModel::moveDockApp(int fromIndex, int toIndex)
 
 void HomescreenAppModel::addDesktopApp(const QString& desktopFile, int gridX, int gridY, int page)
 {
-    const QString name = QFileInfo(desktopFile).fileName();
+    const QString name = normalizedDesktopFile(desktopFile);
     if (name.isEmpty()) {
         return;
     }
@@ -215,7 +238,7 @@ void HomescreenAppModel::addDesktopApp(const QString& desktopFile, int gridX, in
 
 void HomescreenAppModel::removeDesktopApp(const QString& desktopFile)
 {
-    const QString name = QFileInfo(desktopFile).fileName();
+    const QString name = normalizedDesktopFile(desktopFile);
     const int row = desktopIndexForDesktopFile(name);
     if (row < 0) {
         return;
@@ -229,7 +252,7 @@ void HomescreenAppModel::removeDesktopApp(const QString& desktopFile)
 
 void HomescreenAppModel::moveDesktopApp(const QString& desktopFile, int gridX, int gridY, int page)
 {
-    const QString name = QFileInfo(desktopFile).fileName();
+    const QString name = normalizedDesktopFile(desktopFile);
     const int row = desktopIndexForDesktopFile(name);
     if (row < 0) {
         addDesktopApp(name, gridX, gridY, page);
@@ -302,6 +325,222 @@ void HomescreenAppModel::removeDesktopWidget(const QString& widgetSource, int gr
     }
 }
 
+int HomescreenAppModel::desktopFolderIndexForId(const QString& folderId) const
+{
+    for (int i = 0; i < m_items.count(); ++i) {
+        const Item& item = m_items.at(i);
+        if (item.location == QLatin1String("desktop") && item.itemType == QLatin1String("folder") && item.folderId == folderId) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int HomescreenAppModel::desktopFolderIndexForApp(const QString& desktopFile) const
+{
+    const QString name = normalizedDesktopFile(desktopFile);
+    for (int i = 0; i < m_items.count(); ++i) {
+        const Item& item = m_items.at(i);
+        if (item.location == QLatin1String("desktop") && item.itemType == QLatin1String("folder") && item.folderApps.contains(name)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool HomescreenAppModel::desktopHasApp(const QString& desktopFile) const
+{
+    const QString name = normalizedDesktopFile(desktopFile);
+    if (desktopIndexForDesktopFile(name) != -1) {
+        return true;
+    }
+    return desktopFolderIndexForApp(name) != -1;
+}
+
+QStringList HomescreenAppModel::desktopFolderApps(const QString& folderId) const
+{
+    const int row = desktopFolderIndexForId(folderId);
+    if (row < 0) {
+        return QStringList();
+    }
+    return m_items.at(row).folderApps;
+}
+
+void HomescreenAppModel::createDesktopFolder(const QString& appA, const QString& appB, int gridX, int gridY, int page, const QString& name, const QString& color)
+{
+    const QString first = normalizedDesktopFile(appA);
+    const QString second = normalizedDesktopFile(appB);
+    if (first.isEmpty() || second.isEmpty() || first == second) {
+        return;
+    }
+
+    const int rowA = desktopIndexForDesktopFile(first);
+    const int rowB = desktopIndexForDesktopFile(second);
+    if (rowA < 0 || rowB < 0 || rowA == rowB) {
+        return;
+    }
+
+    Item folder;
+    folder.desktopFile = QString();
+    folder.location = QStringLiteral("desktop");
+    folder.gridX = gridX;
+    folder.gridY = gridY;
+    folder.page = page;
+    folder.itemType = QStringLiteral("folder");
+    folder.widgetSource = QString();
+    folder.widthCells = 1;
+    folder.heightCells = 1;
+    folder.folderId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    folder.folderName = name.isEmpty() ? QStringLiteral("Folder") : name;
+    folder.folderColor = color.isEmpty() ? QStringLiteral("#4f8cff") : color;
+    folder.folderApps = QStringList() << first << second;
+
+    const int removeFirst = qMax(rowA, rowB);
+    const int removeSecond = qMin(rowA, rowB);
+
+    beginResetModel();
+    m_items.removeAt(removeFirst);
+    m_items.removeAt(removeSecond);
+    m_items.append(folder);
+    endResetModel();
+    save();
+}
+
+void HomescreenAppModel::addAppToDesktopFolder(const QString& folderId, const QString& desktopFile)
+{
+    const int folderRow = desktopFolderIndexForId(folderId);
+    const QString name = normalizedDesktopFile(desktopFile);
+    if (folderRow < 0 || name.isEmpty()) {
+        return;
+    }
+    if (m_items.at(folderRow).folderApps.contains(name)) {
+        return;
+    }
+
+    const int appRow = desktopIndexForDesktopFile(name);
+    beginResetModel();
+    if (appRow >= 0) {
+        m_items.removeAt(appRow);
+    }
+    const int updatedFolderRow = desktopFolderIndexForId(folderId);
+    if (updatedFolderRow >= 0) {
+        m_items[updatedFolderRow].folderApps.append(name);
+    }
+    endResetModel();
+    save();
+}
+
+void HomescreenAppModel::removeAppFromDesktopFolder(const QString& folderId, const QString& desktopFile)
+{
+    const int folderRow = desktopFolderIndexForId(folderId);
+    const QString name = normalizedDesktopFile(desktopFile);
+    if (folderRow < 0 || name.isEmpty()) {
+        return;
+    }
+
+    Item folder = m_items.at(folderRow);
+    if (!folder.folderApps.contains(name)) {
+        return;
+    }
+    folder.folderApps.removeAll(name);
+
+    beginResetModel();
+    m_items.removeAt(folderRow);
+    if (folder.folderApps.isEmpty()) {
+        // drop empty folder
+    } else if (folder.folderApps.count() == 1) {
+        Item app;
+        app.desktopFile = folder.folderApps.first();
+        app.location = QStringLiteral("desktop");
+        app.gridX = folder.gridX;
+        app.gridY = folder.gridY;
+        app.page = folder.page;
+        app.itemType = QStringLiteral("app");
+        app.widgetSource = QString();
+        app.widthCells = 1;
+        app.heightCells = 1;
+        m_items.append(app);
+    } else {
+        folder.widthCells = 1;
+        folder.heightCells = 1;
+        m_items.append(folder);
+    }
+    endResetModel();
+    save();
+}
+
+void HomescreenAppModel::renameDesktopFolder(const QString& folderId, const QString& name)
+{
+    const int row = desktopFolderIndexForId(folderId);
+    if (row < 0) {
+        return;
+    }
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty() || m_items.at(row).folderName == trimmed) {
+        return;
+    }
+    m_items[row].folderName = trimmed;
+    const QModelIndex idx = index(row, 0);
+    emit dataChanged(idx, idx, { FolderNameRole });
+    save();
+}
+
+void HomescreenAppModel::setDesktopFolderColor(const QString& folderId, const QString& color)
+{
+    const int row = desktopFolderIndexForId(folderId);
+    if (row < 0 || color.isEmpty()) {
+        return;
+    }
+    if (m_items.at(row).folderColor == color) {
+        return;
+    }
+    m_items[row].folderColor = color;
+    const QModelIndex idx = index(row, 0);
+    emit dataChanged(idx, idx, { FolderColorRole });
+    save();
+}
+
+void HomescreenAppModel::deleteDesktopFolder(const QString& folderId)
+{
+    const int row = desktopFolderIndexForId(folderId);
+    if (row < 0) {
+        return;
+    }
+
+    Item folder = m_items.at(row);
+    beginResetModel();
+    m_items.removeAt(row);
+    for (int i = 0; i < folder.folderApps.count(); ++i) {
+        Item app;
+        app.desktopFile = folder.folderApps.at(i);
+        app.location = QStringLiteral("desktop");
+        app.gridX = folder.gridX;
+        app.gridY = folder.gridY + i;
+        app.page = folder.page;
+        app.itemType = QStringLiteral("app");
+        app.widgetSource = QString();
+        app.widthCells = 1;
+        app.heightCells = 1;
+        m_items.append(app);
+    }
+    endResetModel();
+    save();
+}
+
+void HomescreenAppModel::moveDesktopFolder(const QString& folderId, int gridX, int gridY, int page)
+{
+    const int row = desktopFolderIndexForId(folderId);
+    if (row < 0) {
+        return;
+    }
+    m_items[row].gridX = gridX;
+    m_items[row].gridY = gridY;
+    m_items[row].page = page;
+    const QModelIndex idx = index(row, 0);
+    emit dataChanged(idx, idx, { GridXRole, GridYRole, PageRole });
+    save();
+}
+
 QStringList HomescreenAppModel::dockApps() const
 {
     QStringList result;
@@ -328,6 +567,10 @@ QVariantList HomescreenAppModel::desktopApps() const
             map.insert(QStringLiteral("widgetSource"), item.widgetSource);
             map.insert(QStringLiteral("widthCells"), item.widthCells);
             map.insert(QStringLiteral("heightCells"), item.heightCells);
+            map.insert(QStringLiteral("folderId"), item.folderId);
+            map.insert(QStringLiteral("folderName"), item.folderName);
+            map.insert(QStringLiteral("folderColor"), item.folderColor);
+            map.insert(QStringLiteral("folderApps"), item.folderApps);
             result.append(map);
         }
     }
@@ -343,7 +586,7 @@ QString HomescreenAppModel::storagePath() const
 
 int HomescreenAppModel::dockIndexForDesktopFile(const QString& desktopFile) const
 {
-    const QString name = QFileInfo(desktopFile).fileName();
+    const QString name = normalizedDesktopFile(desktopFile);
     for (int i = 0; i < m_items.count(); ++i) {
         if (m_items.at(i).location == QLatin1String("dock") && m_items.at(i).desktopFile == name) {
             return i;
@@ -354,9 +597,10 @@ int HomescreenAppModel::dockIndexForDesktopFile(const QString& desktopFile) cons
 
 int HomescreenAppModel::desktopIndexForDesktopFile(const QString& desktopFile) const
 {
-    const QString name = QFileInfo(desktopFile).fileName();
+    const QString name = normalizedDesktopFile(desktopFile);
     for (int i = 0; i < m_items.count(); ++i) {
-        if (m_items.at(i).location == QLatin1String("desktop") && m_items.at(i).desktopFile == name) {
+        const Item& item = m_items.at(i);
+        if (item.location == QLatin1String("desktop") && item.itemType == QLatin1String("app") && item.desktopFile == name) {
             return i;
         }
     }
@@ -386,6 +630,17 @@ void HomescreenAppModel::load()
                 item.widgetSource = obj.value(QStringLiteral("widgetSource")).toString();
                 item.widthCells = obj.value(QStringLiteral("widthCells")).toInt(1);
                 item.heightCells = obj.value(QStringLiteral("heightCells")).toInt(1);
+                item.folderId = obj.value(QStringLiteral("folderId")).toString();
+                item.folderName = obj.value(QStringLiteral("folderName")).toString();
+                item.folderColor = obj.value(QStringLiteral("folderColor")).toString();
+
+                const QJsonArray apps = obj.value(QStringLiteral("folderApps")).toArray();
+                for (int j = 0; j < apps.count(); ++j) {
+                    const QString appName = normalizedDesktopFile(apps.at(j).toString());
+                    if (!appName.isEmpty() && !item.folderApps.contains(appName)) {
+                        item.folderApps.append(appName);
+                    }
+                }
 
                 if (item.widthCells < 1) {
                     item.widthCells = 1;
@@ -402,6 +657,19 @@ void HomescreenAppModel::load()
 
                 if (item.itemType == QLatin1String("widget")) {
                     if (!item.widgetSource.isEmpty() && !item.location.isEmpty()) {
+                        m_items.append(item);
+                    }
+                } else if (item.itemType == QLatin1String("folder")) {
+                    if (item.folderId.isEmpty()) {
+                        item.folderId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+                    }
+                    if (item.folderName.isEmpty()) {
+                        item.folderName = QStringLiteral("Folder");
+                    }
+                    if (item.folderColor.isEmpty()) {
+                        item.folderColor = QStringLiteral("#4f8cff");
+                    }
+                    if (!item.location.isEmpty() && item.folderApps.count() >= 2) {
                         m_items.append(item);
                     }
                 } else {
@@ -459,6 +727,15 @@ void HomescreenAppModel::save()
         obj.insert(QStringLiteral("widgetSource"), item.widgetSource);
         obj.insert(QStringLiteral("widthCells"), item.widthCells);
         obj.insert(QStringLiteral("heightCells"), item.heightCells);
+        obj.insert(QStringLiteral("folderId"), item.folderId);
+        obj.insert(QStringLiteral("folderName"), item.folderName);
+        obj.insert(QStringLiteral("folderColor"), item.folderColor);
+
+        QJsonArray apps;
+        for (int j = 0; j < item.folderApps.count(); ++j) {
+            apps.append(item.folderApps.at(j));
+        }
+        obj.insert(QStringLiteral("folderApps"), apps);
         array.append(obj);
     }
 
