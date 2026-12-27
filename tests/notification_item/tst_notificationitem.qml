@@ -31,9 +31,36 @@ Item {
         }
     }
 
+    ActionNotification {
+        id: reminder
+        remoteActions: [{ "name": "snooze", "displayName": "Snooze", "service": "org.example.Reminders", "path": "/",
+                          "iface": "org.example.Reminders", "method": "snooze", "arguments": ["42", true] }]
+    }
+
+    NotificationItem {
+        id: reminderItem
+        y: 200
+        width: 720
+        notification: reminder
+    }
+
     TestCase {
         name: "NotificationItem"
         when: windowShown
+
+        // Each argument of the action is one D-Bus argument, not one array of variants
+        function test_actionArguments() {
+            const button = findChild(reminderItem, "actionButton")
+            verify(button)
+            mouseClick(button)
+            const dbus = findChild(reminderItem, "actionInterface")
+            compare(dbus.calls.length, 1)
+            compare(dbus.calls[0].method, "snooze")
+            verify(Array.isArray(dbus.calls[0].args))
+            compare(dbus.calls[0].args.length, 2)
+            compare(dbus.calls[0].args[0], "42")
+            compare(dbus.calls[0].args[1], true)
+        }
 
         function test_imageOfNotification() {
             const item = list.itemAt(0) as NotificationItem

@@ -85,12 +85,14 @@ Item {
 
     DBusInterface {
         id: dbus
+        objectName: "actionInterface"
 
         function invokeRemoteAction(action) {
             dbus.service = action.service
             dbus.path = action.path
             dbus.iface = action.iface
-            dbus.call(action.method, action.arguments || [])
+            // The arguments come from C++ as one list; a JS array makes each of them one D-Bus argument
+            dbus.call(action.method, Array.from(action.arguments || []))
         }
     }
 
@@ -337,6 +339,7 @@ Item {
             Repeater {
                 model: remoteActions
                 delegate: Rectangle {
+                    objectName: "actionButton"
                     radius: height / 2
                     color: Theme.textColor
                     opacity: actionMouse.pressed ? 0.25 : 0.12
