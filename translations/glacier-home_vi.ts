@@ -176,19 +176,32 @@
     </message>
 </context>
 <context>
+    <name>DesktopFolderView</name>
+    <message>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="142"/>
+        <source>Folder name</source>
+        <translation>Tên thư mục</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="258"/>
+        <source>Hold app icon to remove from folder</source>
+        <translation>Nhấn giữ biểu tượng ứng dụng để xóa khỏi thư mục</translation>
+    </message>
+</context>
+<context>
     <name>DeviceLockUI</name>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="193"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="236"/>
         <source>Enter security code</source>
         <translation>Nhập mã bảo mật</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="197"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="239"/>
         <source>Incorrect code</source>
         <translation>Mã không đúng</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="205"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="247"/>
         <source>Temporarily locked</source>
         <translation>Tạm thời bị khóa</translation>
     </message>
@@ -196,8 +209,17 @@
 <context>
     <name>FileUtils</name>
     <message>
+        <location filename="../src/fileutils.cpp" line="51"/>
         <source>Screenshot</source>
-        <translation type="vanished">Ảnh chụp màn hình</translation>
+        <translation>Ảnh chụp màn hình</translation>
+    </message>
+</context>
+<context>
+    <name>HomeDesktop</name>
+    <message>
+        <location filename="../src/qml/mainscreen/HomeDesktop.qml" line="253"/>
+        <source>Folder</source>
+        <translation>Thư mục</translation>
     </message>
 </context>
 <context>
@@ -295,7 +317,7 @@
         <translation type="vanished">Vừa xong</translation>
     </message>
     <message>
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="349"/>
+        <location filename="../src/qml/notifications/NotificationItem.qml" line="352"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>

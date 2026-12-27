@@ -176,19 +176,32 @@
     </message>
 </context>
 <context>
+    <name>DesktopFolderView</name>
+    <message>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="142"/>
+        <source>Folder name</source>
+        <translation>Nazwa folderu</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="258"/>
+        <source>Hold app icon to remove from folder</source>
+        <translation>Przytrzymaj ikonę aplikacji, aby usunąć ją z folderu</translation>
+    </message>
+</context>
+<context>
     <name>DeviceLockUI</name>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="193"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="236"/>
         <source>Enter security code</source>
         <translation>Wpisz kod</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="197"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="239"/>
         <source>Incorrect code</source>
         <translation>Kod nieprawidłowy</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="205"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="247"/>
         <source>Temporarily locked</source>
         <translation>Tymczasowo zablokowane</translation>
     </message>
@@ -196,8 +209,17 @@
 <context>
     <name>FileUtils</name>
     <message>
+        <location filename="../src/fileutils.cpp" line="51"/>
         <source>Screenshot</source>
-        <translation type="vanished">Zrzut ekranu</translation>
+        <translation>Zrzut ekranu</translation>
+    </message>
+</context>
+<context>
+    <name>HomeDesktop</name>
+    <message>
+        <location filename="../src/qml/mainscreen/HomeDesktop.qml" line="253"/>
+        <source>Folder</source>
+        <translation>Folder</translation>
     </message>
 </context>
 <context>
@@ -305,7 +327,7 @@
         <translation type="vanished">Teraz</translation>
     </message>
     <message>
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="349"/>
+        <location filename="../src/qml/notifications/NotificationItem.qml" line="352"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
