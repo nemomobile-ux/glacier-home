@@ -249,6 +249,14 @@ Item {
         onConnectDevice: function(address) { bluetoothAgent.connectDevice(address) }
     }
 
+    DBusInterface {
+        id: deviceLockControl
+        bus: DBus.SystemBus
+        service: "org.nemomobile.devicelock"
+        path: "/devicelock"
+        iface: "org.nemomobile.lipstick.devicelock"
+    }
+
     //USB mode selector connections
     Connections{
         target: usbModeSelector
@@ -351,6 +359,9 @@ Item {
     Component.onCompleted: {
         glacierRotation.rotationParent = desktop.parent
         setLockScreen(true)
+        if (DeviceLock.enabled && DeviceLock.state === DeviceLock.Unlocked) {
+            deviceLockControl.call("setState", DeviceLock.Locked)
+        }
         Lipstick.compositor.screenOrientation = orientationCalc()
         glacierRotation.rotateRotationParent(Lipstick.compositor.screenOrientation)
         LipstickSettings.lockScreen(true)
