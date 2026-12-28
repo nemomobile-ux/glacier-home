@@ -377,6 +377,7 @@ Item {
             glacierRotation.rotateRotationParent(orientationCalc())
             if (LipstickSettings.lockscreenVisible) {
                 notificationShade.close()
+                homeDesktop.closeFolder()
             }
         }
     }
@@ -677,6 +678,24 @@ Item {
         anchors.fill: parent
         z: 155
         launcherModel: launcher.launcherFolderModel
+    }
+
+    Connections {
+        target: appDrawer
+        function onOpenedChanged() {
+            if (appDrawer.opened) {
+                homeDesktop.closeFolder()
+            }
+        }
+    }
+
+    Connections {
+        target: notificationShade
+        function onStageChanged() {
+            if (notificationShade.stage > 0) {
+                homeDesktop.closeFolder()
+            }
+        }
     }
 
     NotificationShade {

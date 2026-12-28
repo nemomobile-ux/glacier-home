@@ -89,7 +89,7 @@ Item {
     property real openingState: backgroundImage.y / -height
     visible: openingState < 1
     onHeightChanged: {
-        if (mouseArea.fingerDown)
+        if (lockscreenDragActive)
             return // we'll fix this up on touch release via the animations
 
         if (snapOpenAnimation.running) {

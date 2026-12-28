@@ -22,6 +22,10 @@ Item {
     signal iconDragEnded()
     signal moveIconToDock(string desktopFile)
 
+    function closeFolder() {
+        folderView.close()
+    }
+
     function findApp(desktopFile) {
         if (!launcherModel) {
             return null
@@ -36,6 +40,26 @@ Item {
             var filePath = appObj.filePath ? String(appObj.filePath) : ""
             if (filePath.indexOf(name) !== -1) {
                 return appObj
+            }
+        }
+        return null
+    }
+
+    function desktopItemAt(centerX, centerY, excludeDesktopFile, excludeFolderId) {
+        for (var i = 0; i < desktopRepeater.count; ++i) {
+            var item = desktopRepeater.itemAt(i)
+            if (!item || !item.visible) {
+                continue
+            }
+            if (excludeDesktopFile && item.desktopFile === excludeDesktopFile) {
+                continue
+            }
+            if (excludeFolderId && item.folderId === excludeFolderId) {
+                continue
+            }
+            if (centerX >= item.x && centerX <= item.x + item.width
+                    && centerY >= item.y && centerY <= item.y + item.height) {
+                return item
             }
         }
         return null
@@ -58,35 +82,74 @@ Item {
         property real cellH: height / root.rows
 
         Repeater {
+            id: desktopRepeater
             model: homescreenModel
 
             delegate: Item {
                 id: desktopDelegate
-                visible: model.location === "desktop" && model.itemType === "app" && model.page === 0
+                visible: model.location === "desktop" && model.page === 0 && (model.itemType === "app" || model.itemType === "folder")
                 x: model.gridX * desktopArea.cellW
                 y: model.gridY * desktopArea.cellH
                 width: desktopArea.cellW * (model.widthCells > 0 ? model.widthCells : 1)
                 height: desktopArea.cellH * (model.heightCells > 0 ? model.heightCells : 1)
                 z: dragArea.dragging ? 10 : 1
 
-                property var appObj: root.findApp(model.desktopFile)
-                property string desktopFile: String(model.desktopFile)
+                property var appObj: model.itemType === "app" ? root.findApp(model.desktopFile) : null
+                property string desktopFile: String(model.desktopFile || "")
+                property string itemType: String(model.itemType || "app")
+                property string folderId: String(model.folderId || "")
+                property string folderName: String(model.folderName || "")
+                property string folderColor: String(model.folderColor || "")
+                property var folderApps: model.folderApps ? model.folderApps : []
                 property int gridX: model.gridX
                 property int gridY: model.gridY
                 property int page: model.page
+                property bool dropTarget: false
+
+                Behavior on x {
+                    enabled: !dragArea.dragging
+                    NumberAnimation { duration: 180; easing.type: Easing.OutQuad }
+                }
+                Behavior on y {
+                    enabled: !dragArea.dragging
+                    NumberAnimation { duration: 180; easing.type: Easing.OutQuad }
+                }
 
                 Item {
                     id: iconVisual
                     anchors.fill: parent
-                    scale: dragArea.dragging ? 1.12 : 1.0
+                    scale: dragArea.dragging ? 1.12 : (desktopDelegate.dropTarget ? 1.08 : 1.0)
                     Behavior on scale { NumberAnimation { duration: 120 } }
 
                     HomescreenAppIcon {
                         anchors.fill: parent
+                        visible: desktopDelegate.itemType === "app"
                         appObj: desktopDelegate.appObj
                         iconSize: Math.min(Screen.width, Screen.height) / 4 * 0.58
                         showLabel: true
                         labelText: desktopDelegate.appObj ? desktopDelegate.appObj.title : ""
+                    }
+
+                    HomescreenFolderIcon {
+                        anchors.fill: parent
+                        visible: desktopDelegate.itemType === "folder"
+                        launcherModel: root.launcherModel
+                        folderName: desktopDelegate.folderName
+                        folderColor: desktopDelegate.folderColor
+                        folderApps: desktopDelegate.folderApps
+                        iconSize: Math.min(Screen.width, Screen.height) / 4 * 0.58
+                        showLabel: true
+                    }
+
+                    NemoIcon {
+                        anchors.centerIn: parent
+                        width: Math.min(Screen.width, Screen.height) / 4 * 0.68
+                        height: width
+                        source: Qt.resolvedUrl("../images/folder-shape.svg")
+                        color: Theme.accentColor
+                        opacity: desktopDelegate.dropTarget ? 0.18 : 0
+                        visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
                     }
                 }
 
@@ -99,6 +162,15 @@ Item {
                     property real startX: 0
                     property real startY: 0
 
+                    function clearDropTargets() {
+                        for (var i = 0; i < desktopRepeater.count; ++i) {
+                            var item = desktopRepeater.itemAt(i)
+                            if (item) {
+                                item.dropTarget = false
+                            }
+                        }
+                    }
+
                     onPressed: function(mouse) {
                         var p = dragArea.mapToItem(desktopArea, mouse.x, mouse.y)
                         pressX = p.x
@@ -108,7 +180,14 @@ Item {
                     }
 
                     onClicked: {
-                        if (!dragging && desktopDelegate.appObj) {
+                        if (dragging) {
+                            return
+                        }
+                        if (desktopDelegate.itemType === "folder") {
+                            folderView.open(desktopDelegate.folderId, desktopDelegate.folderName, desktopDelegate.folderColor, desktopDelegate.folderApps)
+                            return
+                        }
+                        if (desktopDelegate.appObj) {
                             var winId = 0
                             if (root.switcher && root.switcher.switchModel && root.switcher.switchModel.windowIdForApp) {
                                 winId = root.switcher.switchModel.windowIdForApp(desktopDelegate.appObj)
@@ -138,6 +217,16 @@ Item {
                         var p = dragArea.mapToItem(desktopArea, mouse.x, mouse.y)
                         desktopDelegate.x = startX + (p.x - pressX)
                         desktopDelegate.y = startY + (p.y - pressY)
+
+                        clearDropTargets()
+                        var centerX = desktopDelegate.x + desktopDelegate.width / 2
+                        var centerY = desktopDelegate.y + desktopDelegate.height / 2
+                        var target = root.desktopItemAt(centerX, centerY, desktopDelegate.desktopFile, desktopDelegate.folderId)
+                        if (target && desktopDelegate.itemType === "app") {
+                            if (target.itemType === "app" || target.itemType === "folder") {
+                                target.dropTarget = true
+                            }
+                        }
                     }
 
                     onReleased: {
@@ -146,15 +235,28 @@ Item {
                         }
                         dragging = false
                         desktopDelegate.z = 1
+                        clearDropTargets()
 
                         var centerX = desktopDelegate.x + desktopDelegate.width / 2
                         var centerY = desktopDelegate.y + desktopDelegate.height / 2
                         var globalPos = desktopArea.mapToItem(root, centerX, centerY)
 
-                        if (globalPos.y >= root.dockTopY) {
-                            var name = desktopDelegate.desktopFile
+                        if (globalPos.y >= root.dockTopY && desktopDelegate.itemType === "app") {
+                            var dockName = desktopDelegate.desktopFile
                             root.iconDragEnded()
-                            root.moveIconToDock(name)
+                            root.moveIconToDock(dockName)
+                            return
+                        }
+
+                        var target = root.desktopItemAt(centerX, centerY, desktopDelegate.desktopFile, desktopDelegate.folderId)
+                        if (desktopDelegate.itemType === "app" && target && target.itemType === "app") {
+                            homescreenModel.createDesktopFolder(desktopDelegate.desktopFile, target.desktopFile, target.gridX, target.gridY, target.page, qsTr("Folder"), Theme.accentColor)
+                            root.iconDragEnded()
+                            return
+                        }
+                        if (desktopDelegate.itemType === "app" && target && target.itemType === "folder") {
+                            homescreenModel.addAppToDesktopFolder(target.folderId, desktopDelegate.desktopFile)
+                            root.iconDragEnded()
                             return
                         }
 
@@ -165,7 +267,11 @@ Item {
                         if (newGridY < 0) newGridY = 0
                         if (newGridY > root.rows - 1) newGridY = root.rows - 1
 
-                        homescreenModel.moveDesktopApp(desktopDelegate.desktopFile, newGridX, newGridY, desktopDelegate.page)
+                        if (desktopDelegate.itemType === "folder") {
+                            homescreenModel.moveDesktopFolder(desktopDelegate.folderId, newGridX, newGridY, desktopDelegate.page)
+                        } else {
+                            homescreenModel.moveDesktopApp(desktopDelegate.desktopFile, newGridX, newGridY, desktopDelegate.page)
+                        }
                         desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
                         desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
                         root.iconDragEnded()
@@ -175,6 +281,7 @@ Item {
                         if (dragging) {
                             dragging = false
                             desktopDelegate.z = 1
+                            clearDropTargets()
                             desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
                             desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
                             root.iconDragEnded()
@@ -183,5 +290,13 @@ Item {
                 }
             }
         }
+    }
+
+    DesktopFolderView {
+        id: folderView
+        anchors.fill: parent
+        launcherModel: root.launcherModel
+        homescreenModel: root.homescreenModel
+        switcher: root.switcher
     }
 }

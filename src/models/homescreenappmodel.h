@@ -33,6 +33,7 @@
 #define HOMESCREENAPPMODEL_H
 
 #include <QAbstractListModel>
+#include <QStringList>
 
 class HomescreenAppModel : public QAbstractListModel {
     Q_OBJECT
@@ -47,7 +48,11 @@ public:
         ItemTypeRole,
         WidgetSourceRole,
         WidthCellsRole,
-        HeightCellsRole
+        HeightCellsRole,
+        FolderIdRole,
+        FolderNameRole,
+        FolderColorRole,
+        FolderAppsRole
     };
     Q_ENUM(Roles)
 
@@ -61,6 +66,10 @@ public:
         QString widgetSource;
         int widthCells;
         int heightCells;
+        QString folderId;
+        QString folderName;
+        QString folderColor;
+        QStringList folderApps;
     };
 
     explicit HomescreenAppModel(QObject* parent = nullptr);
@@ -80,6 +89,16 @@ public:
     Q_INVOKABLE void addDesktopWidget(const QString& widgetSource, int gridX, int gridY, int page, int widthCells, int heightCells);
     Q_INVOKABLE void removeDesktopWidget(const QString& widgetSource, int gridX, int gridY, int page);
 
+    Q_INVOKABLE void createDesktopFolder(const QString& appA, const QString& appB, int gridX, int gridY, int page, const QString& name = QString(), const QString& color = QString());
+    Q_INVOKABLE void addAppToDesktopFolder(const QString& folderId, const QString& desktopFile);
+    Q_INVOKABLE void removeAppFromDesktopFolder(const QString& folderId, const QString& desktopFile);
+    Q_INVOKABLE void renameDesktopFolder(const QString& folderId, const QString& name);
+    Q_INVOKABLE void setDesktopFolderColor(const QString& folderId, const QString& color);
+    Q_INVOKABLE void deleteDesktopFolder(const QString& folderId);
+    Q_INVOKABLE void moveDesktopFolder(const QString& folderId, int gridX, int gridY, int page);
+    Q_INVOKABLE QStringList desktopFolderApps(const QString& folderId) const;
+    Q_INVOKABLE bool desktopHasApp(const QString& desktopFile) const;
+
     Q_INVOKABLE QStringList dockApps() const;
     Q_INVOKABLE QVariantList desktopApps() const;
     Q_INVOKABLE QString iconForDesktopEntry(const QString& desktopEntry) const;
@@ -95,6 +114,9 @@ private:
     QString storagePath() const;
     int dockIndexForDesktopFile(const QString& desktopFile) const;
     int desktopIndexForDesktopFile(const QString& desktopFile) const;
+    int desktopFolderIndexForId(const QString& folderId) const;
+    int desktopFolderIndexForApp(const QString& desktopFile) const;
+    QString normalizedDesktopFile(const QString& desktopFile) const;
 
     QList<Item> m_items;
 };

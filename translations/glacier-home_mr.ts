@@ -176,19 +176,32 @@
     </message>
 </context>
 <context>
+    <name>DesktopFolderView</name>
+    <message>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="142"/>
+        <source>Folder name</source>
+        <translation>फोल्डरचे नाव</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="258"/>
+        <source>Hold app icon to remove from folder</source>
+        <translation>फोल्डरमधून काढण्यासाठी अ‍ॅप चिन्ह दाबून ठेवा</translation>
+    </message>
+</context>
+<context>
     <name>DeviceLockUI</name>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="193"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="236"/>
         <source>Enter security code</source>
         <translation>सुरक्षा कोड प्रविष्ट करा</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="197"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="239"/>
         <source>Incorrect code</source>
         <translation>चुकीचा कोड</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="205"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="247"/>
         <source>Temporarily locked</source>
         <translation>तात्पुरते लॉक केले</translation>
     </message>
@@ -196,8 +209,17 @@
 <context>
     <name>FileUtils</name>
     <message>
+        <location filename="../src/fileutils.cpp" line="51"/>
         <source>Screenshot</source>
-        <translation type="vanished">स्क्रीनशॉट</translation>
+        <translation>स्क्रीनशॉट</translation>
+    </message>
+</context>
+<context>
+    <name>HomeDesktop</name>
+    <message>
+        <location filename="../src/qml/mainscreen/HomeDesktop.qml" line="253"/>
+        <source>Folder</source>
+        <translation>फोल्डर</translation>
     </message>
 </context>
 <context>
@@ -300,7 +322,7 @@
         <translation type="vanished">आत्ताच</translation>
     </message>
     <message>
-        <location filename="../src/qml/notifications/NotificationItem.qml" line="349"/>
+        <location filename="../src/qml/notifications/NotificationItem.qml" line="352"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
