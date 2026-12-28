@@ -94,6 +94,8 @@ Item {
                     id: dragArea
                     anchors.fill: parent
                     property bool dragging: false
+                    // Keep the touch once the icon is lifted: the pager would take it over as a page swipe
+                    preventStealing: dragging
                     property real pressX: 0
                     property real pressY: 0
                     property real startX: 0
