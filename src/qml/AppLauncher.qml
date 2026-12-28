@@ -54,6 +54,8 @@ Flickable{
             searchListView.cleanup()
         }
     }
+    // Moved between the drawer and the page of the infinite pager: the grid would keep the scroll of the other place
+    onParentChanged: gridview.positionViewAtBeginning()
     signal addToHomeScreen(string desktopFile)
     signal removeFromHomeScreen(string desktopFile)
 

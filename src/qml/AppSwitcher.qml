@@ -13,9 +13,11 @@ Item {
     property alias runningAppsCount: switcherModel.itemCount
     property alias switchModel: switcherModel
     property var launcherModel: null
+    // A page of the infinite pager is always open
+    property bool page: false
 
-    visible: opened || closeAnim.running
-    opacity: opened ? 1 : 0
+    visible: page || opened || closeAnim.running
+    opacity: page || opened ? 1 : 0
 
     function open() {
         opened = true

@@ -59,6 +59,14 @@ Item {
         id: infinityPager
         key: "/home/glacier/homeScreen/infinityPager"
         defaultValue: false
+        // An open drawer would leave its blur over the pages. Close it before the launcher moves: moved out of a
+        // shown drawer, the launcher is not drawn in the page until something else redraws it.
+        onValueChanged: {
+            appDrawer.close()
+            appSwitcher.close()
+            notificationShade.close()
+            launcher.parent = infinityPager.value ? launcherPage : drawerContainer
+        }
     }
 
     HomescreenAppModel {
@@ -408,6 +416,27 @@ Item {
         }
     }
 
+    // Settings > Desktop > infinite scrolling: the pages of glacier-home 1.x. The launcher and the switcher move
+    // into them, and the drawer, the dock, the shade and their gestures are off.
+    ObjectModel {
+        id: infinityItemsModel
+
+        FeedsPage {
+            width: pager.width
+            height: pager.height
+        }
+        Item {
+            id: launcherPage
+            width: pager.width
+            height: pager.height
+        }
+        Item {
+            id: switcherPage
+            width: pager.width
+            height: pager.height
+        }
+    }
+
 
     Component {
         id: infinityPagerView
@@ -415,9 +444,9 @@ Item {
             id: pager
             enabled: Lipstick.compositor.state != "controlCenter" && notificationShade.stage === 0
             turned: desktop.parent ? desktop.parent.rotation % 180 !== 0 : false
-            model: visualItemsModel
+            model: infinityItemsModel
             // Initial view should be the AppLauncher
-            currentIndex: 0
+            currentIndex: 1
         }
     }
 
@@ -468,7 +497,7 @@ Item {
             dockApps: desktop.dockApps
             switcher: appSwitcher
             z: 20
-            visible: !appDrawer.opened && !appSwitcher.opened && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
+            visible: !infinityPager.value && !appDrawer.opened && !appSwitcher.opened && (!Lipstick.compositor || !Lipstick.compositor.appActive || (Lipstick.compositor.appTransitioning === true))
             onRemoveRequested: function(desktopFile) { desktop.removeDockApp(desktopFile) }
             onMoveRequested: function(fromIndex, toIndex) { desktop.moveDockApp(fromIndex, toIndex) }
             onOrderChanged: function(apps) { desktop.saveDockApps(apps) }
@@ -559,6 +588,8 @@ Item {
 
             AppLauncher {
                 id: launcher
+                // Moved by infinityPager.onValueChanged
+                Component.onCompleted: if (infinityPager.value) parent = launcherPage
                 anchors.fill: parent
                 switcher: appSwitcher
                 dockApps: desktop.dockApps
@@ -605,6 +636,9 @@ Item {
         target: SwipeDetector
 
         function onSwipeDetected(direction) {
+            if (infinityPager.value) {
+                return
+            }
             if (notificationShade.stage > 0) {
                 desktop.suppressDrawerSwipe = true
                 suppressDrawerSwipeTimer.restart()
@@ -640,6 +674,9 @@ Item {
         }
 
         function onEdgeSwipeDetected(edge) {
+            if (infinityPager.value) {
+                return
+            }
             if (edge === SwipeDetector.Top) {
                 if (appDrawer.opened) {
                     appDrawer.close(true)
@@ -675,6 +712,8 @@ Item {
 
     AppSwitcher {
         id: appSwitcher
+        parent: infinityPager.value ? switcherPage : desktop
+        page: infinityPager.value
         anchors.fill: parent
         z: 155
         launcherModel: launcher.launcherFolderModel
@@ -713,7 +752,7 @@ Item {
         anchors.right: parent.right
         height: statusbar.height + Theme.itemSpacingSmall
         z: LipstickSettings.lockscreenVisible ? 205 : 202
-        enabled: !LipstickSettings.lockscreenVisible || notificationShade.lockscreenPolicy > 0
+        enabled: !infinityPager.value && (!LipstickSettings.lockscreenVisible || notificationShade.lockscreenPolicy > 0)
 
         property real pressY: 0
         property real startHeight: 0
