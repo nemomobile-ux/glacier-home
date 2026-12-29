@@ -29,7 +29,7 @@ ControlButton {
     image: "image://theme/wifi"
     assignedSettingsPage: "wifi"
 
-    TechnologyModel {
+    TechnologyServiceModel {
         id: wifiNetworkingModel
         name: "wifi"
 
