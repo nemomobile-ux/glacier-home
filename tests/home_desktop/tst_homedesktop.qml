@@ -31,6 +31,8 @@ Item {
         property var apps: []
         property int itemCount: apps.length
         function get(index) { return apps[index] }
+        // The launcher has no folders here, so all apps are in the top level
+        property var allItems: launcherApps
     }
 
     // The home screen layout: one column of apps, one per row
