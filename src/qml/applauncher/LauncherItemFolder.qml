@@ -71,12 +71,13 @@ Item {
             }
         }
 
+        // As big as the icon of an app (LauncherItemDelegate)
         Item {
             id:folderIconStack
-            width: parent.width
-            height: parent.height - iconText.height
+            width: Math.min(appLauncher.width, appLauncher.height) / 4 * 0.58
+            height: width
+            anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round((parent.height - (height + iconText.height)) / 2)
             property int iconSize: Theme.iconSizeLauncher * 0.9
             property real transparency: 0.6
             property int iconCount: 9
@@ -144,18 +145,20 @@ Item {
         Text {
             id: iconText
             // elide only works if an explicit width is set
-            width: launcherItem.width
-            height: Theme.fontSizeTiny*3
-
+            width: parent.width - Theme.itemSpacingSmall
+            height: Theme.fontSizeSmall * 2.6
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: Theme.fontSizeTiny
+            font.pixelSize: Theme.fontSizeSmall
             color: Theme.textColor
-            //https://bugreports.qt.io/browse/QTBUG-56052
-            y: -contentHeight + font.pixelSize + folderIconStack.y + folderIconStack.height
+            opacity: 0.95
+
+            wrapMode: Text.WordWrap
+
             anchors {
-                left: parent.left
-                right: parent.right
+                top: folderIconStack.bottom
+                topMargin: Theme.itemSpacingSmall
+                horizontalCenter: parent.horizontalCenter
             }
         }
     }

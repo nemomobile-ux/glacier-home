@@ -283,7 +283,7 @@ Flickable{
                 onYChanged: item.y = y
                 property QtObject modelData : model
                 property int cellIndex: index
-                sourceComponent: object.type == LauncherModel.Folder ? null : app
+                sourceComponent: object.type == LauncherModel.Folder ? folder : app
             }
 
             Component {
