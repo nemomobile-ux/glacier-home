@@ -161,5 +161,16 @@ Item {
             ConfigurationStore.values = { [alwaysKey]: false, [onPullKey]: false }
             compare(pullShowsSearch(), false)
         }
+
+        function test_alwaysShowSearchToggle() {
+            failOnWarning(/calculateHeight/)
+            const launcher = createTemporaryObject(launcherComponent, root)
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            verify(searchPanel)
+            ConfigurationStore.write(alwaysKey, false)
+            compare(searchPanel.visible, false)
+            ConfigurationStore.write(alwaysKey, true)
+            compare(searchPanel.visible, true)
+        }
     }
 }
