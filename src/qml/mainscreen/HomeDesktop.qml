@@ -75,11 +75,15 @@ Item {
             topMargin: statusbar.height + Theme.itemSpacingLarge
             leftMargin: Theme.itemSpacingSmall
             rightMargin: Theme.itemSpacingSmall
-            bottomMargin: (width / 4) * 0.58 + Theme.itemSpacingLarge * 3
+            // Room for the dock, which is as wide as the shorter screen side
+            bottomMargin: (Math.min(Screen.width, Screen.height) / 4) * 0.58 + Theme.itemSpacingLarge * 3
         }
 
         property real cellW: width / root.columns
         property real cellH: height / root.rows
+        // In landscape the rows are low: the icon shrinks so that it and one line of its label fit in a cell
+        property real iconSize: Math.min(Math.min(Screen.width, Screen.height) / 4 * 0.58,
+                                         cellH - Theme.itemSpacingSmall * 2 - Theme.fontSizeSmall * 1.4)
 
         Repeater {
             id: desktopRepeater
@@ -125,7 +129,7 @@ Item {
                         anchors.fill: parent
                         visible: desktopDelegate.itemType === "app"
                         appObj: desktopDelegate.appObj
-                        iconSize: Math.min(Screen.width, Screen.height) / 4 * 0.58
+                        iconSize: desktopArea.iconSize
                         showLabel: true
                         labelText: desktopDelegate.appObj ? desktopDelegate.appObj.title : ""
                     }
@@ -137,7 +141,7 @@ Item {
                         folderName: desktopDelegate.folderName
                         folderColor: desktopDelegate.folderColor
                         folderApps: desktopDelegate.folderApps
-                        iconSize: Math.min(Screen.width, Screen.height) / 4 * 0.58
+                        iconSize: desktopArea.iconSize
                         showLabel: true
                     }
 
