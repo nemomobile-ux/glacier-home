@@ -44,6 +44,7 @@ class SwipeDetector : public QObject {
     Q_PROPERTY(bool edgeGesture READ edgeGesture NOTIFY activeChanged)
     Q_PROPERTY(int edge READ edge NOTIFY activeChanged)
     Q_PROPERTY(int orientation READ orientation WRITE setOrientation NOTIFY orientationChanged)
+    Q_PROPERTY(qreal edgeSize READ edgeSize WRITE setEdgeSize NOTIFY edgeSizeChanged)
 
 public:
     enum Edge {
@@ -73,12 +74,15 @@ public:
     int edge() const;
     int orientation() const;
     void setOrientation(int orientation);
+    qreal edgeSize() const;
+    void setEdgeSize(qreal edgeSize);
 
 signals:
     void enabledChanged();
     void activeChanged();
     void deltaChanged();
     void orientationChanged();
+    void edgeSizeChanged();
     void edgeSwipeDetected(SwipeDetector::Edge edge);
     void swipeDetected(SwipeDetector::Direction direction);
     void threeFingerSwipeDetected();
@@ -104,6 +108,7 @@ private:
     qreal m_deltaX;
     qreal m_deltaY;
     int m_orientation;
+    qreal m_edgeSize;
 };
 
 #endif // SWIPEDETECTOR_H
