@@ -30,6 +30,48 @@ Item {
         }
     }
 
+    // Like the switcher page: a horizontal list of cards, the one in the middle is the current one. As with a few
+    // apps open, the cards together are narrower than the list.
+    Component {
+        id: listPager
+        Pager {
+            width: 400
+            height: 600
+            property alias cards: cardsList
+            model: ObjectModel {
+                Rectangle { width: 400; height: 600; color: "red" }
+                Rectangle { width: 400; height: 600; color: "green" }
+                Item {
+                    width: 400
+                    height: 600
+                    ListView {
+                        id: cardsList
+                        y: 200
+                        width: 400
+                        height: 200
+                        orientation: ListView.Horizontal
+                        snapMode: ListView.SnapToItem
+                        highlightRangeMode: ListView.StrictlyEnforceRange
+                        preferredHighlightBegin: 140
+                        preferredHighlightEnd: 260
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: 3
+                        // A card follows the finger up to be closed, as in SwitcherItem
+                        delegate: Rectangle {
+                            width: 120
+                            height: 200
+                            color: index % 2 ? "gray" : "white"
+                            MouseArea {
+                                anchors.fill: parent
+                                onPositionChanged: function(mouse) {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // Like an icon of the launcher, which is moved after a long press
     Component {
         id: iconComponent
@@ -50,6 +92,38 @@ Item {
     TestCase {
         name: "PagerWrap"
         when: windowShown
+
+        function swipeAt(view, y, dir) {
+            let start = dir < 0 ? 300 : 100
+            let t = touchEvent(view)
+            t.press(0, view, start, y).commit()
+            for (let i = 1; i <= 20; i++) {
+                wait(10)
+                t.move(0, view, start + dir * i * 10, y).commit()
+            }
+            t.release(0, view, start + dir * 200, y).commit()
+            wait(1000)
+        }
+
+        // A swipe over the cards scrolls them; at the last card, or beside the cards, the page turns
+        function test_nestedList() {
+            let view = createTemporaryObject(listPager, root, { currentIndex: 2 })
+            view.cards.currentIndex = 0
+            wait(400)
+            swipeAt(view, 300, -1)
+            compare(view.currentIndex, 2)
+            verify(view.cards.currentIndex > 0, "the cards scroll")
+            view.cards.currentIndex = 2
+            wait(400)
+            swipeAt(view, 300, -1)
+            compare(view.currentIndex, 0, "at the last card the page turns")
+            view.currentIndex = 2
+            view.cards.currentIndex = 1
+            wait(400)
+            swipeAt(view, 500, 1)
+            compare(view.currentIndex, 1, "beside the cards the page turns")
+            compare(view.cards.currentIndex, 1)
+        }
 
         function test_swipe_travel_data() {
             return [
