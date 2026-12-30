@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import Nemo
 import Nemo.Configuration
+import org.nemomobile.glacier
 import "../../src/qml"
 
 Item {
@@ -47,6 +48,25 @@ Item {
     Component {
         id: launcherComponent
         AppLauncher {}
+    }
+
+    Component {
+        id: appComponent
+        QtObject {
+            property string title
+            property string filePath
+            property bool isLaunching: false
+            property int launchCount: 0
+            function launchApplication() { launchCount++ }
+        }
+    }
+
+    // No app runs
+    QtObject {
+        id: switcherStub
+        property QtObject switchModel: QtObject {
+            function windowIdForApp(app) { return 0 }
+        }
     }
 
     function findItem(item, test) {
@@ -152,14 +172,76 @@ Item {
             compare(ConfigurationStore.values[data.key], data.value)
         }
 
+        // The result names the desktop file of the app; the app may be in a launcher folder, so it is not in the top
+        // level of the drawer model
+        function test_tapResultStartsApp() {
+            const launcher = createTemporaryObject(launcherComponent, root)
+            launcher.width = root.width
+            launcher.height = root.height
+            launcher.switcher = switcherStub
+            const clock = createTemporaryObject(appComponent, root,
+                                                { "title": "Clock", "filePath": "/apps/clock.desktop" })
+            const chess = createTemporaryObject(appComponent, root,
+                                                { "title": "Chess", "filePath": "/apps/chess.desktop" })
+            launcher.launcherFolderModel.allItems.apps = [clock, chess]
+            SearchResults.rows = [{ "iconTitle": "Chess", "iconSource": "", "category": "Application",
+                                    "extraCaption": "", "iconCaption": "",
+                                    "action": { "type": "exec", "desktop_file": "/apps/chess.desktop" } }]
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            searchPanel.searchField.text = "Che"
+            let row = null
+            tryVerify(() => {
+                row = findItem(launcher, (child) => child.text === "Chess" && child.visible)
+                return row !== null
+            })
+            waitForRendering(row)
+            mouseClick(row)
+            compare(chess.launchCount, 1)
+            compare(clock.launchCount, 0)
+        }
+
         function test_pullShowsSearch() {
             ConfigurationStore.values = { [alwaysKey]: false }
             compare(pullShowsSearch(), true)
         }
 
+        // After a search the panel is small again, and the app grid gets its height back
+        function test_gridAfterSearch() {
+            ConfigurationStore.values = { [alwaysKey]: true }
+            const launcher = createTemporaryObject(launcherComponent, root,
+                                                   { "width": root.width, "height": root.height })
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            // The item around the grid: its height is what is left beside the search panel
+            const gridArea = findItem(launcher, (child) => child.cellWidth !== undefined).parent
+            const gridHeight = gridArea.height
+            const panelHeight = searchPanel.height
+            verify(gridHeight > 0)
+            searchPanel.searchField.forceActiveFocus()
+            searchPanel.searchField.text = "cal"
+            compare(searchPanel.searchActive, true)
+            // The results take the whole launcher
+            compare(searchPanel.y, 0)
+            compare(searchPanel.height, launcher.height)
+            searchPanel.cleanup()
+            compare(searchPanel.searchActive, false)
+            compare(searchPanel.height, panelHeight)
+            compare(gridArea.height, gridHeight)
+        }
+
         function test_pullNever() {
             ConfigurationStore.values = { [alwaysKey]: false, [onPullKey]: false }
             compare(pullShowsSearch(), false)
+        }
+
+        function test_alwaysShowSearchToggle() {
+            failOnWarning(/calculateHeight/)
+            const launcher = createTemporaryObject(launcherComponent, root)
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            verify(searchPanel)
+            ConfigurationStore.write(alwaysKey, false)
+            compare(searchPanel.visible, false)
+            ConfigurationStore.write(alwaysKey, true)
+            compare(searchPanel.visible, true)
         }
     }
 }

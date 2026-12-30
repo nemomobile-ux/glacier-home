@@ -69,7 +69,6 @@ Flickable{
 
         onValueChanged: {
             searchListView.visible =  alwaysShowSearch.value
-            searchListView.calculateHeight()
         }
     }
 
@@ -149,7 +148,6 @@ Flickable{
         z: 2
 
         anchors{
-            top: searchActive ? parent.top : undefined
             bottom: parent.bottom
             bottomMargin: searchActive ? 0 : (Theme.itemSpacingHuge + Theme.itemSpacingLarge)
         }
@@ -283,7 +281,7 @@ Flickable{
                 onYChanged: item.y = y
                 property QtObject modelData : model
                 property int cellIndex: index
-                sourceComponent: object.type == LauncherModel.Folder ? null : app
+                sourceComponent: object.type == LauncherModel.Folder ? folder : app
             }
 
             Component {

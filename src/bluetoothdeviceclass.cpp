@@ -57,8 +57,8 @@ void BluetoothDeviceClass::apply()
     const qreal diagonalInches = std::sqrt(sizeMm.width() * sizeMm.width() + sizeMm.height() * sizeMm.height()) / 25.4;
     const quint8 major = (diagonalInches < 7.0) ? 0x02 : 0x01; // Phone / Computer
     const quint8 minor = (diagonalInches < 7.0) ? 0x0c : 0x1c; // Smartphone / Tablet
-    qCWarning(lcGlacierHomeCoreLog) << "Bluetooth device class candidate" << QString::number((major << 8) | minor, 16)
-                                    << "diagonal(in)" << diagonalInches;
+    qCDebug(lcGlacierHomeCoreLog) << "Bluetooth device class candidate" << QString::number((major << 8) | minor, 16)
+                                  << "diagonal(in)" << diagonalInches;
 
     bool hasAdapter = false;
     const QDBusMessage poweredReply = QDBusInterface(QStringLiteral("org.bluez"),
@@ -90,7 +90,7 @@ void BluetoothDeviceClass::apply()
     file.write(QByteArray::number(major) + " " + QByteArray::number(minor) + "\n");
     file.close();
 
-    qCWarning(lcGlacierHomeCoreLog) << "Requested Bluetooth device class via system helper"
-                                    << QString::number((major << 8) | minor, 16)
-                                    << "diagonal(in)" << diagonalInches;
+    qCInfo(lcGlacierHomeCoreLog) << "Requested Bluetooth device class via system helper"
+                                 << QString::number((major << 8) | minor, 16)
+                                 << "diagonal(in)" << diagonalInches;
 }

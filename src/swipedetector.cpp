@@ -51,6 +51,7 @@ SwipeDetector::SwipeDetector(QObject* parent)
     , m_deltaX(0)
     , m_deltaY(0)
     , m_orientation(0)
+    , m_edgeSize(20)
 {
     if (QCoreApplication::instance()) {
         QCoreApplication::instance()->installEventFilter(this);
@@ -109,6 +110,20 @@ void SwipeDetector::setOrientation(int orientation)
     }
     m_orientation = normalized;
     emit orientationChanged();
+}
+
+qreal SwipeDetector::edgeSize() const
+{
+    return m_edgeSize;
+}
+
+void SwipeDetector::setEdgeSize(qreal edgeSize)
+{
+    if (qFuzzyCompare(m_edgeSize, edgeSize)) {
+        return;
+    }
+    m_edgeSize = edgeSize;
+    emit edgeSizeChanged();
 }
 
 QPointF SwipeDetector::mapPoint(const QPointF& pos, qreal width, qreal height) const
@@ -245,18 +260,16 @@ void SwipeDetector::handlePress(const QPointF& pos, qreal width, qreal height)
     m_threeFingerCandidate = false;
     m_edge = Top;
 
-    const qreal edgeMargin = qMin(width, height) / 4.0;
-
-    if (pos.y() <= edgeMargin) {
+    if (pos.y() <= m_edgeSize) {
         m_edgeGesture = true;
         m_edge = Top;
-    } else if (pos.y() >= height - edgeMargin) {
+    } else if (pos.y() >= height - m_edgeSize) {
         m_edgeGesture = true;
         m_edge = Bottom;
-    } else if (pos.x() <= edgeMargin) {
+    } else if (pos.x() <= m_edgeSize) {
         m_edgeGesture = true;
         m_edge = Left;
-    } else if (pos.x() >= width - edgeMargin) {
+    } else if (pos.x() >= width - m_edgeSize) {
         m_edgeGesture = true;
         m_edge = Right;
     }

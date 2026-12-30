@@ -284,6 +284,14 @@ Item {
         value: comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
     }
 
+    // A swipe for the system starts this close to the screen edge; the rest of the edge area belongs to the app
+    // (for example the header drawer of an app in landscape)
+    Binding {
+        target: SwipeDetector
+        property: "edgeSize"
+        value: Theme.dp(20)
+    }
+
     Connections {
         target: SwipeDetector
 
@@ -777,8 +785,9 @@ Item {
                 window.resize(Qt.size(root.width, root.height))
                 parent = alarmsLayer
             } else {
-                // If not windowed mode make app fullscreen
-                if(windowedMode.value === false) {
+                // If not windowed mode make app fullscreen. In windowed mode too, a window as big as the screen
+                // (lipstick starts each one maximized) gets the space below the status bar, or its bottom is cut off.
+                if (windowedMode.value === false || (window.width >= root.width && window.height >= root.height)) {
                     window.resize(Qt.size(appLayer.width, appLayer.height))
                 }
 

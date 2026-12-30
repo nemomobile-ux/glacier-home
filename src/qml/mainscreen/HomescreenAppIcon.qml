@@ -47,6 +47,8 @@ Item {
             top: appIcon.bottom
             topMargin: Theme.itemSpacingSmall
             horizontalCenter: parent.horizontalCenter
+            // A second line only if it fits in the cell, else the first line is elided
+            bottom: parent.bottom
         }
         width: parent.width - Theme.itemSpacingSmall
         color: Theme.textColor

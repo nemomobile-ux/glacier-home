@@ -1,0 +1,3 @@
+module org.nemomobile.lipstick
+singleton Lipstick 0.1 Lipstick.qml
+WindowPixmapItem 0.1 WindowPixmapItem.qml

@@ -12,6 +12,7 @@ private slots:
     void initTestCase();
     void search_data();
     void search();
+    void actionNamesDesktopFile();
 
 private:
     QStringList titles(const QString& searchString);
@@ -57,6 +58,9 @@ void TstApplicationSearch::search_data()
     QTest::newRow("upper case") << "CAL" << QStringList { "Calendar" };
     QTest::newRow("middle of the name") << "END" << QStringList { "Calendar" };
     QTest::newRow("no match clears the results") << "clock" << QStringList {};
+    QTest::newRow("space after the word") << "calendar " << QStringList { "Calendar" };
+    QTest::newRow("space before the word") << " cal" << QStringList { "Calendar" };
+    QTest::newRow("only spaces") << "  " << QStringList {};
 }
 
 void TstApplicationSearch::search()
@@ -64,6 +68,19 @@ void TstApplicationSearch::search()
     QFETCH(QString, searchString);
     QFETCH(QStringList, result);
     QCOMPARE(titles(searchString), result);
+}
+
+// The launcher finds the app by its desktop file: an index differs between the flat list of apps and the folders
+void TstApplicationSearch::actionNamesDesktopFile()
+{
+    QList<GlacierSearchPlugin::SearchResult> found;
+    QMetaObject::Connection connection = connect(m_plugin, &GlacierSearchPlugin::searchResultReady, this,
+        [&found](QList<GlacierSearchPlugin::SearchResult> results) { found = results; });
+    m_plugin->search("Calendar");
+    disconnect(connection);
+    QCOMPARE(found.size(), 1);
+    QCOMPARE(found.first().action.value("type").toString(), QString("exec"));
+    QVERIFY(found.first().action.value("desktop_file").toString().endsWith("/applications/test-calendar.desktop"));
 }
 
 QTEST_GUILESS_MAIN(TstApplicationSearch)
