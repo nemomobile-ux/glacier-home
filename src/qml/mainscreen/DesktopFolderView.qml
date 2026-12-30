@@ -59,8 +59,10 @@ Item {
             return null
         }
         var name = String(desktopFile).split("/").pop()
-        for (var i = 0; i < launcherModel.itemCount; ++i) {
-            var item = launcherModel.get(i)
+        // All apps, also the ones in launcher folders
+        var apps = launcherModel.allItems
+        for (var i = 0; i < apps.itemCount; ++i) {
+            var item = apps.get(i)
             if (!item) {
                 continue
             }

@@ -43,9 +43,10 @@ Item {
             if (launcherModel && window) {
                 var appId = String(window.appId || "")
                 var title = String(window.title || "")
-                var count = launcherModel.count !== undefined ? launcherModel.count : (launcherModel.rowCount ? launcherModel.rowCount() : 0)
-                for (var i = 0; i < count; i++) {
-                    var entry = launcherModel.get ? launcherModel.get(i) : (launcherModel.item ? launcherModel.item(i) : null)
+                // All apps, also the ones in launcher folders
+                var apps = launcherModel.allItems
+                for (var i = 0; i < apps.itemCount; i++) {
+                    var entry = apps.get(i)
                     if (!entry) {
                         continue
                     }
