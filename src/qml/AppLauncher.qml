@@ -149,7 +149,6 @@ Flickable{
         z: 2
 
         anchors{
-            top: searchActive ? parent.top : undefined
             bottom: parent.bottom
             bottomMargin: searchActive ? 0 : (Theme.itemSpacingHuge + Theme.itemSpacingLarge)
         }
