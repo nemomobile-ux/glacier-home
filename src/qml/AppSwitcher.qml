@@ -157,10 +157,13 @@ Item {
             visible: switcherModel.itemCount > 0
             text: qsTr("Close all")
             onClicked: {
+                // The list has delegates only for the cards near the visible ones
                 for (var i = cardsList.count - 1; i >= 0; i--) {
                     var delegateItem = cardsList.itemAtIndex(i)
                     if (delegateItem && delegateItem.closeWindow) {
                         delegateItem.closeWindow()
+                    } else {
+                        Lipstick.compositor.closeClientForWindowId(switcherModel.windowId(i))
                     }
                 }
             }
