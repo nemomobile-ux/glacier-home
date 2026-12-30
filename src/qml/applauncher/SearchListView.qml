@@ -96,7 +96,7 @@ Item {
             left: parent.left
             right: parent.right
             bottom: searchRow.top
-            topMargin: Theme.itemSpacingSmall
+            topMargin: statusbar.height + Theme.itemSpacingSmall
             bottomMargin: Theme.itemSpacingSmall
         }
         clip: true

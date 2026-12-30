@@ -1,0 +1,2 @@
+module org.nemomobile.lipstick
+singleton Lipstick 0.1 Lipstick.qml
