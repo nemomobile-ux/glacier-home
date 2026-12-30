@@ -638,6 +638,12 @@ Item {
                 screenAngle: comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
                 active: comp ? comp.topmostWindow === appWrapper && appLayer.visible : false
             }
+            WindowFitAppArea {
+                window: appWrapper.window
+                enabled: appWrapper.parent === appLayer
+                screenSize: Qt.size(root.width, root.height)
+                areaSize: Qt.size(appLayer.width, appLayer.height)
+            }
         }
     }
 
