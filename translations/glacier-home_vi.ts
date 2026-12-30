@@ -14,17 +14,17 @@
         <translation>Hủy</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppLauncher.qml" line="92"/>
+        <location filename="../src/qml/AppLauncher.qml" line="93"/>
         <source>Uninstalling application</source>
         <translation>Đang gỡ cài đặt ứng dụng</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppLauncher.qml" line="118"/>
+        <location filename="../src/qml/AppLauncher.qml" line="119"/>
         <source>Package manager</source>
         <translation>Trình quản lý gói</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppLauncher.qml" line="130"/>
+        <location filename="../src/qml/AppLauncher.qml" line="131"/>
         <source>%1 did not show a window</source>
         <translation type="unfinished"></translation>
     </message>
@@ -55,19 +55,32 @@
         <translation type="vanished">Chưa có gì được mở</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="75"/>
+        <location filename="../src/qml/AppSwitcher.qml" line="77"/>
         <source>Recent apps</source>
         <translation>Ứng dụng gần đây</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="86"/>
+        <location filename="../src/qml/AppSwitcher.qml" line="88"/>
         <source>No recent apps</source>
         <translation>Không có ứng dụng gần đây</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="150"/>
+        <location filename="../src/qml/AppSwitcher.qml" line="160"/>
         <source>Close all</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ApplicationSearchPlugin</name>
+    <message>
+        <location filename="../lib/search/plugins/application/applicationsearchplugin.cpp" line="55"/>
+        <source>Application</source>
+        <translation type="unfinished">Ứng dụng</translation>
+    </message>
+    <message>
+        <location filename="../lib/search/plugins/application/applicationsearchplugin.cpp" line="56"/>
+        <source>installed on your device</source>
+        <translation type="unfinished">đã cài đặt trên thiết bị của bạn</translation>
     </message>
 </context>
 <context>
@@ -178,12 +191,12 @@
 <context>
     <name>DesktopFolderView</name>
     <message>
-        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="142"/>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="144"/>
         <source>Folder name</source>
         <translation>Tên thư mục</translation>
     </message>
     <message>
-        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="258"/>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="260"/>
         <source>Hold app icon to remove from folder</source>
         <translation>Nhấn giữ biểu tượng ứng dụng để xóa khỏi thư mục</translation>
     </message>
@@ -201,9 +214,23 @@
         <translation>Mã không đúng</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="247"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="241"/>
+        <source>(%1/%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="248"/>
         <source>Temporarily locked</source>
         <translation>Tạm thời bị khóa</translation>
+    </message>
+</context>
+<context>
+    <name>FeedsPage</name>
+    <message>
+        <location filename="../src/qml/FeedsPage.qml" line="68"/>
+        <source>dddd, MMMM d</source>
+        <extracomment>Date pattern of QLocale::toString(), without the year: dddd = day name, MMMM = month name</extracomment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -217,7 +244,7 @@
 <context>
     <name>HomeDesktop</name>
     <message>
-        <location filename="../src/qml/mainscreen/HomeDesktop.qml" line="253"/>
+        <location filename="../src/qml/mainscreen/HomeDesktop.qml" line="269"/>
         <source>Folder</source>
         <translation>Thư mục</translation>
     </message>
@@ -242,8 +269,8 @@
 <context>
     <name>MainScreen</name>
     <message>
-        <location filename="../src/qml/MainScreen.qml" line="215"/>
-        <source>Device lock by security reason. Lock daemon not started.</source>
+        <location filename="../src/qml/MainScreen.qml" line="224"/>
+        <source>The device is locked: the lock daemon did not start.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -400,7 +427,12 @@
 <context>
     <name>SearchListView</name>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="286"/>
+        <location filename="../src/qml/applauncher/SearchListView.qml" line="212"/>
+        <source>Open %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/applauncher/SearchListView.qml" line="301"/>
         <source>Search</source>
         <translation>Tìm kiếm</translation>
     </message>

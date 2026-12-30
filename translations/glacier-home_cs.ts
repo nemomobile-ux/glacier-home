@@ -14,24 +14,24 @@
         <translation>Zrušit</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppLauncher.qml" line="92"/>
+        <location filename="../src/qml/AppLauncher.qml" line="93"/>
         <source>Uninstalling application</source>
         <translation>Odinstalovává se aplikace</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppLauncher.qml" line="118"/>
+        <location filename="../src/qml/AppLauncher.qml" line="119"/>
         <source>Package manager</source>
         <translation>Správce balíčků</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppLauncher.qml" line="130"/>
+        <location filename="../src/qml/AppLauncher.qml" line="131"/>
         <source>%1 did not show a window</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplikace %1 nezobrazila okno</translation>
     </message>
     <message>
         <location filename="../src/qml/AppLauncher.qml" line="384"/>
         <source>Add to home screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Přidat na domovskou obrazovku</translation>
     </message>
     <message>
         <location filename="../src/qml/AppLauncher.qml" line="406"/>
@@ -55,19 +55,32 @@
         <translation type="vanished">Ještě není nic otevřeno</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="75"/>
+        <location filename="../src/qml/AppSwitcher.qml" line="77"/>
         <source>Recent apps</source>
         <translation>Poslední aplikace</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="86"/>
+        <location filename="../src/qml/AppSwitcher.qml" line="88"/>
         <source>No recent apps</source>
         <translation>Žádné poslední aplikace</translation>
     </message>
     <message>
-        <location filename="../src/qml/AppSwitcher.qml" line="150"/>
+        <location filename="../src/qml/AppSwitcher.qml" line="160"/>
         <source>Close all</source>
-        <translation type="unfinished"></translation>
+        <translation>Zavřít vše</translation>
+    </message>
+</context>
+<context>
+    <name>ApplicationSearchPlugin</name>
+    <message>
+        <location filename="../lib/search/plugins/application/applicationsearchplugin.cpp" line="55"/>
+        <source>Application</source>
+        <translation>Aplikace</translation>
+    </message>
+    <message>
+        <location filename="../lib/search/plugins/application/applicationsearchplugin.cpp" line="56"/>
+        <source>installed on your device</source>
+        <translation>nainstalováno ve vašem zařízení</translation>
     </message>
 </context>
 <context>
@@ -116,17 +129,17 @@
     <message>
         <location filename="../src/qml/bluetooth/BtObexRequestOverlay.qml" line="85"/>
         <source>Bluetooth file transfer</source>
-        <translation type="unfinished"></translation>
+        <translation>Přenos souboru přes Bluetooth</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/BtObexRequestOverlay.qml" line="116"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/BtObexRequestOverlay.qml" line="125"/>
         <source>Accept</source>
-        <translation type="unfinished"></translation>
+        <translation>Přijmout</translation>
     </message>
 </context>
 <context>
@@ -157,33 +170,33 @@
     <message>
         <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="87"/>
         <source>Bluetooth pairing</source>
-        <translation type="unfinished"></translation>
+        <translation>Párování Bluetooth</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="105"/>
         <source>Code: </source>
-        <translation type="unfinished"></translation>
+        <translation>Kód: </translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="118"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/BtRequestOverlay.qml" line="127"/>
         <source>Connect</source>
-        <translation type="unfinished">Připojit</translation>
+        <translation>Připojit</translation>
     </message>
 </context>
 <context>
     <name>DesktopFolderView</name>
     <message>
-        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="142"/>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="144"/>
         <source>Folder name</source>
         <translation>Název složky</translation>
     </message>
     <message>
-        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="258"/>
+        <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="260"/>
         <source>Hold app icon to remove from folder</source>
         <translation>Podržením ikony aplikace ji odstraníte ze složky</translation>
     </message>
@@ -201,7 +214,12 @@
         <translation>Nesprávný kód</translation>
     </message>
     <message>
-        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="247"/>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="241"/>
+        <source>(%1/%2)</source>
+        <translation>(%1/%2)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="248"/>
         <source>Temporarily locked</source>
         <translation>Dočasně uzamčeno</translation>
     </message>
@@ -209,8 +227,10 @@
 <context>
     <name>FeedsPage</name>
     <message>
+        <location filename="../src/qml/FeedsPage.qml" line="68"/>
         <source>dddd, MMMM d</source>
-        <translation type="vanished">dddd d. MMMM</translation>
+        <extracomment>Date pattern of QLocale::toString(), without the year: dddd = day name, MMMM = month name</extracomment>
+        <translation>dddd d. MMMM</translation>
     </message>
 </context>
 <context>
@@ -224,7 +244,7 @@
 <context>
     <name>HomeDesktop</name>
     <message>
-        <location filename="../src/qml/mainscreen/HomeDesktop.qml" line="253"/>
+        <location filename="../src/qml/mainscreen/HomeDesktop.qml" line="269"/>
         <source>Folder</source>
         <translation>Složka</translation>
     </message>
@@ -249,9 +269,9 @@
 <context>
     <name>MainScreen</name>
     <message>
-        <location filename="../src/qml/MainScreen.qml" line="215"/>
-        <source>Device lock by security reason. Lock daemon not started.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/qml/MainScreen.qml" line="224"/>
+        <source>The device is locked: the lock daemon did not start.</source>
+        <translation>Zařízení je zamčené: služba zámku se nespustila.</translation>
     </message>
 </context>
 <context>
@@ -259,7 +279,7 @@
     <message>
         <location filename="../src/qml/mainscreen/MediaCard.qml" line="195"/>
         <source>Media player</source>
-        <translation type="unfinished"></translation>
+        <translation>Přehrávač médií</translation>
     </message>
 </context>
 <context>
@@ -336,7 +356,7 @@
     <message>
         <location filename="../src/qml/notifications/NotificationItem.qml" line="352"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Otevřít</translation>
     </message>
 </context>
 <context>
@@ -344,12 +364,12 @@
     <message>
         <location filename="../src/qml/mainscreen/NotificationShade.qml" line="237"/>
         <source>dddd, MMMM d</source>
-        <translation type="unfinished">dddd d. MMMM</translation>
+        <translation>dddd d. MMMM</translation>
     </message>
     <message>
         <location filename="../src/qml/mainscreen/NotificationShade.qml" line="320"/>
         <source>Other notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Další oznámení</translation>
     </message>
 </context>
 <context>
@@ -357,22 +377,22 @@
     <message>
         <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="55"/>
         <source>Bluetooth pairing</source>
-        <translation type="unfinished"></translation>
+        <translation>Párování Bluetooth</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="75"/>
         <source>Code: </source>
-        <translation type="unfinished"></translation>
+        <translation>Kód: </translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="88"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/RequestConfirmationDialog.qml" line="98"/>
         <source>Connect</source>
-        <translation type="unfinished">Připojit</translation>
+        <translation>Připojit</translation>
     </message>
 </context>
 <context>
@@ -380,17 +400,17 @@
     <message>
         <location filename="../src/qml/bluetooth/RequestObexDialog.qml" line="55"/>
         <source>Bluetooth file transfer</source>
-        <translation type="unfinished"></translation>
+        <translation>Přenos souboru přes Bluetooth</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/RequestObexDialog.qml" line="86"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../src/qml/bluetooth/RequestObexDialog.qml" line="96"/>
         <source>Accept</source>
-        <translation type="unfinished"></translation>
+        <translation>Přijmout</translation>
     </message>
 </context>
 <context>
@@ -398,7 +418,7 @@
     <message>
         <location filename="../src/qml/compositor/RotateButton.qml" line="53"/>
         <source>Rotate the screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Otočit obrazovku</translation>
     </message>
 </context>
 <context>
@@ -417,7 +437,12 @@
 <context>
     <name>SearchListView</name>
     <message>
-        <location filename="../src/qml/applauncher/SearchListView.qml" line="286"/>
+        <location filename="../src/qml/applauncher/SearchListView.qml" line="212"/>
+        <source>Open %1</source>
+        <translation>Otevřít %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/applauncher/SearchListView.qml" line="301"/>
         <source>Search</source>
         <translation>Hledat</translation>
     </message>

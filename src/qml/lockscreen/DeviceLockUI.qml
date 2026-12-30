@@ -238,8 +238,9 @@ Item {
         case AuthenticationInput.IncorrectSecurityCode:
             feedbackLabel.text = qsTr("Incorrect code")
             if (authenticationInput.maximumAttempts !== -1) {
-                attemptsRemainingLabel.text = qsTr("(" + (authenticationInput.maximumAttempts - data.attemptsRemaining)
-                                                   + "/" + authenticationInput.maximumAttempts + ")")
+                attemptsRemainingLabel.text = qsTr("(%1/%2)")
+                        .arg(authenticationInput.maximumAttempts - data.attemptsRemaining)
+                        .arg(authenticationInput.maximumAttempts)
             }
             animation.start()
             break

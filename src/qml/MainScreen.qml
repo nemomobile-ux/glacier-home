@@ -221,7 +221,7 @@ Item {
         focus: visible
 
         Label{
-            text: qsTr("Device lock by security reason. Lock daemon not started.")
+            text: qsTr("The device is locked: the lock daemon did not start.")
             color: "black"
             anchors.centerIn: parent
         }
