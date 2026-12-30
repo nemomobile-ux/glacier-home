@@ -246,6 +246,8 @@ Item {
                         dragging = false
                         desktopDelegate.z = 1
                         clearDropTargets()
+                        // Before the model changes: a new folder resets the model and destroys this delegate
+                        root.iconDragEnded()
 
                         var centerX = desktopDelegate.x + desktopDelegate.width / 2
                         var centerY = desktopDelegate.y + desktopDelegate.height / 2
@@ -255,11 +257,9 @@ Item {
                             if (root.dockFull) {
                                 desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
                                 desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
-                                root.iconDragEnded()
                                 return
                             }
                             var dockName = desktopDelegate.desktopFile
-                            root.iconDragEnded()
                             root.moveIconToDock(dockName)
                             return
                         }
@@ -267,12 +267,10 @@ Item {
                         var target = root.desktopItemAt(centerX, centerY, desktopDelegate.desktopFile, desktopDelegate.folderId)
                         if (desktopDelegate.itemType === "app" && target && target.itemType === "app") {
                             homescreenModel.createDesktopFolder(desktopDelegate.desktopFile, target.desktopFile, target.gridX, target.gridY, target.page, qsTr("Folder"), Theme.accentColor)
-                            root.iconDragEnded()
                             return
                         }
                         if (desktopDelegate.itemType === "app" && target && target.itemType === "folder") {
                             homescreenModel.addAppToDesktopFolder(target.folderId, desktopDelegate.desktopFile)
-                            root.iconDragEnded()
                             return
                         }
 
@@ -290,7 +288,6 @@ Item {
                         }
                         desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
                         desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
-                        root.iconDragEnded()
                     }
 
                     onCanceled: {
