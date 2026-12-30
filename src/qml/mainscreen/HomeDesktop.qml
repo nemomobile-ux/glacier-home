@@ -13,10 +13,22 @@ Item {
     property var launcherModel
     property var homescreenModel
     property var switcher
-    property int columns: 4
-    property int rows: 6
     // The scaling of glacier-settings (Display), as in the app drawer
     property real sizeFactor: Theme.dpScaleFactor
+    // As in the app drawer: at the scaling 1 a cell is a quarter of the shorter screen side
+    readonly property int cellSize: Math.max(1, Math.floor(Math.min(width, height) / 4 * sizeFactor))
+    readonly property int columns: Math.max(1, Math.floor(Math.max(desktopArea.width, Math.min(width, height))
+                                                          / cellSize))
+    // The rows of the app drawer that fit, or more when the icons need them
+    readonly property int fittingRows: Math.max(1, Math.floor(desktopArea.height / (cellSize * 0.58
+                                                + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6)))
+    readonly property int rows: Math.max(fittingRows, Math.ceil(shownCount / columns))
+    // The stored positions are cells of the portrait grid at the scaling 1, which has 4 columns. The desktop shows
+    // the icons in the same reading order in its own columns.
+    readonly property int storedColumns: 4
+    property int shownCount: 0
+    // The shown cell of each icon, by its key
+    property var shownCells: ({})
     property real dockTopY: height
     // The dock has a slot for each of its 4 apps and no more
     property bool dockFull: false
@@ -53,6 +65,53 @@ Item {
         }
         return null
     }
+
+    // Icons keep their cell in reading order. When they do not fit, the last ones move back just enough.
+    function updateCells() {
+        var shown = []
+        for (var i = 0; i < desktopRepeater.count; ++i) {
+            var item = desktopRepeater.itemAt(i)
+            if (item && item.shown) {
+                shown.push(item)
+            }
+        }
+        shown.sort(function(a, b) { return a.storedCell - b.storedCell })
+        var next = columns * Math.max(fittingRows, Math.ceil(shown.length / columns))
+        var cells = {}
+        for (var j = shown.length - 1; j >= 0; --j) {
+            next = Math.min(shown[j].storedCell, next - 1)
+            cells[shown[j].key] = next
+        }
+        shownCount = shown.length
+        shownCells = cells
+    }
+
+    function storeCell(item, cell) {
+        var gridX = cell % storedColumns
+        var gridY = Math.floor(cell / storedColumns)
+        if (item.itemType === "folder") {
+            homescreenModel.moveDesktopFolder(item.folderId, gridX, gridY, item.page)
+        } else {
+            homescreenModel.moveDesktopApp(item.desktopFile, gridX, gridY, item.page)
+        }
+    }
+
+    // An icon moved by hand: the icons that do not show in their stored cells are stored where they are seen
+    function storeShownCells() {
+        var moved = []
+        for (var i = 0; i < desktopRepeater.count; ++i) {
+            var item = desktopRepeater.itemAt(i)
+            if (item && item.shown && item.cell !== item.storedCell) {
+                moved.push(item)
+            }
+        }
+        for (var j = 0; j < moved.length; ++j) {
+            storeCell(moved[j], moved[j].cell)
+        }
+    }
+
+    onColumnsChanged: Qt.callLater(updateCells)
+    onFittingRowsChanged: Qt.callLater(updateCells)
 
     function desktopItemAt(centerX, centerY, excludeDesktopFile, excludeFolderId) {
         for (var i = 0; i < desktopRepeater.count; ++i) {
@@ -95,7 +154,7 @@ Item {
         // As big as in the app drawer, but it and one line of its label fit in the cell
         property real iconSize: Math.min(Math.min(root.width, root.height) / 4 * 0.58 * root.sizeFactor,
                                          labelBeside ? iconBesideLabel : iconAboveLabel)
-        property real iconBesideLabel: Math.min(cellH * 0.8, cellW / 3)
+        property real iconBesideLabel: Math.min(cellH * 0.8, cellW / 2)
         property real iconAboveLabel: Math.min(cellW - Theme.itemSpacingSmall * 2,
                                                cellH - Theme.itemSpacingSmall * 2 - Theme.fontSizeSmall * 1.4)
 
@@ -105,9 +164,13 @@ Item {
 
             delegate: Item {
                 id: desktopDelegate
-                visible: model.location === "desktop" && model.page === 0 && (model.itemType === "app" || model.itemType === "folder")
-                x: model.gridX * desktopArea.cellW
-                y: model.gridY * desktopArea.cellH
+                property bool shown: model.location === "desktop" && model.page === 0 && (model.itemType === "app" || model.itemType === "folder")
+                visible: shown
+                property int storedCell: model.gridY * root.storedColumns + model.gridX
+                property string key: itemType === "folder" ? "folder " + folderId : desktopFile
+                property int cell: root.shownCells[key] !== undefined ? root.shownCells[key] : storedCell
+                x: (cell % root.columns) * desktopArea.cellW
+                y: Math.floor(cell / root.columns) * desktopArea.cellH
                 width: desktopArea.cellW * (model.widthCells > 0 ? model.widthCells : 1)
                 height: desktopArea.cellH * (model.heightCells > 0 ? model.heightCells : 1)
                 z: dragArea.dragging ? 10 : 1
@@ -123,6 +186,16 @@ Item {
                 property int gridY: model.gridY
                 property int page: model.page
                 property bool dropTarget: false
+
+                function placeInCell() {
+                    x = Qt.binding(function() { return (cell % root.columns) * desktopArea.cellW })
+                    y = Qt.binding(function() { return Math.floor(cell / root.columns) * desktopArea.cellH })
+                }
+
+                onShownChanged: Qt.callLater(root.updateCells)
+                onStoredCellChanged: Qt.callLater(root.updateCells)
+                Component.onCompleted: Qt.callLater(root.updateCells)
+                Component.onDestruction: Qt.callLater(root.updateCells)
 
                 Behavior on x {
                     enabled: !dragArea.dragging
@@ -267,8 +340,7 @@ Item {
 
                         if (globalPos.y >= root.dockTopY && desktopDelegate.itemType === "app") {
                             if (root.dockFull) {
-                                desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
-                                desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
+                                desktopDelegate.placeInCell()
                                 return
                             }
                             var dockName = desktopDelegate.desktopFile
@@ -293,13 +365,9 @@ Item {
                         if (newGridY < 0) newGridY = 0
                         if (newGridY > root.rows - 1) newGridY = root.rows - 1
 
-                        if (desktopDelegate.itemType === "folder") {
-                            homescreenModel.moveDesktopFolder(desktopDelegate.folderId, newGridX, newGridY, desktopDelegate.page)
-                        } else {
-                            homescreenModel.moveDesktopApp(desktopDelegate.desktopFile, newGridX, newGridY, desktopDelegate.page)
-                        }
-                        desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
-                        desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
+                        root.storeShownCells()
+                        root.storeCell(desktopDelegate, newGridY * root.columns + newGridX)
+                        desktopDelegate.placeInCell()
                     }
 
                     onCanceled: {
@@ -307,8 +375,7 @@ Item {
                             dragging = false
                             desktopDelegate.z = 1
                             clearDropTargets()
-                            desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
-                            desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
+                            desktopDelegate.placeInCell()
                             root.iconDragEnded()
                         }
                     }
