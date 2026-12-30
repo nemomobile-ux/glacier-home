@@ -37,6 +37,12 @@ Page {
     }
 
     ConfigurationValue {
+        id: statusbarInApps
+        key: "/home/glacier/homeScreen/statusbarInApps"
+        defaultValue: true
+    }
+
+    ConfigurationValue {
         id: alwaysShowSearch
         key: "/home/glacier/appLauncher/alwaysShowSearch"
         defaultValue: true
@@ -126,6 +132,14 @@ Page {
             text: qsTr("Enable windowed mode")
             checked: windowedMode.value
             onClicked: windowedMode.value = checked
+        }
+
+        CheckDelegate {
+            id: statusbarInAppsCheck
+            width: parent.width
+            text: qsTr("Show status bar in apps")
+            checked: statusbarInApps.value
+            onClicked: statusbarInApps.value = checked
         }
 
         GlacierRoller {
