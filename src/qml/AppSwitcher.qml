@@ -100,6 +100,8 @@ Item {
             anchors.bottom: closeAllButton.top
             anchors.bottomMargin: Theme.itemSpacingLarge
             orientation: ListView.Horizontal
+            // An empty list would take the taps on the background
+            visible: count > 0
             clip: true
             spacing: Theme.itemSpacingLarge
             snapMode: ListView.SnapToItem
