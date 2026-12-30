@@ -56,6 +56,12 @@ Item {
     }
 
     ConfigurationValue {
+        id: infinityPager
+        key: "/home/glacier/homeScreen/infinityPager"
+        defaultValue: false
+    }
+
+    ConfigurationValue {
         id: windowedMode
         key: "/home/glacier/windowedMode"
         defaultValue: false
@@ -456,7 +462,16 @@ Item {
             else if (oEdge === 180) { dxDir = -ldxDir; dyDir = -ldyDir }
             else if (oEdge === 270) { dxDir = ldyDir; dyDir = -ldxDir }
 
-            if (edge === SwipeDetector.Bottom || edge === SwipeDetector.Left || edge === SwipeDetector.Right) {
+            if (edge === SwipeDetector.Bottom && infinityPager.value) {
+                // As in 1.x: a swipe up from the bottom edge closes the app
+                swipeCloseAnimation.windowId = comp.topmostWindow.window.windowId
+                swipeCloseOpacity.target = comp.topmostWindow
+                swipeCloseX.target = layer
+                swipeCloseY.target = layer
+                swipeCloseX.to = dxDir !== 0 ? (dxDir < 0 ? -root.width : root.width) : layer.x
+                swipeCloseY.to = dyDir !== 0 ? (dyDir < 0 ? -root.height : root.height) : baseY
+                swipeCloseAnimation.start()
+            } else if (edge === SwipeDetector.Bottom || edge === SwipeDetector.Left || edge === SwipeDetector.Right) {
                 swipeHomeOpacity.target = comp.topmostWindow
                 swipeHomeX.target = layer
                 swipeHomeY.target = layer
