@@ -228,11 +228,28 @@ Item {
             compare(searchPanel.searchActive, true)
             // The results take the whole launcher
             compare(searchPanel.y, 0)
-            compare(searchPanel.height, launcher.height)
+            compare(searchPanel.height, launcher.height - searchPanel.anchors.bottomMargin)
             searchPanel.cleanup()
             compare(searchPanel.searchActive, false)
             compare(searchPanel.height, panelHeight)
             compare(gridArea.height, gridHeight)
+        }
+
+        // A tap on the field does not move it; no keyboard is shown here, so no space is kept free for one
+        function test_fieldStaysOnFocus() {
+            ConfigurationStore.values = { [alwaysKey]: true }
+            const launcher = createTemporaryObject(launcherComponent, root,
+                                                   { "width": root.width, "height": root.height })
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            const field = searchPanel.searchField
+            waitForRendering(field)
+            const before = field.mapToItem(launcher, 0, 0).y
+            mouseClick(field)
+            verify(field.activeFocus)
+            compare(searchPanel.searchActive, true)
+            compare(field.mapToItem(launcher, 0, 0).y, before)
+            field.text = "cal"
+            compare(field.mapToItem(launcher, 0, 0).y, before)
         }
 
         // The first result is not under the status bar

@@ -149,7 +149,7 @@ Flickable{
 
         anchors{
             bottom: parent.bottom
-            bottomMargin: searchActive ? 0 : (Theme.itemSpacingHuge + Theme.itemSpacingLarge)
+            bottomMargin: Theme.itemSpacingHuge + Theme.itemSpacingLarge
         }
 
         Timer{

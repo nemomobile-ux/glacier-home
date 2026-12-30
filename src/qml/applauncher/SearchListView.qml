@@ -39,14 +39,15 @@ import org.nemomobile.glacier
 
 Item {
     id: searchList
-    height: searchActive ? (parent ? parent.height : 0) : (searchRow.height + Theme.itemSpacingLarge * 2)
+    // Active, it reaches up to the top of the launcher; its bottom and so the field stay where they are
+    height: searchActive ? (parent ? parent.height - anchors.bottomMargin : 0)
+                         : (searchRow.height + Theme.itemSpacingLarge * 2)
 
     property alias searchField: searchField
     property alias searchString: searchField.text
     property bool searchActive: searchField.activeFocus || searchField.text.length > 0
-    property real keyboardMargin: (Qt.inputMethod.visible && Qt.inputMethod.keyboardRectangle.height > 0)
-        ? Qt.inputMethod.keyboardRectangle.height
-        : (searchField.activeFocus ? parent.height * 0.32 : 0)
+    // Only a keyboard that is really shown moves the field
+    property real keyboardMargin: Qt.inputMethod.visible ? Qt.inputMethod.keyboardRectangle.height : 0
 
     GlacierSearchModel {
         id: searchModel
