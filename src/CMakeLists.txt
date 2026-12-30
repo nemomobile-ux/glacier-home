@@ -15,6 +15,10 @@ set(SRC
     logging.h
     logging.cpp
     glacier_global.h
+    sailjailpromptagent.cpp
+    sailjailpromptagent.h
+    sailjailprompt.cpp
+    sailjailprompt.h
     models/glacierwindowmodel.cpp
     models/glacierwindowmodel.h
     models/controlcenterbuttonsmodel.cpp

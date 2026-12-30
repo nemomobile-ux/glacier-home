@@ -831,6 +831,10 @@ Item {
         z: 400
     }
 
+    SailjailPermissionDialog{
+        id: sailjailPermissionDialog
+    }
+
     Connections {
         target: volumeControl
         function onShowAudioWarning() {
