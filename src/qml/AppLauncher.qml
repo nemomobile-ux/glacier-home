@@ -69,7 +69,6 @@ Flickable{
 
         onValueChanged: {
             searchListView.visible =  alwaysShowSearch.value
-            searchListView.calculateHeight()
         }
     }
 
