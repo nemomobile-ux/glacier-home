@@ -16,6 +16,8 @@ Item {
     property int columns: 4
     property int rows: 6
     property real dockTopY: height
+    // The dock has a slot for each of its 4 apps and no more
+    property bool dockFull: false
 
     signal openAppDrawer()
     signal iconDragStarted()
@@ -250,6 +252,12 @@ Item {
                         var globalPos = desktopArea.mapToItem(root, centerX, centerY)
 
                         if (globalPos.y >= root.dockTopY && desktopDelegate.itemType === "app") {
+                            if (root.dockFull) {
+                                desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
+                                desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
+                                root.iconDragEnded()
+                                return
+                            }
                             var dockName = desktopDelegate.desktopFile
                             root.iconDragEnded()
                             root.moveIconToDock(dockName)
