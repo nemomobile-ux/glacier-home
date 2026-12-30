@@ -209,7 +209,7 @@ Item {
 
                 Label {
                     id: extraLabel
-                    text: extraCaption ? extraCaption : category === "Application" ? qsTr("Open" + " " + iconCaption) : ""
+                    text: extraCaption ? extraCaption : action.type === "exec" ? qsTr("Open %1").arg(iconTitle) : ""
                     anchors {
                         top: mainLabel.bottom
                         left: mainLabel.left
