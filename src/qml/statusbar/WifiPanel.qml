@@ -47,7 +47,7 @@ Component {
         }
 
         property list<QtObject> _data: [
-            TechnologyModel {
+            TechnologyServiceModel {
                 id: wifimodel
                 name: "wifi"
             }

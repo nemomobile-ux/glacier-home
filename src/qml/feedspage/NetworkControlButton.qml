@@ -27,7 +27,7 @@ ControlButton {
     id: networkControlButton
     property alias networkingModel: networkingModel.name
 
-    TechnologyModel {
+    TechnologyServiceModel {
         id: networkingModel
 
         onTechnologiesChanged: {
