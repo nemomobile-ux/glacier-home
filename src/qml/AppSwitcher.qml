@@ -124,6 +124,12 @@ Item {
                     switcherItem.close()
                 }
 
+                // A tap beside the card, like a tap on the background
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: switcherRoot.close()
+                }
+
                 SwitcherItem {
                     id: switcherItem
                     anchors.fill: parent
