@@ -36,8 +36,17 @@ Item {
     id: notificationWindow
     property alias summary: summary.text
     property alias body: body.text
-    width: Lipstick.compositor.quickWindow.width
-    height: Lipstick.compositor.quickWindow.height
+    // The banner turns with the screen like the status bar of the compositor; the window itself is not turned
+    readonly property int screenAngle: {
+        var a = Screen.angleBetween(Lipstick.compositor.screenOrientation, Screen.primaryOrientation)
+        return ((a % 360) + 360) % 360
+    }
+    readonly property bool turned: screenAngle === 90 || screenAngle === 270
+    width: turned ? Lipstick.compositor.quickWindow.height : Lipstick.compositor.quickWindow.width
+    height: turned ? Lipstick.compositor.quickWindow.width : Lipstick.compositor.quickWindow.height
+    x: (Lipstick.compositor.quickWindow.width - width) / 2
+    y: (Lipstick.compositor.quickWindow.height - height) / 2
+    rotation: screenAngle
 
     Connections{
         target: notificationPreviewPresenter
