@@ -36,6 +36,13 @@ Item {
         id: lockScreen
     }
 
+    // The status bar of the home screen lies over the top of the launcher
+    Item {
+        id: statusbar
+        width: root.width
+        height: 40
+    }
+
     // The settings page is not on a page stack here
     property Item pageStack: null
     QtObject {
@@ -226,6 +233,23 @@ Item {
             compare(searchPanel.searchActive, false)
             compare(searchPanel.height, panelHeight)
             compare(gridArea.height, gridHeight)
+        }
+
+        // The first result is not under the status bar
+        function test_resultsBelowStatusbar() {
+            const launcher = createTemporaryObject(launcherComponent, root,
+                                                   { "width": root.width, "height": root.height })
+            launcher.switcher = switcherStub
+            SearchResults.rows = [{ "iconTitle": "Chess", "iconSource": "", "category": "Application",
+                                    "extraCaption": "", "iconCaption": "",
+                                    "action": { "type": "exec", "desktop_file": "/apps/chess.desktop" } }]
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            searchPanel.searchField.text = "Che"
+            const results = findItem(launcher, (child) => child.section !== undefined && child.model !== undefined)
+            verify(results)
+            tryCompare(results, "visible", true)
+            verify(results.mapToItem(launcher, 0, 0).y >= statusbar.height,
+                   "results start at " + results.mapToItem(launcher, 0, 0).y)
         }
 
         function test_pullNever() {
