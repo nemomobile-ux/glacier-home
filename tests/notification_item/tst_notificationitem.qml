@@ -7,7 +7,7 @@ import "../../src/qml/notifications"
 Item {
     id: root
     width: 720
-    height: 400
+    height: 600
 
     // Two images of the source tree stand in for the app icon and the photo; a missing file would show the Glacier logo
     readonly property string appIconPath: Qt.resolvedUrl("../../src/qml/images/notification-circle.png").toString()
@@ -44,6 +44,23 @@ Item {
         notification: reminder
     }
 
+    // A missed call as commhistoryd posts it: generated action names, the text is in displayName
+    ActionNotification {
+        id: missedCall
+        remoteActions: [{ "name": "action_1798620359_1", "displayName": "Call back",
+                          "service": "com.jolla.voicecall.ui",
+                          "path": "/", "iface": "com.jolla.voicecall.ui", "method": "dial", "arguments": ["123"] },
+                        { "name": "dismiss", "service": "org.example.Calls", "path": "/", "iface": "org.example.Calls",
+                          "method": "dismiss", "arguments": [] }]
+    }
+
+    NotificationItem {
+        id: missedCallItem
+        y: 400
+        width: 720
+        notification: missedCall
+    }
+
     TestCase {
         name: "NotificationItem"
         when: windowShown
@@ -60,6 +77,43 @@ Item {
             compare(dbus.calls[0].args.length, 2)
             compare(dbus.calls[0].args[0], "42")
             compare(dbus.calls[0].args[1], true)
+        }
+
+        function actionLabels(item) {
+            const labels = []
+            const buttons = findChild(item, "actionButton").parent.children
+            for (let i = 0; i < buttons.length; i++) {
+                // The label is the child with a text
+                const children = buttons[i].objectName === "actionButton" ? buttons[i].children : []
+                for (let j = 0; j < children.length; j++) {
+                    if (children[j].text !== undefined) {
+                        labels.push(children[j])
+                    }
+                }
+            }
+            return labels
+        }
+
+        // The button shows displayName; the action name only when there is no displayName
+        function test_actionDisplayName() {
+            const labels = actionLabels(missedCallItem)
+            compare(labels.length, 2)
+            compare(labels[0].text, "Call back")
+            compare(labels[1].text, "dismiss")
+        }
+
+        // The faint button background must not fade the text with it
+        function test_actionTextOpacity() {
+            const label = actionLabels(missedCallItem)[0]
+            let opacity = 1
+            for (let item = label; item; item = item.parent) {
+                opacity *= item.opacity
+            }
+            compare(opacity, 1)
+            // The background is the text color, only transparent
+            const background = label.parent.color
+            verify(Qt.colorEqual(Qt.alpha(background, 1), label.color))
+            verify(background.a > 0 && background.a < 0.5)
         }
 
         function test_imageOfNotification() {
