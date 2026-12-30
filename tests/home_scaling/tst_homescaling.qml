@@ -55,6 +55,11 @@ Item {
         function moveDesktopFolder(folderId, gridX, gridY, page) {
             moveItem("folderId", folderId, gridX, gridY, page)
         }
+
+        function addDesktopApp(desktopFile, gridX, gridY, page) {
+            append({ "location": "desktop", "page": page, "itemType": "app", "gridX": gridX, "gridY": gridY,
+                     "desktopFile": desktopFile, "widthCells": 1, "heightCells": 1 })
+        }
     }
 
     Component {
@@ -276,6 +281,93 @@ Item {
             compare(items[0].cell, free)
             const stored = storedCells()
             compare(new Set(stored).size, stored.length, "cells " + stored)
+        }
+
+        // The shown icons by their key, with their shown cells
+        function shownItems(desktop) {
+            return findAll(desktop, (child) => child.storedCell !== undefined && child.shown, [])
+        }
+
+        function shownCellsByKey(desktop) {
+            const cells = {}
+            for (const item of shownItems(desktop)) {
+                cells[item.key] = item.cell
+            }
+            return cells
+        }
+
+        // A new app: the other icons stay where they are seen, it is stored as shown, and no two icons share a cell
+        function verifyNewApp(desktop, before, cell) {
+            tryVerify(() => shownItems(desktop).some((item) => item.key === "new.desktop"), 1000, "new app shown")
+            const items = shownItems(desktop)
+            tryVerify(() => items.every((item) => item.cell === item.storedCell), 1000, "stored as shown")
+            const after = shownCellsByKey(desktop)
+            compare(after["new.desktop"], cell, "cell of the new app")
+            for (const key in before) {
+                compare(after[key], before[key], key + " kept its cell")
+            }
+            const stored = storedCells()
+            compare(new Set(stored).size, stored.length, "cells " + stored)
+        }
+
+        // "Add to home screen" at the scaling 1.4 in landscape (more columns than stored) and 2 in portrait (fewer):
+        // the first free cell of the grid that is shown, not of the stored 4 x 6 grid
+        function test_addToHomeScreen_data() {
+            return [
+                { "tag": "vm 1.4", "width": 1280, "height": 800, "factor": 1.4 },
+                { "tag": "vm 2", "width": 1280, "height": 800, "factor": 2 },
+                { "tag": "portrait 2", "width": 720, "height": 1440, "factor": 2 }
+            ]
+        }
+
+        function test_addToHomeScreen(data) {
+            const desktop = createDesktop(data.width, data.height, data.factor)
+            const before = shownCellsByKey(desktop)
+            const used = Object.values(before)
+            let free = 0
+            while (used.indexOf(free) !== -1) {
+                free++
+            }
+            desktop.addApp("new.desktop")
+            verifyNewApp(desktop, before, free)
+        }
+
+        // A drop from the dock: the shown cell under the point, or the next free one when that cell has an icon
+        function test_dropFromDock_data() {
+            return [
+                { "tag": "vm 1.4 free", "width": 1280, "height": 800, "factor": 1.4, "occupied": false },
+                { "tag": "vm 2 free", "width": 1280, "height": 800, "factor": 2, "occupied": false },
+                { "tag": "vm 2 on an icon", "width": 1280, "height": 800, "factor": 2, "occupied": true },
+                { "tag": "portrait 2 free", "width": 720, "height": 1440, "factor": 2, "occupied": false }
+            ]
+        }
+
+        function test_dropFromDock(data) {
+            // Without the folder, also the small grids have a free cell
+            layoutModel.remove(layoutModel.count - 1)
+            const desktop = createDesktop(data.width, data.height, data.factor)
+            const before = shownCellsByKey(desktop)
+            const used = Object.values(before)
+            // The last free cell of the shown grid, or the cell of the last icon
+            let target = desktop.columns * desktop.rows - 1
+            while (used.indexOf(target) !== -1 !== data.occupied) {
+                target--
+            }
+            verify(target >= 0, "a target cell")
+            let expected = target
+            while (used.indexOf(expected) !== -1) {
+                expected++
+            }
+            const item = shownItems(desktop)[0]
+            const x = item.parent.x + (target % desktop.columns + 0.5) * item.width
+            const y = item.parent.y + (Math.floor(target / desktop.columns) + 0.5) * item.height
+            desktop.addAppAt("new.desktop", x, y)
+            verifyNewApp(desktop, before, expected)
+            // The new icon is under the point, unless that cell had an icon
+            const added = shownItems(desktop).find((child) => child.key === "new.desktop")
+            const p = added.mapToItem(desktop, 0, 0)
+            compare(x >= p.x && x <= p.x + added.width && y >= p.y && y <= p.y + added.height, !data.occupied,
+                    "under the point")
         }
     }
 }

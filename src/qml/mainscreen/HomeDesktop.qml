@@ -110,6 +110,40 @@ Item {
         }
     }
 
+    // The first shown cell from the cell `from` on that has no icon
+    function freeCellFrom(from) {
+        var used = {}
+        for (var i = 0; i < desktopRepeater.count; ++i) {
+            var item = desktopRepeater.itemAt(i)
+            if (item && item.shown) {
+                used[item.cell] = true
+            }
+        }
+        var cell = Math.max(0, from)
+        while (used[cell]) {
+            ++cell
+        }
+        return cell
+    }
+
+    // A new app goes into a shown cell and is stored as a drag stores it
+    function addAppInCell(desktopFile, cell) {
+        storeShownCells()
+        homescreenModel.addDesktopApp(desktopFile, cell % storedColumns, Math.floor(cell / storedColumns), 0)
+    }
+
+    // "Add to home screen": the first free cell
+    function addApp(desktopFile) {
+        addAppInCell(desktopFile, freeCellFrom(0))
+    }
+
+    // A drop at x, y of the desktop: the cell under the finger, or the next free one
+    function addAppAt(desktopFile, x, y) {
+        var column = Math.max(0, Math.min(columns - 1, Math.floor((x - desktopArea.x) / desktopArea.cellW)))
+        var row = Math.max(0, Math.min(rows - 1, Math.floor((y - desktopArea.y) / desktopArea.cellH)))
+        addAppInCell(desktopFile, freeCellFrom(row * columns + column))
+    }
+
     onColumnsChanged: Qt.callLater(updateCells)
     onFittingRowsChanged: Qt.callLater(updateCells)
 
