@@ -637,6 +637,12 @@ Item {
     Connections {
         target: SwipeDetector
 
+        function onActiveChanged() {
+            if (SwipeDetector.active) {
+                launcher.swipeStarted()
+            }
+        }
+
         function onSwipeDetected(direction) {
             if (infinityPager.value) {
                 return
@@ -661,7 +667,8 @@ Item {
             }
 
             if (appDrawer.opened) {
-                if (direction === SwipeDetector.Up || direction === SwipeDetector.Down) {
+                if ((direction === SwipeDetector.Up || direction === SwipeDetector.Down)
+                        && launcher.swipeClosesDrawer(direction === SwipeDetector.Down)) {
                     appDrawer.close(direction === SwipeDetector.Down)
                 }
                 return

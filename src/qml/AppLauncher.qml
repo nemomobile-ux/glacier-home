@@ -62,6 +62,20 @@ Flickable{
     interactive: false
     boundsBehavior: Flickable.StopAtBounds
 
+    // A vertical swipe over the open drawer closes it (MainScreen.qml), but only when it cannot scroll the apps:
+    // a swipe down when the grid was at its top at the start of the swipe, a swipe up when it was at its end.
+    property bool swipeStartedAtTop: true
+    property bool swipeStartedAtEnd: true
+
+    function swipeStarted() {
+        swipeStartedAtTop = gridview.atYBeginning
+        swipeStartedAtEnd = gridview.atYEnd
+    }
+
+    function swipeClosesDrawer(down) {
+        return down ? swipeStartedAtTop : swipeStartedAtEnd
+    }
+
     ConfigurationValue {
         id: alwaysShowSearch
         key: "/home/glacier/appLauncher/alwaysShowSearch"
