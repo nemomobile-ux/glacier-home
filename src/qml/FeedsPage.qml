@@ -62,12 +62,8 @@ Item {
             leftMargin: Theme.itemSpacingLarge
         }
 
-        Label {
+        DateLabel {
             id: displayDayOfWeek
-            //: Date pattern of QLocale::toString(), without the year: dddd = day name, MMMM = month name
-            text: Qt.locale().toString(wallClock.time, qsTr("dddd, MMMM d"))
-            color: Theme.textColor
-            font.pixelSize: Theme.fontSizeLarge
             anchors {
                 left: parent.left
                 verticalCenter: parent.verticalCenter
