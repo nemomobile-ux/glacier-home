@@ -120,7 +120,7 @@ Item {
         if (!notification) {
             return
         }
-        if (notification.userRemovable && !notification.hasProgress) {
+        if (notification.userRemovable) {
             slideAnimation.start()
         }
     }
@@ -135,7 +135,9 @@ Item {
         onPressed: notifyArea.interacted()
         drag.onActiveChanged: {
             if (!drag.active) {
-                if (notification && !notification.hasProgress && (notifyArea.x < -swipeTreshold || notifyArea.x > swipeTreshold)) {
+                // While the progress still changes, lipstick says that the notification is not userRemovable
+                if (notification && notification.userRemovable
+                        && (notifyArea.x < -swipeTreshold || notifyArea.x > swipeTreshold)) {
                     if (notifyArea.x > 0) {
                         slideAnimation.start()
                     } else {
