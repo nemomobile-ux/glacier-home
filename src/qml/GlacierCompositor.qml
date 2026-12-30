@@ -284,6 +284,14 @@ Item {
         value: comp ? Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation) : 0
     }
 
+    // A swipe for the system starts this close to the screen edge; the rest of the edge area belongs to the app
+    // (for example the header drawer of an app in landscape)
+    Binding {
+        target: SwipeDetector
+        property: "edgeSize"
+        value: Theme.dp(20)
+    }
+
     Connections {
         target: SwipeDetector
 
