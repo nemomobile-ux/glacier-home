@@ -152,8 +152,8 @@ Item{
 
             // The cells of the drawer grid (AppLauncher.qml): the icons are as big as there
             property real referenceWidth: Math.min(folderLoader.width, folderLoader.height)
-            cellWidth: width / Math.max(4, Math.floor(width / (referenceWidth / 4)))
-            cellHeight: referenceWidth / 4 * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+            cellWidth: width / Math.max(1, Math.floor(Math.max(width, referenceWidth) / appLauncher.cellSize))
+            cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
 
             delegate: LauncherItemDelegate {
                 id:folderLauncherItem
