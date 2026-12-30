@@ -41,6 +41,8 @@ PathView {
 
     // True while a finger scrolls a horizontal list on a page (the cards of the switcher): the page does not turn
     property bool nestedSwipe: false
+    // The own drag of the PathView would move the page under the list and leave it there
+    interactive: !nestedSwipe
 
     // The innermost visible list under the point (in the coordinates of item) that can scroll sideways, or null.
     // All children are searched: on the switcher page other items lie over the list of cards.
@@ -156,10 +158,14 @@ PathView {
             decided = true
             let atStart = flickable.atXBeginning
             let atEnd = flickable.atXEnd
-            // A list that keeps its current item in the middle never reaches its ends
+            // A list that keeps its current item in the middle never reaches its ends: look at the item in the
+            // middle, as such a list may have no current item (the switcher)
             if (flickable.highlightRangeMode === ListView.StrictlyEnforceRange) {
-                atStart = flickable.currentIndex <= 0
-                atEnd = flickable.currentIndex >= flickable.count - 1
+                const middle = flickable.indexAt(
+                        flickable.contentX + (flickable.preferredHighlightBegin + flickable.preferredHighlightEnd) / 2,
+                        flickable.contentY + flickable.height / 2)
+                atStart = middle <= 0
+                atEnd = middle >= flickable.count - 1
             }
             // Over a list that can still scroll, the swipe is left to the list
             pager.nestedSwipe = dx > 0 ? !atStart : !atEnd

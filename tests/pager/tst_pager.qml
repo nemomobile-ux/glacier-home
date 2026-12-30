@@ -125,6 +125,25 @@ Item {
             compare(view.cards.currentIndex, 1)
         }
 
+        // The switcher's list has no current item (-1): its ends are found by the card in the middle. After the
+        // swipe, the pager rests on a page, not between two
+        function test_nestedListWithoutCurrentItem() {
+            let view = createTemporaryObject(listPager, root, { currentIndex: 2 })
+            view.cards.currentIndex = 2
+            wait(400)
+            view.cards.currentIndex = -1
+            swipeAt(view, 300, -1)
+            compare(view.currentIndex, 0, "at the last card the page turns")
+            compare(view.offset % 1, 0, "the pager rests on a page")
+            view.currentIndex = 2
+            view.cards.currentIndex = 0
+            wait(400)
+            view.cards.currentIndex = -1
+            swipeAt(view, 300, -1)
+            compare(view.currentIndex, 2, "the cards scroll, the page stays")
+            compare(view.offset % 1, 0, "the pager rests on a page")
+        }
+
         function test_swipe_travel_data() {
             return [
                 { tag: "feeds left", from: 0, dir: -1, to: 1 },
