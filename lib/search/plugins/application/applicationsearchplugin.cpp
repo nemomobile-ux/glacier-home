@@ -50,7 +50,7 @@ void ApplicationSearchPlugin::search(QString searchString)
             result.extraCaption = tr("installed on your device");
             QMap<QString, QVariant> action;
             action.insert("type", "exec");
-            action.insert("app_id", i);
+            action.insert("desktop_file", item->property("filePath"));
             result.action = action;
 
             m_searchResults.push_back(result);
