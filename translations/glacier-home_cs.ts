@@ -189,6 +189,15 @@
     </message>
 </context>
 <context>
+    <name>DateLabel</name>
+    <message>
+        <location filename="../src/qml/feedspage/DateLabel.qml" line="29"/>
+        <source>dddd, MMMM d</source>
+        <extracomment>Date pattern of QLocale::toString(), without the year: dddd = day name, MMMM = month name</extracomment>
+        <translation>dddd d. MMMM</translation>
+    </message>
+</context>
+<context>
     <name>DesktopFolderView</name>
     <message>
         <location filename="../src/qml/mainscreen/DesktopFolderView.qml" line="144"/>
@@ -222,15 +231,6 @@
         <location filename="../src/qml/lockscreen/DeviceLockUI.qml" line="248"/>
         <source>Temporarily locked</source>
         <translation>Dočasně uzamčeno</translation>
-    </message>
-</context>
-<context>
-    <name>FeedsPage</name>
-    <message>
-        <location filename="../src/qml/FeedsPage.qml" line="68"/>
-        <source>dddd, MMMM d</source>
-        <extracomment>Date pattern of QLocale::toString(), without the year: dddd = day name, MMMM = month name</extracomment>
-        <translation>dddd d. MMMM</translation>
     </message>
 </context>
 <context>
@@ -362,12 +362,7 @@
 <context>
     <name>NotificationShade</name>
     <message>
-        <location filename="../src/qml/mainscreen/NotificationShade.qml" line="237"/>
-        <source>dddd, MMMM d</source>
-        <translation>dddd d. MMMM</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/mainscreen/NotificationShade.qml" line="320"/>
+        <location filename="../src/qml/mainscreen/NotificationShade.qml" line="317"/>
         <source>Other notifications</source>
         <translation>Další oznámení</translation>
     </message>
