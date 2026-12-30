@@ -51,6 +51,8 @@ Item {
     anchors.top: parent.top
 
     property real opacityStart: 0.0
+    // The date of the notification pages has the same size
+    readonly property alias clockFontSize: hours.font.pixelSize
     property var wallClockTime: new Date()
 
     Timer {

@@ -28,6 +28,7 @@ import QtQuick
 import Nemo
 import Nemo.Controls
 import org.nemomobile.lipstick
+import org.nemomobile.glacier
 
 
 MouseArea {
@@ -113,7 +114,11 @@ MouseArea {
 
         // don't allow dragging an icon out of pages with a horizontal flick
         pager.item.interactive = false
+        // nor let the system swipes take the drag: a long vertical drag opened or closed the app drawer
+        SwipeDetector.enabled = false
     }
+
+    onCanceled: SwipeDetector.enabled = true
 
     Timer {
         id: deleteMenuTimer
@@ -133,6 +138,7 @@ MouseArea {
                         launcherItem.parentItem.folderIndex = -1
                     }
                     pager.item.interactive = true
+                    SwipeDetector.enabled = true
                     launcherItem.reparent(launcherItem.parentItem ? launcherItem.parentItem.contentItem : launcherItem.parent)
                     launcherItem.z = launcherItem.parent ? launcherItem.parent.z : 0
                     launcherItem.slideMoveAnim.start()
@@ -147,6 +153,8 @@ MouseArea {
         contextMenuArmed = false
         if (reordering) {
             reordering = false
+            // Before the drop changes the model, which can destroy this icon
+            SwipeDetector.enabled = true
             reorderEnded()
             reorderTimer.stop()
             drag.target = null

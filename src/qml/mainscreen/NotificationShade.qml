@@ -232,11 +232,8 @@ Item {
                         width: parent.width
                         height: Theme.itemHeightExtraLarge
 
-                        Label {
+                        DateLabel {
                             id: displayDayOfWeek
-                            text: Qt.locale().toString(wallClock.time, qsTr("dddd, MMMM d"))
-                            color: Theme.textColor
-                            font.pixelSize: Theme.fontSizeLarge
                             anchors {
                                 left: parent.left
                                 verticalCenter: parent.verticalCenter

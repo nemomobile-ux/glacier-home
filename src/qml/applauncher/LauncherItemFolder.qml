@@ -74,7 +74,7 @@ Item {
         // As big as the icon of an app (LauncherItemDelegate)
         Item {
             id:folderIconStack
-            width: Math.min(appLauncher.width, appLauncher.height) / 4 * 0.58
+            width: appLauncher.iconSize
             height: width
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter

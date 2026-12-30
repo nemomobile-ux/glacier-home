@@ -59,6 +59,13 @@ Flickable{
     signal addToHomeScreen(string desktopFile)
     signal removeFromHomeScreen(string desktopFile)
 
+    // The scaling of glacier-settings (Display). The fonts follow it in Theme, the icons and the cells here.
+    property real sizeFactor: Theme.dpScaleFactor
+    // With the factor 1 a cell is a quarter of the shorter screen side: 4 icons in a row in portrait.
+    // Whole pixels, so that the row of 4 at the factor 1 is not lost to a rounding error.
+    readonly property int cellSize: Math.max(1, Math.floor(Math.min(width, height) / 4 * sizeFactor))
+    readonly property real iconSize: cellSize * 0.58
+
     interactive: false
     boundsBehavior: Flickable.StopAtBounds
 
@@ -222,7 +229,9 @@ Flickable{
     Item {
         id: appLauncherGridContainer
         width: parent.width
-        height: parent.height - (searchListView.visible ? searchListView.height + Theme.itemSpacingLarge : 0)
+        // Ends above the search field, which keeps a margin to the bottom: it covered the labels of the last row
+        height: parent.height - (searchListView.visible
+                                 ? searchListView.height + searchListView.anchors.bottomMargin : 0)
         visible: !searchListView.searchActive
 
         anchors.top: parent.top
@@ -230,10 +239,10 @@ Flickable{
         GridView {
             id: gridview
             property real referenceWidth: Math.min(appLauncher.width, appLauncher.height)
-            property int gridColumns: Math.max(4, Math.floor(width / (referenceWidth / 4)))
-            property real referenceCellWidth: referenceWidth / 4
+            // As many cells as fit across the screen; the grid is a bit narrower than the screen
+            property int gridColumns: Math.max(1, Math.floor(Math.max(width, referenceWidth) / appLauncher.cellSize))
             cellWidth:  width / gridColumns
-            cellHeight: referenceCellWidth * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+            cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
             boundsBehavior: Flickable.StopAtBounds
 
             height: parent.height - statusbar.height - Theme.itemSpacingLarge
@@ -273,9 +282,10 @@ Flickable{
             }
 
             property int folderIndex: -1
-            property bool isRootFolder:false
+            // An app dropped on another app makes a folder, dropped on a folder goes into it
+            property bool isRootFolder: true
             property bool newFolderActive: false
-            property bool newFolder: false
+            property bool newFolder: newFolderActive && isRootFolder && folderIndex >= 0
             clip: true
 
             footer: Item {
