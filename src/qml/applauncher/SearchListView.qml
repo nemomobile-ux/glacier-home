@@ -57,6 +57,17 @@ Item {
         bus: DBus.SessionBus
     }
 
+    // The app of a search result. Apps in launcher folders are not in the top level of the drawer model.
+    function findApp(desktopFile) {
+        var apps = launcherModel.allItems
+        for (var i = 0; i < apps.itemCount; i++) {
+            if (apps.get(i).filePath === desktopFile) {
+                return apps.get(i)
+            }
+        }
+        return null
+    }
+
     function cleanup() {
         searchField.focus = false
         appLauncher.searchString = ""
@@ -215,7 +226,11 @@ Item {
                 anchors.fill: parent
                 onClicked: function(event) {
                     if (action.type == "exec") {
-                        var app = launcherModel.get(action.app_id)
+                        var app = searchList.findApp(action.desktop_file)
+                        if (!app) {
+                            console.warn("App not found: " + action.desktop_file)
+                            return
+                        }
                         var winId = switcher.switchModel.windowIdForApp(app)
                         var p = mouse.mapToItem(null, event.x, event.y)
                         if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {

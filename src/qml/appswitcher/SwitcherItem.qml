@@ -43,9 +43,10 @@ Item {
             if (launcherModel && window) {
                 var appId = String(window.appId || "")
                 var title = String(window.title || "")
-                var count = launcherModel.count !== undefined ? launcherModel.count : (launcherModel.rowCount ? launcherModel.rowCount() : 0)
-                for (var i = 0; i < count; i++) {
-                    var entry = launcherModel.get ? launcherModel.get(i) : (launcherModel.item ? launcherModel.item(i) : null)
+                // All apps, also the ones in launcher folders
+                var apps = launcherModel.allItems
+                for (var i = 0; i < apps.itemCount; i++) {
+                    var entry = apps.get(i)
                     if (!entry) {
                         continue
                     }
@@ -95,6 +96,9 @@ Item {
             property real srcW: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width) : (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height)
             property real srcH: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height) : (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width)
             property real fitScale: Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
+            // Size of the card on the screen, after the rotation and the scale
+            property real shownWidth: (Math.abs(angle) % 180 === 0 ? width : height) * scale
+            property real shownHeight: (Math.abs(angle) % 180 === 0 ? height : width) * scale
             anchors.centerIn: parent
             width: srcW
             height: srcH
@@ -170,7 +174,10 @@ Item {
 
     MouseArea {
         id: dragArea
-        anchors.fill: parent
+        // Only the card: a landscape window leaves empty bands above and below it in its slot
+        anchors.centerIn: parent
+        width: windowPixmap.shownWidth
+        height: windowPixmap.shownHeight
         z: 1
         property real pressY: 0
         property real pressX: 0
