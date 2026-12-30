@@ -168,10 +168,6 @@ Column {
 
             height: groupColumn.height + (stacked ? stackOffset * 2 : 0)
 
-            Behavior on height {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-            }
-
             Rectangle {
                 visible: opacity > 0.01
                 anchors.horizontalCenter: parent.horizontalCenter
