@@ -259,9 +259,10 @@ Flickable{
             }
 
             property int folderIndex: -1
-            property bool isRootFolder:false
+            // An app dropped on another app makes a folder, dropped on a folder goes into it
+            property bool isRootFolder: true
             property bool newFolderActive: false
-            property bool newFolder: false
+            property bool newFolder: newFolderActive && isRootFolder && folderIndex >= 0
             clip: true
 
             footer: Item {
