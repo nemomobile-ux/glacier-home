@@ -258,7 +258,7 @@ Flickable{
             property var switcher: null
             property int iconSize: Theme.itemHeightSmall
 
-            maximumFlickVelocity: parent.Height * 4
+            maximumFlickVelocity: parent.height * 4
 
             visible: searchString.length === 0
 
