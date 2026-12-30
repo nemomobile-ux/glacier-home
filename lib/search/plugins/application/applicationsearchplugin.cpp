@@ -26,6 +26,12 @@ ApplicationSearchPlugin::ApplicationSearchPlugin(QObject* parent)
 void ApplicationSearchPlugin::search(QString searchString)
 {
     m_searchResults.clear();
+    // The keyboard (Presage) adds a space after a word
+    searchString = searchString.trimmed();
+    if (searchString.isEmpty()) {
+        emit searchResultReady(m_searchResults);
+        return;
+    }
 
     for (int i = 0; i < m_launchModel.itemCount(); i++) {
         QObject* item = m_launchModel.get(i);

@@ -58,6 +58,9 @@ void TstApplicationSearch::search_data()
     QTest::newRow("upper case") << "CAL" << QStringList { "Calendar" };
     QTest::newRow("middle of the name") << "END" << QStringList { "Calendar" };
     QTest::newRow("no match clears the results") << "clock" << QStringList {};
+    QTest::newRow("space after the word") << "calendar " << QStringList { "Calendar" };
+    QTest::newRow("space before the word") << " cal" << QStringList { "Calendar" };
+    QTest::newRow("only spaces") << "  " << QStringList {};
 }
 
 void TstApplicationSearch::search()
