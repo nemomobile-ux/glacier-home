@@ -78,6 +78,8 @@ Item{
 
     Item {
         id: mainFolderItem
+        // Below the status bar, which shows over the drawer
+        y: statusbar.height
         width: parent.width
         height: childrenRect.height
 
@@ -139,15 +141,19 @@ Item{
             cacheBuffer: (folderGridView.contentHeight > 0) ? folderGridView.contentHeight : 0
 
             width: parent.width
-            height: contentHeight
+            // A big folder scrolls
+            height: Math.min(contentHeight, folderLoader.height - mainFolderItem.y - y)
+            clip: true
 
             anchors{
                 top: folderName.bottom
                 topMargin: Theme.itemSpacingMedium
             }
 
-            cellWidth:  parent.width/Math.round(parent.width/Theme.itemWidthSmall)
-            cellHeight: cellWidth+Theme.itemSpacingMedium+Theme.fontSizeTiny*3
+            // The cells of the drawer grid (AppLauncher.qml): the icons are as big as there
+            property real referenceWidth: Math.min(folderLoader.width, folderLoader.height)
+            cellWidth: width / Math.max(4, Math.floor(width / (referenceWidth / 4)))
+            cellHeight: referenceWidth / 4 * 0.58 + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
 
             delegate: LauncherItemDelegate {
                 id:folderLauncherItem
