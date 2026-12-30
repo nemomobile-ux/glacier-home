@@ -11,6 +11,8 @@ Item {
     property var folderApps: []
     property real iconSize: width * 0.58
     property bool showLabel: true
+    // In a wide and low cell the label goes right of the icon
+    property bool labelBeside: false
 
     function findApp(desktopFile) {
         if (!launcherModel) {
@@ -35,10 +37,9 @@ Item {
 
     Item {
         id: folderBg
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: showLabel ? parent.top : undefined
-        anchors.verticalCenter: showLabel ? undefined : parent.verticalCenter
-        anchors.topMargin: showLabel ? Theme.itemSpacingSmall : 0
+        // Not anchors: a switch between left and horizontalCenter anchors would set the width
+        x: labelBeside ? Theme.itemSpacingSmall : (parent.width - width) / 2
+        y: showLabel && !labelBeside ? Theme.itemSpacingSmall : (parent.height - height) / 2
         width: iconSize
         height: width
 
@@ -95,16 +96,18 @@ Item {
         id: iconLabel
         visible: root.showLabel
         anchors {
-            top: folderBg.bottom
-            topMargin: Theme.itemSpacingSmall
-            horizontalCenter: parent.horizontalCenter
+            top: labelBeside ? parent.top : folderBg.bottom
+            topMargin: labelBeside ? 0 : Theme.itemSpacingSmall
             // A second line only if it fits in the cell, else the first line is elided
             bottom: parent.bottom
         }
-        width: parent.width - Theme.itemSpacingSmall
+        width: labelBeside ? parent.width - folderBg.width - Theme.itemSpacingSmall * 3
+                           : parent.width - Theme.itemSpacingSmall
+        x: labelBeside ? folderBg.x + folderBg.width + Theme.itemSpacingSmall : (parent.width - width) / 2
         color: Theme.textColor
         font.pixelSize: Theme.fontSizeSmall
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: labelBeside ? Text.AlignLeft : Text.AlignHCenter
+        verticalAlignment: labelBeside ? Text.AlignVCenter : Text.AlignTop
         elide: Text.ElideRight
         wrapMode: Text.WordWrap
         maximumLineCount: 2
