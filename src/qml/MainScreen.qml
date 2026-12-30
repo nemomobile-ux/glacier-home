@@ -149,8 +149,7 @@ Item {
         }
 
         var desktopTop = statusbar.height + Theme.itemSpacingLarge
-        var dockWidth = Math.min(desktop.width, desktop.height)
-        var desktopBottom = desktop.height - ((dockWidth / 4) * 0.58 + Theme.itemSpacingLarge * 3)
+        var desktopBottom = appDock.y
         var desktopH = desktopBottom - desktopTop
         var screenY = appDock.y + dropY
         var gridY = Math.floor(((screenY - desktopTop) / desktopH) * rows)

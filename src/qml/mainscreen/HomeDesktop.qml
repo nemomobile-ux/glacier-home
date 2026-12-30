@@ -84,8 +84,8 @@ Item {
             topMargin: statusbar.height + Theme.itemSpacingLarge
             leftMargin: Theme.itemSpacingSmall
             rightMargin: Theme.itemSpacingSmall
-            // Room for the dock, which is as wide as the shorter screen side
-            bottomMargin: (Math.min(Screen.width, Screen.height) / 4) * 0.58 + Theme.itemSpacingLarge * 3
+            // Room for the dock
+            bottomMargin: root.height - root.dockTopY
         }
 
         property real cellW: width / root.columns
