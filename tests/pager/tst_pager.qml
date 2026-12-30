@@ -72,6 +72,39 @@ Item {
         }
     }
 
+    // Pages kept outside the pager, as the home screen had them until a pager made again left them undrawn
+    ObjectModel {
+        id: sharedPages
+        Rectangle { width: 400; height: 600; color: "red" }
+        Rectangle { width: 400; height: 600; color: "green" }
+        Rectangle { width: 400; height: 600; color: "blue" }
+    }
+
+    Component {
+        id: sharedPagesPager
+        Pager {
+            width: 400
+            height: 600
+            model: sharedPages
+            currentIndex: 1
+        }
+    }
+
+    // As on the home screen: each pager makes its own pages
+    Component {
+        id: ownPagesPager
+        Pager {
+            width: 400
+            height: 600
+            currentIndex: 1
+            model: ObjectModel {
+                Rectangle { width: 400; height: 600; color: "red" }
+                Rectangle { width: 400; height: 600; color: "green" }
+                Rectangle { width: 400; height: 600; color: "blue" }
+            }
+        }
+    }
+
     // Like an icon of the launcher, which is moved after a long press
     Component {
         id: iconComponent
@@ -312,6 +345,29 @@ Item {
             swipe(view, 350, 100, 10, 8)
             wait(500)
             compare(view.currentIndex, 2)
+        }
+
+        // The setting of the infinite pager destroys the pager and makes it again
+        function test_madeAgainDrawsPage_data() {
+            return [
+                { tag: "own pages", pager: ownPagesPager },
+                { tag: "shared pages", pager: sharedPagesPager }
+            ]
+        }
+
+        function test_madeAgainDrawsPage(data) {
+            let first = createTemporaryObject(data.pager, root)
+            waitForRendering(first)
+            first.destroy()
+            wait(100)
+            let view = createTemporaryObject(data.pager, root)
+            waitForRendering(view)
+            compare(view.currentItem.x, 0)
+            // Qt 6.12: a PathView keeps the pages it takes from an earlier PathView culled until they move
+            if (data.pager === sharedPagesPager) {
+                expectFail("", "QQuickPathView::initItem culls a page that keeps the path position of the last view")
+            }
+            verify(Qt.colorEqual(grabImage(root).pixel(200, 300), "green"), "the current page is drawn")
         }
     }
 }
