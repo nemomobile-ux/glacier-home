@@ -89,6 +89,16 @@ Item {
         }
     }
 
+    // A tap beside the field and the results ends the search
+    TapHandler {
+        enabled: searchList.searchActive
+        onTapped: function(eventPoint) {
+            if (!searchBackground.contains(searchBackground.mapFromItem(searchList, eventPoint.position))) {
+                searchList.cleanup()
+            }
+        }
+    }
+
     ListView {
         id: searchResultListView
         anchors {
@@ -101,6 +111,9 @@ Item {
         }
         clip: true
         visible: searchModel.count > 0 && searchField.text.length > 0
+        // A list that flicks takes every press; a short one lets a tap below the results through
+        interactive: contentHeight > height
+
         section.property: 'category'
         section.delegate: Component{
             id: sectionHeading

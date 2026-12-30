@@ -257,6 +257,38 @@ Item {
             compare(pullShowsSearch(), false)
         }
 
+        // A tap beside the field takes its focus and ends the search; a tap on the field keeps it
+        function test_tapOutsideEndsSearch_data() {
+            return [
+                { tag: "no text, above the field", text: "", y: 0.3 },
+                { tag: "results, below the last one", text: "Che", y: 0.4 },
+                { tag: "results, under the status bar", text: "Che", y: 0.02 }
+            ]
+        }
+
+        function test_tapOutsideEndsSearch(data) {
+            ConfigurationStore.values = { [alwaysKey]: true }
+            const launcher = createTemporaryObject(launcherComponent, root,
+                                                   { "width": root.width, "height": root.height })
+            launcher.switcher = switcherStub
+            SearchResults.rows = [{ "iconTitle": "Chess", "iconSource": "", "category": "Application",
+                                    "extraCaption": "", "iconCaption": "",
+                                    "action": { "type": "exec", "desktop_file": "/apps/chess.desktop" } }]
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            const field = searchPanel.searchField
+            waitForRendering(field)
+            mouseClick(field)
+            field.text = data.text
+            waitForRendering(searchPanel)
+            mouseClick(field)
+            verify(field.activeFocus)
+            compare(field.text, data.text)
+            mouseClick(launcher, launcher.width / 2, launcher.height * data.y)
+            verify(!field.activeFocus)
+            compare(field.text, "")
+            compare(searchPanel.searchActive, false)
+        }
+
         function test_alwaysShowSearchToggle() {
             failOnWarning(/calculateHeight/)
             const launcher = createTemporaryObject(launcherComponent, root)
