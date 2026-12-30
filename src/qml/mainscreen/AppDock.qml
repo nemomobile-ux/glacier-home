@@ -55,8 +55,10 @@ Rectangle {
         if (!launcherModel) {
             return null
         }
-        for (var i = 0; i < launcherModel.itemCount; ++i) {
-            var item = launcherModel.get(i)
+        // All apps, also the ones in launcher folders
+        var apps = launcherModel.allItems
+        for (var i = 0; i < apps.itemCount; ++i) {
+            var item = apps.get(i)
             if (!item) {
                 continue
             }
@@ -245,6 +247,8 @@ Rectangle {
                         var to = root.targetIndex
                         var fileName = String(model.desktopFile)
                         var wasDraggedOut = root.draggedOut
+                        var dropX = dockDelegate.baseX + root.dragOffset + (dockDelegate.slotWidth / 2)
+                        var dropY = root.dragOffsetY
 
                         root.draggingActive = false
                         root.draggingIndex = -1
@@ -258,8 +262,6 @@ Rectangle {
                             if (from >= 0 && from < remaining.length) {
                                 remaining.splice(from, 1)
                             }
-                            var dropX = dockDelegate.baseX + root.dragOffset + (dockDelegate.slotWidth / 2)
-                            var dropY = root.dragOffsetY
                             root.dragEnded()
                             root.appDraggedOut(fileName, dropX, dropY)
                             root.orderChanged(remaining)

@@ -149,7 +149,8 @@ Item {
         }
 
         var desktopTop = statusbar.height + Theme.itemSpacingLarge
-        var desktopBottom = desktop.height - ((desktop.width / 4) * 0.58 + Theme.itemSpacingLarge * 3)
+        var dockWidth = Math.min(desktop.width, desktop.height)
+        var desktopBottom = desktop.height - ((dockWidth / 4) * 0.58 + Theme.itemSpacingLarge * 3)
         var desktopH = desktopBottom - desktopTop
         var screenY = appDock.y + dropY
         var gridY = Math.floor(((screenY - desktopTop) / desktopH) * rows)
@@ -409,6 +410,7 @@ Item {
             homescreenModel: homescreenModel
             switcher: appSwitcher
             dockTopY: appDock.y
+            dockFull: desktop.dockApps.length >= 4
             onOpenAppDrawer: appDrawer.open()
             onIconDragStarted: SwipeDetector.enabled = false
             onIconDragEnded: SwipeDetector.enabled = true

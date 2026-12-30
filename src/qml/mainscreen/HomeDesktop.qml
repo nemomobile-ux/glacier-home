@@ -16,6 +16,8 @@ Item {
     property int columns: 4
     property int rows: 6
     property real dockTopY: height
+    // The dock has a slot for each of its 4 apps and no more
+    property bool dockFull: false
 
     signal openAppDrawer()
     signal iconDragStarted()
@@ -31,8 +33,10 @@ Item {
             return null
         }
         var name = String(desktopFile).split("/").pop()
-        for (var i = 0; i < launcherModel.itemCount; ++i) {
-            var item = launcherModel.get(i)
+        // All apps, also the ones in launcher folders
+        var apps = launcherModel.allItems
+        for (var i = 0; i < apps.itemCount; ++i) {
+            var item = apps.get(i)
             if (!item) {
                 continue
             }
@@ -75,11 +79,15 @@ Item {
             topMargin: statusbar.height + Theme.itemSpacingLarge
             leftMargin: Theme.itemSpacingSmall
             rightMargin: Theme.itemSpacingSmall
-            bottomMargin: (width / 4) * 0.58 + Theme.itemSpacingLarge * 3
+            // Room for the dock, which is as wide as the shorter screen side
+            bottomMargin: (Math.min(Screen.width, Screen.height) / 4) * 0.58 + Theme.itemSpacingLarge * 3
         }
 
         property real cellW: width / root.columns
         property real cellH: height / root.rows
+        // In landscape the rows are low: the icon shrinks so that it and one line of its label fit in a cell
+        property real iconSize: Math.min(Math.min(Screen.width, Screen.height) / 4 * 0.58,
+                                         cellH - Theme.itemSpacingSmall * 2 - Theme.fontSizeSmall * 1.4)
 
         Repeater {
             id: desktopRepeater
@@ -125,7 +133,7 @@ Item {
                         anchors.fill: parent
                         visible: desktopDelegate.itemType === "app"
                         appObj: desktopDelegate.appObj
-                        iconSize: Math.min(Screen.width, Screen.height) / 4 * 0.58
+                        iconSize: desktopArea.iconSize
                         showLabel: true
                         labelText: desktopDelegate.appObj ? desktopDelegate.appObj.title : ""
                     }
@@ -137,7 +145,7 @@ Item {
                         folderName: desktopDelegate.folderName
                         folderColor: desktopDelegate.folderColor
                         folderApps: desktopDelegate.folderApps
-                        iconSize: Math.min(Screen.width, Screen.height) / 4 * 0.58
+                        iconSize: desktopArea.iconSize
                         showLabel: true
                     }
 
@@ -244,6 +252,12 @@ Item {
                         var globalPos = desktopArea.mapToItem(root, centerX, centerY)
 
                         if (globalPos.y >= root.dockTopY && desktopDelegate.itemType === "app") {
+                            if (root.dockFull) {
+                                desktopDelegate.x = Qt.binding(function() { return model.gridX * desktopArea.cellW })
+                                desktopDelegate.y = Qt.binding(function() { return model.gridY * desktopArea.cellH })
+                                root.iconDragEnded()
+                                return
+                            }
                             var dockName = desktopDelegate.desktopFile
                             root.iconDragEnded()
                             root.moveIconToDock(dockName)

@@ -100,6 +100,8 @@ Item {
             anchors.bottom: closeAllButton.top
             anchors.bottomMargin: Theme.itemSpacingLarge
             orientation: ListView.Horizontal
+            // An empty list would take the taps on the background
+            visible: count > 0
             clip: true
             spacing: Theme.itemSpacingLarge
             snapMode: ListView.SnapToItem
@@ -122,6 +124,12 @@ Item {
 
                 function closeWindow() {
                     switcherItem.close()
+                }
+
+                // A tap beside the card, like a tap on the background
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: switcherRoot.close()
                 }
 
                 SwitcherItem {
@@ -151,10 +159,13 @@ Item {
             visible: switcherModel.itemCount > 0
             text: qsTr("Close all")
             onClicked: {
+                // The list has delegates only for the cards near the visible ones
                 for (var i = cardsList.count - 1; i >= 0; i--) {
                     var delegateItem = cardsList.itemAtIndex(i)
                     if (delegateItem && delegateItem.closeWindow) {
                         delegateItem.closeWindow()
+                    } else {
+                        Lipstick.compositor.closeClientForWindowId(switcherModel.windowId(i))
                     }
                 }
             }
