@@ -205,6 +205,29 @@ Item {
             compare(pullShowsSearch(), true)
         }
 
+        // After a search the panel is small again, and the app grid gets its height back
+        function test_gridAfterSearch() {
+            ConfigurationStore.values = { [alwaysKey]: true }
+            const launcher = createTemporaryObject(launcherComponent, root,
+                                                   { "width": root.width, "height": root.height })
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            // The item around the grid: its height is what is left beside the search panel
+            const gridArea = findItem(launcher, (child) => child.cellWidth !== undefined).parent
+            const gridHeight = gridArea.height
+            const panelHeight = searchPanel.height
+            verify(gridHeight > 0)
+            searchPanel.searchField.forceActiveFocus()
+            searchPanel.searchField.text = "cal"
+            compare(searchPanel.searchActive, true)
+            // The results take the whole launcher
+            compare(searchPanel.y, 0)
+            compare(searchPanel.height, launcher.height)
+            searchPanel.cleanup()
+            compare(searchPanel.searchActive, false)
+            compare(searchPanel.height, panelHeight)
+            compare(gridArea.height, gridHeight)
+        }
+
         function test_pullNever() {
             ConfigurationStore.values = { [alwaysKey]: false, [onPullKey]: false }
             compare(pullShowsSearch(), false)
