@@ -245,6 +245,8 @@ Rectangle {
                         var to = root.targetIndex
                         var fileName = String(model.desktopFile)
                         var wasDraggedOut = root.draggedOut
+                        var dropX = dockDelegate.baseX + root.dragOffset + (dockDelegate.slotWidth / 2)
+                        var dropY = root.dragOffsetY
 
                         root.draggingActive = false
                         root.draggingIndex = -1
@@ -258,8 +260,6 @@ Rectangle {
                             if (from >= 0 && from < remaining.length) {
                                 remaining.splice(from, 1)
                             }
-                            var dropX = dockDelegate.baseX + root.dragOffset + (dockDelegate.slotWidth / 2)
-                            var dropY = root.dragOffsetY
                             root.dragEnded()
                             root.appDraggedOut(fileName, dropX, dropY)
                             root.orderChanged(remaining)
