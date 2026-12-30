@@ -112,13 +112,22 @@ Item {
             windowId: model.window
             smooth: true
             radius: Theme.dp(28)
+        }
+
+        // The card as it is shown, after the turn and the scale: the icon and the close button stay on its top and
+        // bottom edges also when the thumbnail is turned
+        Item {
+            id: shownCard
+            anchors.centerIn: parent
+            width: windowPixmap.shownWidth
+            height: windowPixmap.shownHeight
 
             Image {
                 id: iconImage
                 anchors.verticalCenter: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Theme.iconSizeLauncher * 2
-                height: Theme.iconSizeLauncher * 2
+                width: Theme.iconSizeLauncher * 2 * windowPixmap.scale
+                height: width
                 source: switcherItemRoot.appIcon
                 fillMode: Image.PreserveAspectFit
                 smooth: true
@@ -131,8 +140,8 @@ Item {
                 id: closeButton
                 anchors.verticalCenter: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Theme.iconSizeLauncher * 2
-                height: Theme.iconSizeLauncher * 2
+                width: Theme.iconSizeLauncher * 2 * windowPixmap.scale
+                height: width
                 z: 5
                 onClicked: switcherItemRoot.close()
             }

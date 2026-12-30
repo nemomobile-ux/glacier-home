@@ -96,6 +96,49 @@ Item {
             compare(thumbnail(200, 400, turnedOrientation(), 160, 300), Qt.rect(0, 110, 160, 80))
         }
 
+        // The centre of the first item below the cell for which test() is true
+        function centerOf(cell, test) {
+            const found = []
+            const walk = (item) => {
+                for (let i = 0; i < item.children.length; i++) {
+                    if (test(item.children[i]))
+                        found.push(item.children[i])
+                    walk(item.children[i])
+                }
+            }
+            walk(cell)
+            verify(found.length > 0)
+            const p = found[0].mapToItem(cell, found[0].width / 2, found[0].height / 2)
+            return Qt.point(Math.round(p.x), Math.round(p.y))
+        }
+
+        // The icon sits on the top edge of the shown card and the close button on its bottom edge, also when the
+        // thumbnail is turned (on a phone locked to landscape they were on its sides, cut off by the cell)
+        function test_buttonsOnTopAndBottom_data() {
+            return [
+                { tag: "upright", orientation: Qt.PrimaryOrientation, rect: Qt.rect(0, 0, 150, 300), cell: [150, 300] },
+                { tag: "turned", orientation: -1, rect: Qt.rect(0, 0, 300, 150), cell: [300, 150] }
+            ]
+        }
+
+        function test_buttonsOnTopAndBottom(data) {
+            const orientation = data.orientation === -1 ? turnedOrientation() : data.orientation
+            let window = createTemporaryObject(windowComponent, root, { width: 200, height: 400,
+                                                                        contentOrientation: orientation })
+            Lipstick.windows = { 1: window }
+            let repeater = createTemporaryObject(cellComponent, root)
+            let cell = repeater.itemAt(0)
+            cell.width = data.cell[0]
+            cell.height = data.cell[1]
+            compare(shownRect(cell, orientation), data.rect)
+            const centerX = data.rect.x + data.rect.width / 2
+            const close = centerOf(cell, (child) => String(child).indexOf("CloseButton") === 0)
+            compare(close, Qt.point(centerX, data.rect.y + data.rect.height), "close button")
+            const icon = centerOf(cell, (child) => child.fillMode !== undefined && child.windowId === undefined
+                                                  && String(child.source).length > 0)
+            compare(icon, Qt.point(centerX, data.rect.y), "icon")
+        }
+
         // A window that the compositor rotates has a buffer of the landscape shape
         function test_landscapeBufferInUprightCell() {
             compare(thumbnail(400, 200, Qt.PrimaryOrientation, 160, 300), Qt.rect(0, 110, 160, 80))
