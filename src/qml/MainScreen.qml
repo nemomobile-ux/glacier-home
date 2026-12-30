@@ -409,6 +409,7 @@ Item {
             homescreenModel: homescreenModel
             switcher: appSwitcher
             dockTopY: appDock.y
+            dockFull: desktop.dockApps.length >= 4
             onOpenAppDrawer: appDrawer.open()
             onIconDragStarted: SwipeDetector.enabled = false
             onIconDragEnded: SwipeDetector.enabled = true

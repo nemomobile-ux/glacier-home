@@ -1,0 +1,2 @@
+module org.nemomobile.glacier
+singleton SwipeDetector 1.0 SwipeDetector.qml
