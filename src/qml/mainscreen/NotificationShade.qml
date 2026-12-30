@@ -353,7 +353,8 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: Math.round(root.height * 0.25)
+            // Only the handle: the notifications above it take their own taps and swipes
+            height: Theme.itemHeightSmall
             enabled: root.stage > 0
             property real pressY: 0
             property bool dragging: false
