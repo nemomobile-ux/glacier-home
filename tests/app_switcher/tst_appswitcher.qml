@@ -46,6 +46,7 @@ Item {
         // Opens the switcher with one app; its window has the size given
         function openSwitcher(windowSize) {
             Lipstick.compositor.raised = []
+            Lipstick.compositor.closed = []
             Lipstick.compositor.windowSize = windowSize
             const switcher = createTemporaryObject(switcherComponent, root)
             switcher.switchModel.append({ "window": 1, "icon": "" })
@@ -54,6 +55,39 @@ Item {
             const card = findCard(switcher)
             waitForRendering(card)
             return { "switcher": switcher, "card": card }
+        }
+
+        function findCloseButton(card) {
+            for (let i = 0; i < card.children.length; i++) {
+                if (card.children[i].clicked !== undefined) {
+                    return card.children[i]
+                }
+            }
+            return null
+        }
+
+        // The close button sits on the bottom edge of the card, half on the card and half below it. A finger moves a
+        // little while it taps: on the upper half this was taken as the start of a drag and the app stayed.
+        function test_tapCloseButton_data() {
+            return [
+                { tag: "upper half", y: 0.25, dx: 0 },
+                { tag: "lower half", y: 0.75, dx: 0 },
+                { tag: "upper half, finger moves", y: 0.25, dx: 12 },
+                { tag: "lower half, finger moves", y: 0.75, dx: 12 }
+            ]
+        }
+
+        function test_tapCloseButton(data) {
+            const shown = openSwitcher(Qt.size(1280, 744))
+            const button = findCloseButton(shown.card)
+            verify(button)
+            const p = button.mapToItem(root, button.width / 2, button.height * data.y)
+            mousePress(root, p.x, p.y)
+            mouseMove(root, p.x + data.dx / 2, p.y)
+            mouseMove(root, p.x + data.dx, p.y)
+            mouseRelease(root, p.x + data.dx, p.y)
+            tryCompare(Lipstick.compositor, "closed", [1])
+            compare(Lipstick.compositor.raised, [])
         }
 
         function test_tapOnCard() {

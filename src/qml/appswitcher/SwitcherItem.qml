@@ -186,12 +186,17 @@ Item {
 
         function isOnCloseButton(mouse) {
             var p = closeButton.mapFromItem(dragArea, mouse.x, mouse.y)
-            return p.x >= -Theme.itemSpacingSmall && p.x <= closeButton.width + Theme.itemSpacingSmall
-                && p.y >= -Theme.itemSpacingSmall && p.y <= closeButton.height + Theme.itemSpacingSmall
+            return closeButton.contains(p)
         }
 
         onPressed: function(mouse) {
             if (switcherItemRoot.closing) {
+                return
+            }
+            // The close button takes the whole tap, as on its half below the card: a finger that moves a little while
+            // it taps is still a click there, here it would start a drag
+            if (isOnCloseButton(mouse)) {
+                mouse.accepted = false
                 return
             }
             pressY = mouse.y
@@ -248,10 +253,6 @@ Item {
 
         onClicked: function(mouse) {
             if (switcherItemRoot.closing || moved || horizontal) {
-                return
-            }
-            if (isOnCloseButton(mouse)) {
-                switcherItemRoot.close()
                 return
             }
             if (Lipstick.compositor && model.window !== undefined) {
