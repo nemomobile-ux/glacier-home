@@ -37,6 +37,29 @@ Item {
 
     ListModel {
         id: layoutModel
+
+        function moveItem(role, value, gridX, gridY, page) {
+            for (let i = 0; i < count; i++) {
+                if (get(i)[role] === value) {
+                    setProperty(i, "gridX", gridX)
+                    setProperty(i, "gridY", gridY)
+                    setProperty(i, "page", page)
+                }
+            }
+        }
+
+        function moveDesktopApp(desktopFile, gridX, gridY, page) {
+            moveItem("desktopFile", desktopFile, gridX, gridY, page)
+        }
+
+        function moveDesktopFolder(folderId, gridX, gridY, page) {
+            moveItem("folderId", folderId, gridX, gridY, page)
+        }
+
+        function addDesktopApp(desktopFile, gridX, gridY, page) {
+            append({ "location": "desktop", "page": page, "itemType": "app", "gridX": gridX, "gridY": gridY,
+                     "desktopFile": desktopFile, "widthCells": 1, "heightCells": 1 })
+        }
     }
 
     Component {
@@ -101,9 +124,12 @@ Item {
         }
 
         function createDesktop(width, height, factor) {
+            // The dock as in AppDock, which is as wide as the shorter screen side
+            const dockHeight = Math.min(width, height) / 4 * 0.58 * factor + Theme.itemSpacingLarge * 3
             const desktop = createTemporaryObject(desktopComponent, root,
-                                                  { "width": width, "height": height, "sizeFactor": factor })
-            tryVerify(() => shownIcons(desktop).length === 6, 5000, "6 icons with labels")
+                                                  { "width": width, "height": height, "sizeFactor": factor,
+                                                    "dockTopY": height - dockHeight })
+            tryVerify(() => shownIcons(desktop).length === layoutModel.count, 5000, "all icons with labels")
             // The icons move into their cells with an animation
             wait(300)
             return desktop
@@ -166,6 +192,182 @@ Item {
                 verify(icon > lastIcon, "factor " + factor + ": icon " + icon + " after " + lastIcon)
                 lastIcon = icon
             }
+        }
+
+        // Bigger scalings give fewer columns, as in the app drawer; a wide screen gets more columns
+        function test_columns_data() {
+            return [
+                { "tag": "portrait 0.7", "width": 720, "height": 1440, "factor": 0.7, "columns": 5 },
+                { "tag": "portrait 1", "width": 720, "height": 1440, "factor": 1, "columns": 4 },
+                { "tag": "portrait 1.5", "width": 720, "height": 1440, "factor": 1.5, "columns": 2 },
+                { "tag": "portrait 2", "width": 720, "height": 1440, "factor": 2, "columns": 2 },
+                { "tag": "vm 1", "width": 1280, "height": 800, "factor": 1, "columns": 6 },
+                { "tag": "vm 1.4", "width": 1280, "height": 800, "factor": 1.4, "columns": 4 },
+                { "tag": "vm 2", "width": 1280, "height": 800, "factor": 2, "columns": 3 }
+            ]
+        }
+
+        function test_columns(data) {
+            const desktop = createDesktop(data.width, data.height, data.factor)
+            compare(desktop.columns, data.columns)
+        }
+
+        // Every icon has a cell of its own in the grid, at every scaling
+        function test_noOverlap(data) {
+            const desktop = createDesktop(data.width, data.height, data.factor)
+            const shown = shownIcons(desktop)
+            const cells = []
+            for (const icon of shown) {
+                const cell = rect(icon.cell, desktop)
+                verify(cell.x >= -0.5 && cell.y >= -0.5 && cell.right <= desktop.width + 0.5
+                       && cell.bottom <= desktop.dockTopY + 0.5, icon.label.text + ": cell " + JSON.stringify(cell))
+                for (const other of cells) {
+                    verify(cell.right <= other.x + 0.5 || other.right <= cell.x + 0.5
+                           || cell.bottom <= other.y + 0.5 || other.bottom <= cell.y + 0.5,
+                           icon.label.text + ": cell " + JSON.stringify(cell) + " on " + JSON.stringify(other))
+                }
+                cells.push(cell)
+            }
+        }
+
+        function test_noOverlap_data() {
+            return test_sizes_data()
+        }
+
+        function storedCells() {
+            const cells = []
+            for (let i = 0; i < layoutModel.count; i++) {
+                cells.push(layoutModel.get(i).gridX + "," + layoutModel.get(i).gridY)
+            }
+            return cells
+        }
+
+        // Another scaling or a rotation only changes how the icons are shown, not the stored cells, so the
+        // scaling 1 in portrait shows each icon in its stored cell again
+        function test_storedCellsKept() {
+            const stored = storedCells()
+            for (const screen of [[720, 1440, 2], [1280, 800, 1.4], [1280, 800, 0.7]]) {
+                createDesktop(screen[0], screen[1], screen[2])
+                compare(storedCells(), stored)
+            }
+            const desktop = createDesktop(720, 1440, 1)
+            for (const item of findAll(desktop, (child) => child.storedCell !== undefined && child.shown, [])) {
+                compare(item.cell, item.storedCell)
+            }
+        }
+
+        // An icon moved at a big scaling: the stored cells are the shown ones, and no two icons share a cell
+        function test_dropStoresShownCells() {
+            // Without the folder, the 2 x 3 grid has a free cell
+            layoutModel.remove(layoutModel.count - 1)
+            const desktop = createDesktop(720, 1440, 2)
+            const items = findAll(desktop, (child) => child.storedCell !== undefined && child.shown, [])
+            items.sort((a, b) => a.cell - b.cell)
+            // The grid is smaller than the stored cells: some icons show in other cells
+            verify(items.some((item) => item.cell !== item.storedCell))
+            // Move the first icon to the free cell before the others
+            const free = items[1].cell - 1
+            verify(free > items[0].cell, "a free cell before " + items[1].key)
+            const start = items[0].mapToItem(root, items[0].width / 2, items[0].height / 2)
+            const end = desktop.mapToItem(root, (free % desktop.columns + 0.5) * items[0].width,
+                                          (Math.floor(free / desktop.columns) + 0.5) * items[0].height)
+            mousePress(root, start.x, start.y)
+            wait(1000)
+            for (let step = 1; step <= 10; step++) {
+                mouseMove(root, start.x + (end.x - start.x) * step / 10, start.y + (end.y - start.y) * step / 10)
+            }
+            mouseRelease(root, end.x, end.y)
+            tryVerify(() => items.every((item) => item.cell === item.storedCell), 1000, "stored as shown")
+            compare(items[0].cell, free)
+            const stored = storedCells()
+            compare(new Set(stored).size, stored.length, "cells " + stored)
+        }
+
+        // The shown icons by their key, with their shown cells
+        function shownItems(desktop) {
+            return findAll(desktop, (child) => child.storedCell !== undefined && child.shown, [])
+        }
+
+        function shownCellsByKey(desktop) {
+            const cells = {}
+            for (const item of shownItems(desktop)) {
+                cells[item.key] = item.cell
+            }
+            return cells
+        }
+
+        // A new app: the other icons stay where they are seen, it is stored as shown, and no two icons share a cell
+        function verifyNewApp(desktop, before, cell) {
+            tryVerify(() => shownItems(desktop).some((item) => item.key === "new.desktop"), 1000, "new app shown")
+            const items = shownItems(desktop)
+            tryVerify(() => items.every((item) => item.cell === item.storedCell), 1000, "stored as shown")
+            const after = shownCellsByKey(desktop)
+            compare(after["new.desktop"], cell, "cell of the new app")
+            for (const key in before) {
+                compare(after[key], before[key], key + " kept its cell")
+            }
+            const stored = storedCells()
+            compare(new Set(stored).size, stored.length, "cells " + stored)
+        }
+
+        // "Add to home screen" at the scaling 1.4 in landscape (more columns than stored) and 2 in portrait (fewer):
+        // the first free cell of the grid that is shown, not of the stored 4 x 6 grid
+        function test_addToHomeScreen_data() {
+            return [
+                { "tag": "vm 1.4", "width": 1280, "height": 800, "factor": 1.4 },
+                { "tag": "vm 2", "width": 1280, "height": 800, "factor": 2 },
+                { "tag": "portrait 2", "width": 720, "height": 1440, "factor": 2 }
+            ]
+        }
+
+        function test_addToHomeScreen(data) {
+            const desktop = createDesktop(data.width, data.height, data.factor)
+            const before = shownCellsByKey(desktop)
+            const used = Object.values(before)
+            let free = 0
+            while (used.indexOf(free) !== -1) {
+                free++
+            }
+            desktop.addApp("new.desktop")
+            verifyNewApp(desktop, before, free)
+        }
+
+        // A drop from the dock: the shown cell under the point, or the next free one when that cell has an icon
+        function test_dropFromDock_data() {
+            return [
+                { "tag": "vm 1.4 free", "width": 1280, "height": 800, "factor": 1.4, "occupied": false },
+                { "tag": "vm 2 free", "width": 1280, "height": 800, "factor": 2, "occupied": false },
+                { "tag": "vm 2 on an icon", "width": 1280, "height": 800, "factor": 2, "occupied": true },
+                { "tag": "portrait 2 free", "width": 720, "height": 1440, "factor": 2, "occupied": false }
+            ]
+        }
+
+        function test_dropFromDock(data) {
+            // Without the folder, also the small grids have a free cell
+            layoutModel.remove(layoutModel.count - 1)
+            const desktop = createDesktop(data.width, data.height, data.factor)
+            const before = shownCellsByKey(desktop)
+            const used = Object.values(before)
+            // The last free cell of the shown grid, or the cell of the last icon
+            let target = desktop.columns * desktop.rows - 1
+            while (used.indexOf(target) !== -1 !== data.occupied) {
+                target--
+            }
+            verify(target >= 0, "a target cell")
+            let expected = target
+            while (used.indexOf(expected) !== -1) {
+                expected++
+            }
+            const item = shownItems(desktop)[0]
+            const x = item.parent.x + (target % desktop.columns + 0.5) * item.width
+            const y = item.parent.y + (Math.floor(target / desktop.columns) + 0.5) * item.height
+            desktop.addAppAt("new.desktop", x, y)
+            verifyNewApp(desktop, before, expected)
+            // The new icon is under the point, unless that cell had an icon
+            const added = shownItems(desktop).find((child) => child.key === "new.desktop")
+            const p = added.mapToItem(desktop, 0, 0)
+            compare(x >= p.x && x <= p.x + added.width && y >= p.y && y <= p.y + added.height, !data.occupied,
+                    "under the point")
         }
     }
 }

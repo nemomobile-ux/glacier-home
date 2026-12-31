@@ -115,84 +115,12 @@ Item {
         desktop.dockApps = homescreenModel.dockApps()
     }
 
-    function firstFreeDesktopCell() {
-        var cols = 4
-        var rows = 6
-        var occupied = {}
-        var apps = homescreenModel.desktopApps()
-        for (var i = 0; i < apps.length; ++i) {
-            if (apps[i].page === 0 && apps[i].itemType !== "widget") {
-                occupied[apps[i].gridX + "," + apps[i].gridY] = true
-            }
-        }
-        for (var y = 0; y < rows; ++y) {
-            for (var x = 0; x < cols; ++x) {
-                if (!occupied[x + "," + y]) {
-                    return { "gridX": x, "gridY": y, "page": 0 }
-                }
-            }
-        }
-        return { "gridX": 0, "gridY": 0, "page": 0 }
-    }
-
     function moveDockAppToDesktop(desktopFile, dropX, dropY) {
         var name = dockBaseName(desktopFile)
         removeDockApp(name)
-
-        var cols = 4
-        var rows = 6
-        var gridX = Math.floor((dropX / appDock.width) * cols)
-        if (gridX < 0) {
-            gridX = 0
-        }
-        if (gridX > cols - 1) {
-            gridX = cols - 1
-        }
-
-        var desktopTop = statusbar.height + Theme.itemSpacingLarge
-        var dockWidth = Math.min(desktop.width, desktop.height)
-        var desktopBottom = desktop.height - ((dockWidth / 4) * 0.58 + Theme.itemSpacingLarge * 3)
-        var desktopH = desktopBottom - desktopTop
-        var screenY = appDock.y + dropY
-        var gridY = Math.floor(((screenY - desktopTop) / desktopH) * rows)
-        if (gridY < 0) {
-            gridY = 0
-        }
-        if (gridY > rows - 1) {
-            gridY = rows - 1
-        }
-
-        var occupied = {}
-        var apps = homescreenModel.desktopApps()
-        for (var i = 0; i < apps.length; ++i) {
-            if (apps[i].page === 0 && apps[i].itemType !== "widget") {
-                occupied[apps[i].gridX + "," + apps[i].gridY] = true
-            }
-        }
-
-        if (occupied[gridX + "," + gridY]) {
-            var found = false
-            for (var radius = 1; radius < Math.max(cols, rows) && !found; ++radius) {
-                var candidates = [
-                    { x: gridX, y: gridY - radius },
-                    { x: gridX, y: gridY + radius },
-                    { x: gridX - radius, y: gridY },
-                    { x: gridX + radius, y: gridY }
-                ]
-                for (var c = 0; c < candidates.length; ++c) {
-                    var cx = candidates[c].x
-                    var cy = candidates[c].y
-                    if (cx >= 0 && cx < cols && cy >= 0 && cy < rows && !occupied[cx + "," + cy]) {
-                        gridX = cx
-                        gridY = cy
-                        found = true
-                        break
-                    }
-                }
-            }
-        }
-
-        homescreenModel.addDesktopApp(name, gridX, gridY, 0)
+        // dropY moves the whole dock slot: the dragged icon is in the middle of its height
+        var p = appDock.mapToItem(homeDesktop, dropX, dropY + appDock.height / 2)
+        homeDesktop.addAppAt(name, p.x, p.y)
     }
 
     function moveDesktopAppToDock(desktopFile) {
@@ -203,9 +131,7 @@ Item {
     }
 
     function addAppToHomeScreen(desktopFile) {
-        var name = dockBaseName(desktopFile)
-        var cell = firstFreeDesktopCell()
-        homescreenModel.addDesktopApp(name, cell.gridX, cell.gridY, cell.page)
+        homeDesktop.addApp(dockBaseName(desktopFile))
     }
 
     ConfigurationValue {

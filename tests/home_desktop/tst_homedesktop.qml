@@ -90,9 +90,12 @@ Item {
                 verify(above.contentHeight <= above.height + 1, above.text + ": text " + above.contentHeight
                        + " high in a label " + above.height + " high")
                 const aboveBottom = above.mapToItem(root, 0, above.height).y
-                // The icon of the next row starts above its label
+                // The icon of the next row starts below the label above; a wide screen has more icons in a row
                 const icon = labels[i].parent.children[0]
                 const iconTop = icon.mapToItem(root, 0, 0).y
+                if (labels[i].mapToItem(root, 0, 0).y === above.mapToItem(root, 0, 0).y) {
+                    continue
+                }
                 verify(iconTop >= aboveBottom,
                        "row " + i + ": icon top " + iconTop + ", label above ends " + aboveBottom)
             }

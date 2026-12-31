@@ -72,7 +72,12 @@ Rectangle {
     }
 
     readonly property real referenceWidth: Math.min(Screen.width, Screen.height)
-    height: (referenceWidth / 4) * 0.58 + Theme.itemSpacingLarge * 2
+    // The scaling of glacier-settings (Display), as on the home screen and in the app drawer
+    property real sizeFactor: Theme.dpScaleFactor
+    // As big as in the app drawer, but the 4 icons stay in one row
+    readonly property real iconSize: Math.min((referenceWidth / 4) * 0.58 * sizeFactor,
+                                              width / 4 - Theme.itemSpacingSmall)
+    height: iconSize + Theme.itemSpacingLarge * 2
     radius: Theme.dp(28)
     color: "transparent"
     border.width: 0
@@ -136,7 +141,7 @@ Rectangle {
                     HomescreenAppIcon {
                         anchors.fill: parent
                         appObj: dockDelegate.appObj
-                        iconSize: (root.referenceWidth / 4) * 0.58
+                        iconSize: root.iconSize
                         showLabel: false
                     }
                 }
