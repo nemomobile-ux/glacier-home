@@ -5,6 +5,8 @@ QtObject {
     property QtObject compositor: QtObject {
         // Window ids given to windowToFront()
         property var raised: []
+        // Window ids given to closeClientForWindowId()
+        property var closed: []
         // Size of the window of every app
         property size windowSize: Qt.size(1280, 744)
         signal displayOff()
@@ -17,6 +19,6 @@ QtObject {
             }
         }
         function windowToFront(windowId) { raised.push(windowId) }
-        function closeClientForWindowId(windowId) { }
+        function closeClientForWindowId(windowId) { closed.push(windowId) }
     }
 }
