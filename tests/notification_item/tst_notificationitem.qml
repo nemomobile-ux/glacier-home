@@ -7,7 +7,7 @@ import "../../src/qml/notifications"
 Item {
     id: root
     width: 720
-    height: 600
+    height: 1000
 
     // Two images of the source tree stand in for the app icon and the photo; a missing file would show the Glacier logo
     readonly property string appIconPath: Qt.resolvedUrl("../../src/qml/images/notification-circle.png").toString()
@@ -59,6 +59,31 @@ Item {
         y: 400
         width: 720
         notification: missedCall
+    }
+
+    // A progress notification that the app left at 0 %: lipstick says that the user may remove it
+    ActionNotification {
+        id: progress
+        hasProgress: true
+    }
+
+    NotificationItem {
+        id: progressItem
+        y: 600
+        width: 720
+        notification: progress
+    }
+
+    ActionNotification {
+        id: fixed
+        userRemovable: false
+    }
+
+    NotificationItem {
+        id: fixedItem
+        y: 800
+        width: 720
+        notification: fixed
     }
 
     TestCase {
@@ -114,6 +139,18 @@ Item {
             const background = label.parent.color
             verify(Qt.colorEqual(Qt.alpha(background, 1), label.color))
             verify(background.a > 0 && background.a < 0.5)
+        }
+
+        function test_swipeRemovesProgressNotification() {
+            mouseDrag(progressItem, 100, progressItem.height / 2, 500, 0)
+            tryCompare(progress, "closeCount", 1)
+        }
+
+        function test_swipeKeepsNotRemovable() {
+            mouseDrag(fixedItem, 100, fixedItem.height / 2, 500, 0)
+            wait(500)
+            compare(fixed.closeCount, 0)
+            tryCompare(fixedItem, "x", 0)
         }
 
         function test_imageOfNotification() {
