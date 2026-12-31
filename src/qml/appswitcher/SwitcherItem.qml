@@ -154,7 +154,7 @@ Item {
     scale: closing ? 0.96 : 1
 
     Behavior on dragOffsetY {
-        enabled: !dragArea.pressed && !switcherItemRoot.closing
+        enabled: !dragArea.pressed
         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
     Behavior on opacity {
@@ -170,7 +170,7 @@ Item {
             return
         }
         closing = true
-        dragOffsetY = -height * 0.35
+        dragOffsetY = Math.min(dragOffsetY, -height * 0.35)
         closeTimer.restart()
     }
 

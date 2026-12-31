@@ -100,6 +100,44 @@ Item {
             compare(Lipstick.compositor.raised, [])
         }
 
+        // The card moves up while it fades; it jumped to the end at once
+        function test_closeButtonAnimates() {
+            const shown = openSwitcher(Qt.size(1280, 744))
+            const button = findCloseButton(shown.card)
+            verify(button)
+            let card = shown.card
+            while (card && card.dragOffsetY === undefined) {
+                card = card.parent
+            }
+            verify(card)
+            const end = -card.height * 0.35
+            mouseClick(button)
+            verify(card.dragOffsetY > end + 1, "dragOffsetY " + card.dragOffsetY + ", end " + end)
+            tryCompare(Lipstick.compositor, "closed", [1])
+        }
+
+        // A card swiped far up keeps its place while it fades; it slid back down to the close position before
+        function test_swipeCloseDoesNotMoveBack() {
+            const shown = openSwitcher(Qt.size(1280, 744))
+            let card = shown.card
+            while (card && card.dragOffsetY === undefined) {
+                card = card.parent
+            }
+            verify(card)
+            const area = shown.switcher
+            const start = shown.card.mapToItem(area, shown.card.width / 2, shown.card.height / 2)
+            mousePress(area, start.x, start.y)
+            for (let step = 1; step <= 10; step++) {
+                mouseMove(area, start.x, start.y - card.height * 0.08 * step)
+            }
+            const released = card.dragOffsetY
+            verify(released < -card.height * 0.35 - 10, "dragOffsetY " + released + ", height " + card.height)
+            mouseRelease(area, start.x, start.y - card.height * 0.8)
+            wait(100)
+            verify(card.dragOffsetY <= released + 1, "dragOffsetY " + card.dragOffsetY + ", released " + released)
+            tryCompare(Lipstick.compositor, "closed", [1])
+        }
+
         function test_tapOnCard() {
             const shown = openSwitcher(Qt.size(1280, 744))
             mouseClick(shown.card, shown.card.width / 2, shown.card.height / 2)
