@@ -67,6 +67,13 @@ Item {
         defaultValue: false
     }
 
+    StatusbarInApps {
+        id: statusbarInApps
+        appActive: comp ? comp.appActive : false
+        shadeOpen: comp ? comp.shadePanelHeight > 0 : false
+        barHeight: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
+    }
+
     ConfigurationValue {
         id: shadeOnLockscreen
         key: "/home/glacier/homeScreen/shadeOnLockscreen"
@@ -131,10 +138,12 @@ Item {
             id: appLayer
             z: 2
 
-            property real statusBarHeight: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
+            property real statusBarHeight: statusbarInApps.appTop
 
             x: 0
             y: statusBarHeight
+            // The swipe animations set y, which ends the binding
+            onStatusBarHeightChanged: y = statusBarHeight
             width: parent.width
             height: parent.height - y
             visible: comp ? comp.appActive && !LipstickSettings.lockscreenVisible : false
@@ -249,7 +258,7 @@ Item {
             visible: {
                 var topmost = comp ? comp.topmostWindow : null
                 if (topmost && topmost.fullscreen === true) return false
-                return true
+                return statusbarInApps.shown
             }
 
             Statusbar {
