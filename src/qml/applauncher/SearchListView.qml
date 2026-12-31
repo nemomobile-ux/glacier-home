@@ -153,6 +153,7 @@ Item {
         model: searchModel
 
         delegate: Item {
+            id: resultItem
             width: searchResultListView.width
             height: Theme.itemHeightExtraLarge * 1.2
 
@@ -235,37 +236,42 @@ Item {
                 }
             }
 
+            // x and y in this item: where the app window grows from
+            function activate(x, y) {
+                if (action.type == "exec") {
+                    var app = searchList.findApp(action.desktop_file)
+                    if (!app) {
+                        console.warn("App not found: " + action.desktop_file)
+                        return
+                    }
+                    var winId = switcher.switchModel.windowIdForApp(app)
+                    var p = resultItem.mapToItem(null, x, y)
+                    if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
+                        Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
+                    }
+                    if (winId == 0 && !app.isLaunching) {
+                        app.launchApplication()
+                    } else if (winId != 0) {
+                        Lipstick.compositor.windowToFront(winId)
+                    }
+                    searchList.cleanup()
+                } else if (action.type == "dbus") {
+                    callingIface.service = action.dbus_service
+                    callingIface.path = action.dbus_path
+                    callingIface.iface = action.dbus_iface
+
+                    callingIface.call(action.dbus_call, action.dbus_params)
+                    searchList.cleanup()
+                } else {
+                    console.warn("Wrong action type:" + action.type)
+                }
+            }
+
             MouseArea {
                 id: mouse
                 anchors.fill: parent
                 onClicked: function(event) {
-                    if (action.type == "exec") {
-                        var app = searchList.findApp(action.desktop_file)
-                        if (!app) {
-                            console.warn("App not found: " + action.desktop_file)
-                            return
-                        }
-                        var winId = switcher.switchModel.windowIdForApp(app)
-                        var p = mouse.mapToItem(null, event.x, event.y)
-                        if (Lipstick.compositor && Lipstick.compositor.setClickCoordinate) {
-                            Lipstick.compositor.setClickCoordinate(Qt.point(p.x, p.y))
-                        }
-                        if (winId == 0 && !app.isLaunching) {
-                            app.launchApplication()
-                        } else if (winId != 0) {
-                            Lipstick.compositor.windowToFront(winId)
-                        }
-                        searchList.cleanup()
-                    } else if (action.type == "dbus") {
-                        callingIface.service = action.dbus_service
-                        callingIface.path = action.dbus_path
-                        callingIface.iface = action.dbus_iface
-
-                        callingIface.call(action.dbus_call, action.dbus_params)
-                        searchList.cleanup()
-                    } else {
-                        console.warn("Wrong action type:" + action.type)
-                    }
+                    resultItem.activate(event.x, event.y)
                 }
             }
         }
@@ -317,6 +323,15 @@ Item {
             onTextChanged: {
                 if (searchField.text.length > 0) {
                     searchModel.search(searchField.text)
+                }
+            }
+
+            // Enter opens the result when there is only one
+            onAccepted: {
+                if (searchResultListView.visible && searchResultListView.count === 1) {
+                    searchResultListView.forceLayout()
+                    let item = searchResultListView.itemAtIndex(0)
+                    item.activate(item.width / 2, item.height / 2)
                 }
             }
 
