@@ -93,9 +93,14 @@ Item {
         WindowPixmapItem {
             id: windowPixmap
             property int angle: switcherItemRoot.window ? Screen.angleBetween(switcherItemRoot.window.contentOrientation, Screen.primaryOrientation) : 0
-            property real srcW: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width) : (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height)
-            property real srcH: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height) : (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width)
-            property real fitScale: Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
+            // An app that rotates itself (Nemo Controls) draws turned content into a buffer of the panel's shape:
+            // keep the shape of the buffer, turn it back, and fit the turned thumbnail into the card
+            property bool turned: Math.abs(angle) % 180 !== 0
+            property real srcW: switcherItemRoot.window ? switcherItemRoot.window.width : parent.width
+            property real srcH: switcherItemRoot.window ? switcherItemRoot.window.height : parent.height
+            property real fitScale: turned
+                                    ? Math.min(parent.width / Math.max(1, srcH), parent.height / Math.max(1, srcW))
+                                    : Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
             // Size of the card on the screen, after the rotation and the scale
             property real shownWidth: (Math.abs(angle) % 180 === 0 ? width : height) * scale
             property real shownHeight: (Math.abs(angle) % 180 === 0 ? height : width) * scale
@@ -107,13 +112,22 @@ Item {
             windowId: model.window
             smooth: true
             radius: Theme.dp(28)
+        }
+
+        // The card as it is shown, after the turn and the scale: the icon and the close button stay on its top and
+        // bottom edges also when the thumbnail is turned
+        Item {
+            id: shownCard
+            anchors.centerIn: parent
+            width: windowPixmap.shownWidth
+            height: windowPixmap.shownHeight
 
             Image {
                 id: iconImage
                 anchors.verticalCenter: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Theme.iconSizeLauncher * 2
-                height: Theme.iconSizeLauncher * 2
+                width: Theme.iconSizeLauncher * 2 * windowPixmap.scale
+                height: width
                 source: switcherItemRoot.appIcon
                 fillMode: Image.PreserveAspectFit
                 smooth: true
@@ -126,8 +140,8 @@ Item {
                 id: closeButton
                 anchors.verticalCenter: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Theme.iconSizeLauncher * 2
-                height: Theme.iconSizeLauncher * 2
+                width: Theme.iconSizeLauncher * 2 * windowPixmap.scale
+                height: width
                 z: 5
                 onClicked: switcherItemRoot.close()
             }
