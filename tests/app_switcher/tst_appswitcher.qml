@@ -57,10 +57,20 @@ Item {
             return { "switcher": switcher, "card": card }
         }
 
+        // The close button sits next to the preview, on the shown card (an Image with a clicked signal)
         function findCloseButton(card) {
-            for (let i = 0; i < card.children.length; i++) {
-                if (card.children[i].clicked !== undefined) {
-                    return card.children[i]
+            return findItem(card.parent, (child) => child.clicked !== undefined && child.source !== undefined)
+        }
+
+        function findItem(item, test) {
+            for (let i = 0; i < item.children.length; i++) {
+                const child = item.children[i]
+                if (test(child)) {
+                    return child
+                }
+                const found = findItem(child, test)
+                if (found) {
+                    return found
                 }
             }
             return null
