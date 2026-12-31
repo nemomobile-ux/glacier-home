@@ -38,20 +38,19 @@ ControlButton {
         service: "org.nemomobile.location"
         path: "/org/nemomobile/location/settings"
         iface: "org.nemomobile.location.Settings"
-        signalsEnabled: true
-
-        function locationEnabledChanged(enabled) {
-            locationButton.locationEnabled = enabled
-        }
     }
 
-    Component.onCompleted: {
+    function refresh() {
         locationSettings.typedCall('GetLocationEnabled', [], function(result) {
             locationButton.locationEnabled = result
         })
     }
 
+    Component.onCompleted: refresh()
+
     onClicked: {
-        locationSettings.call('SetLocationEnabled', [!locationButton.locationEnabled])
+        var next = !locationButton.locationEnabled
+        locationButton.locationEnabled = next
+        locationSettings.call('SetLocationEnabled', [next])
     }
 }

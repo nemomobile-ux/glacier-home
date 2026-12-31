@@ -43,7 +43,7 @@ StatusbarItem {
 
     source: "/usr/share/glacier-home/qml/theme/icon_gps.png"
 
-    property bool locationEnabled: false
+    property bool locationEnabled: true
 
     DBusInterface {
         id: locationSettings
@@ -51,16 +51,20 @@ StatusbarItem {
         service: "org.nemomobile.location"
         path: "/org/nemomobile/location/settings"
         iface: "org.nemomobile.location.Settings"
-        signalsEnabled: true
-
-        function locationEnabledChanged(enabled) {
-            gpsIndicator.locationEnabled = enabled
-        }
     }
 
-    Component.onCompleted: {
+    function refresh() {
         locationSettings.typedCall('GetLocationEnabled', [], function(result) {
             gpsIndicator.locationEnabled = result
         })
+    }
+
+    Component.onCompleted: refresh()
+
+    Timer {
+        interval: 2000
+        repeat: true
+        running: true
+        onTriggered: gpsIndicator.refresh()
     }
 }
