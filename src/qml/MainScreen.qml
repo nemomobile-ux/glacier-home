@@ -59,13 +59,14 @@ Item {
         id: infinityPager
         key: "/home/glacier/homeScreen/infinityPager"
         defaultValue: false
-        // An open drawer would leave its blur over the pages. Close it before the launcher moves: moved out of a
-        // shown drawer, the launcher is not drawn in the page until something else redraws it.
+        // An open drawer would leave its blur over the pages. The launcher moves into the pages in pager.onLoaded.
         onValueChanged: {
             appDrawer.close()
             appSwitcher.close()
             notificationShade.close()
-            launcher.parent = infinityPager.value ? launcherPage : drawerContainer
+            if (!infinityPager.value) {
+                launcher.parent = drawerContainer
+            }
         }
     }
 
@@ -420,33 +421,31 @@ Item {
 
     // Settings > Desktop > infinite scrolling: the pages of glacier-home 1.x. The launcher and the switcher move
     // into them, and the drawer, the dock, the shade and their gestures are off.
-    ObjectModel {
-        id: infinityItemsModel
-
-        FeedsPage {
-            width: pager.width
-            height: pager.height
-        }
-        Item {
-            id: launcherPage
-            width: pager.width
-            height: pager.height
-        }
-        Item {
-            id: switcherPage
-            width: pager.width
-            height: pager.height
-        }
-    }
-
-
     Component {
         id: infinityPagerView
         Pager {
             id: pager
+            property alias launcherPage: launcherPage
+            property alias switcherPage: switcherPage
             enabled: Lipstick.compositor.state != "controlCenter" && notificationShade.stage === 0
             turned: desktop.parent ? desktop.parent.rotation % 180 !== 0 : false
-            model: infinityItemsModel
+            // New pages for each pager: a PathView leaves the pages of an earlier PathView hidden until they move
+            model: ObjectModel {
+                FeedsPage {
+                    width: pager.width
+                    height: pager.height
+                }
+                Item {
+                    id: launcherPage
+                    width: pager.width
+                    height: pager.height
+                }
+                Item {
+                    id: switcherPage
+                    width: pager.width
+                    height: pager.height
+                }
+            }
             // Initial view should be the AppLauncher
             currentIndex: 1
         }
@@ -485,6 +484,11 @@ Item {
             id: pager
             anchors.fill: parent
             sourceComponent: infinityPager.value ? infinityPagerView : listPagerView
+            onLoaded: {
+                if (item.launcherPage) {
+                    launcher.parent = item.launcherPage
+                }
+            }
         }
 
         AppDock {
@@ -590,8 +594,7 @@ Item {
 
             AppLauncher {
                 id: launcher
-                // Moved by infinityPager.onValueChanged
-                Component.onCompleted: if (infinityPager.value) parent = launcherPage
+                // Moved by pager.onLoaded and infinityPager.onValueChanged
                 anchors.fill: parent
                 switcher: appSwitcher
                 dockApps: desktop.dockApps
@@ -721,7 +724,7 @@ Item {
 
     AppSwitcher {
         id: appSwitcher
-        parent: infinityPager.value ? switcherPage : desktop
+        parent: pager.item && pager.item.switcherPage ? pager.item.switcherPage : desktop
         page: infinityPager.value
         anchors.fill: parent
         z: 155
