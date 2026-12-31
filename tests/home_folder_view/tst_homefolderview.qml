@@ -92,6 +92,10 @@ Item {
         function removeAppFromDesktopFolder(folderId, desktopFile) {
             calls.push("remove " + folderId + " " + desktopFile)
         }
+
+        function setDesktopFolderOrder(folderId, desktopFiles) {
+            calls.push("order " + folderId + " " + desktopFiles.join(","))
+        }
     }
 
     Component {
@@ -350,6 +354,45 @@ Item {
             verify(free >= 40, "free space below the apps: " + free)
             mouseClick(opened.view, opened.view.width / 2, opened.view.height - 20)
             tryVerify(() => !opened.view.model, 1000, "the folder is closed")
+        }
+
+        // An app dragged behind another one inside a home screen folder keeps its new place
+        function test_dragReorderIsSaved() {
+            const shown = createHome()
+            const view = openHomeFolder(shown.home)
+            const grid = appsGrid(view)
+            wait(300)
+            const from = grid.mapToItem(root, grid.cellWidth / 2, grid.cellHeight / 3)
+            // The right part of the cell of Notes: Clock goes behind it, not into it
+            const to = grid.mapToItem(root, grid.cellWidth * 1.9, grid.cellHeight / 3)
+            mousePress(root, from.x, from.y)
+            wait(1000)
+            for (let step = 1; step <= 10; step++) {
+                mouseMove(root, from.x + (to.x - from.x) * step / 10, from.y + (to.y - from.y) * step / 10, 20)
+            }
+            wait(300)
+            mouseRelease(root, to.x, to.y)
+            compare(view.model.get(0).object, apps[1])
+            compare(view.model.get(1).object, apps[0])
+            compare(layoutModel.calls, ["order f1 notes.desktop,clock.desktop,chess.desktop"])
+        }
+
+        // A held app that does not move shows its context menu. In the new UI the drawer, and so the launcher, is
+        // hidden while a home screen folder is open.
+        function test_contextMenuShowsWithHiddenLauncher() {
+            const shown = createHome()
+            const view = openHomeFolder(shown.home)
+            shown.launcher.visible = false
+            const grid = appsGrid(view)
+            wait(300)
+            mousePress(grid, grid.cellWidth / 2, grid.cellHeight / 3)
+            wait(1800)
+            mouseRelease(grid, grid.cellWidth / 2, grid.cellHeight / 3)
+            compare(shown.launcher.contextMenuItem, apps[0])
+            const uninstall = findItem(root, (child) => child.text === "Uninstall")
+            verify(uninstall)
+            verify(uninstall.visible, "the context menu shows")
+            shown.launcher.contextMenuItem = null
         }
 
         // The last but one app dragged out: one app is no folder

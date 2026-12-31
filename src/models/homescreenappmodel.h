@@ -92,6 +92,7 @@ public:
     Q_INVOKABLE void createDesktopFolder(const QString& appA, const QString& appB, int gridX, int gridY, int page, const QString& name = QString(), const QString& color = QString());
     Q_INVOKABLE void addAppToDesktopFolder(const QString& folderId, const QString& desktopFile);
     Q_INVOKABLE void removeAppFromDesktopFolder(const QString& folderId, const QString& desktopFile);
+    Q_INVOKABLE void setDesktopFolderOrder(const QString& folderId, const QStringList& desktopFiles);
     Q_INVOKABLE void renameDesktopFolder(const QString& folderId, const QString& name);
     Q_INVOKABLE void setDesktopFolderColor(const QString& folderId, const QString& color);
     Q_INVOKABLE void deleteDesktopFolder(const QString& folderId);

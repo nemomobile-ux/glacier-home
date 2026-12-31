@@ -95,6 +95,18 @@ Item {
         }
     }
 
+    // An app moved inside the open folder (DesktopFolderView.qml): keep the new order
+    Connections {
+        target: openFolderModel
+        function onRowsMoved() {
+            var desktopFiles = []
+            for (var i = 0; i < openFolderModel.count; ++i) {
+                desktopFiles.push(openFolderModel.get(i).desktopFile)
+            }
+            homescreenModel.setDesktopFolderOrder(openFolderModel.folderId, desktopFiles)
+        }
+    }
+
     // The open home screen folder in the form of a launcher folder (DesktopFolderView.qml): rows with the app as
     // "object", a title and a color
     ListModel {

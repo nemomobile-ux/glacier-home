@@ -374,12 +374,13 @@ Flickable{
         }
     }
 
+    // Over the whole screen, as the folder view: in the new UI a home screen folder shows while the drawer is hidden
     Item {
         id: contextMenuOverlay
+        parent: desktop
         visible: appLauncher.contextMenuItem !== null
-        width: appLauncher.width
-        height: appLauncher.height
-        y: appLauncher.contentY
+        width: desktop.width
+        height: desktop.height
         z: 10000000000
 
         MouseArea {
