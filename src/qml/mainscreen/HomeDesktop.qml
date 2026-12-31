@@ -15,6 +15,8 @@ Item {
     property var switcher
     property int columns: 4
     property int rows: 6
+    // The scaling of glacier-settings (Display), as in the app drawer
+    property real sizeFactor: Theme.dpScaleFactor
     property real dockTopY: height
     // The dock has a slot for each of its 4 apps and no more
     property bool dockFull: false
@@ -88,9 +90,14 @@ Item {
 
         property real cellW: width / root.columns
         property real cellH: height / root.rows
-        // In landscape the rows are low: the icon shrinks so that it and one line of its label fit in a cell
-        property real iconSize: Math.min(Math.min(Screen.width, Screen.height) / 4 * 0.58,
-                                         cellH - Theme.itemSpacingSmall * 2 - Theme.fontSizeSmall * 1.4)
+        // In landscape the cells are wide and low: the label goes beside the icon, not below it
+        property bool labelBeside: cellW > cellH * 2
+        // As big as in the app drawer, but it and one line of its label fit in the cell
+        property real iconSize: Math.min(Math.min(root.width, root.height) / 4 * 0.58 * root.sizeFactor,
+                                         labelBeside ? iconBesideLabel : iconAboveLabel)
+        property real iconBesideLabel: Math.min(cellH * 0.8, cellW / 3)
+        property real iconAboveLabel: Math.min(cellW - Theme.itemSpacingSmall * 2,
+                                               cellH - Theme.itemSpacingSmall * 2 - Theme.fontSizeSmall * 1.4)
 
         Repeater {
             id: desktopRepeater
@@ -138,6 +145,7 @@ Item {
                         appObj: desktopDelegate.appObj
                         iconSize: desktopArea.iconSize
                         showLabel: true
+                        labelBeside: desktopArea.labelBeside
                         labelText: desktopDelegate.appObj ? desktopDelegate.appObj.title : ""
                     }
 
@@ -150,6 +158,7 @@ Item {
                         folderApps: desktopDelegate.folderApps
                         iconSize: desktopArea.iconSize
                         showLabel: true
+                        labelBeside: desktopArea.labelBeside
                     }
 
                     NemoIcon {
