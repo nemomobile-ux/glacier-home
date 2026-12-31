@@ -334,6 +334,7 @@ Item {
             width: pager.width
             height: pager.height
             launcherModel: launcher.launcherFolderModel
+            launcher: launcher
             homescreenModel: homescreenModel
             switcher: appSwitcher
             dockTopY: appDock.y
@@ -342,6 +343,7 @@ Item {
             onIconDragStarted: SwipeDetector.enabled = false
             onIconDragEnded: SwipeDetector.enabled = true
             onMoveIconToDock: function(desktopFile) { desktop.moveDesktopAppToDock(desktopFile) }
+            onMoveIconOutOfFolder: function(desktopFile) { desktop.addAppToHomeScreen(desktopFile) }
         }
     }
 

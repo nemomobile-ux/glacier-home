@@ -17,4 +17,8 @@ ListModel {
     function moveToFolder(item, folder) {
         calls.push("moveToFolder " + item.title + " " + (folder.object ? folder.object.title : folder.title))
     }
+
+    function indexOf(item) {
+        return -1
+    }
 }

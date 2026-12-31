@@ -5,4 +5,6 @@ ListModel {
     property int type: LauncherModel.Folder
     property string title
     property int itemCount: count
+    // The launcher, or the folder that has this folder
+    property QtObject parentFolder: null
 }
