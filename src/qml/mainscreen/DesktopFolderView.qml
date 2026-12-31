@@ -9,7 +9,8 @@ import "../applauncher"
 
 // The open folder: a panel over the dimmed screen. One view for the folders of the home screen (HomeDesktop.qml)
 // and of the launcher (the app drawer and infinite scrolling). It lies in the launcher (AppLauncher.qml), so that
-// its icons start, move and leave the folder as the icons of the launcher do.
+// its icons start, move and leave the folder as the icons of the launcher do. A tap outside the panel closes it,
+// so it has no close button.
 Item {
     id: root
     parent: desktop
@@ -126,23 +127,13 @@ Item {
 
                 TextField {
                     id: nameField
-                    width: parent.width - closeBtn.width - parent.spacing
-                           - (folderColorDot.visible ? folderColorDot.width + parent.spacing : 0)
+                    width: parent.width - (folderColorDot.visible ? folderColorDot.width + parent.spacing : 0)
                     placeholderText: qsTr("Folder name")
                     onAccepted: {
                         root.saveName()
                         focus = false
                     }
                     onEditingFinished: root.saveName()
-                }
-
-                IconButton {
-                    id: closeBtn
-                    width: Theme.itemHeightSmall
-                    height: width
-                    source: "image://theme/times"
-                    anchors.verticalCenter: parent.verticalCenter
-                    onClicked: root.closeFolder()
                 }
             }
 

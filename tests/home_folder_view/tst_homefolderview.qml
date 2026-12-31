@@ -332,6 +332,26 @@ Item {
             verify(calls[0].startsWith("moveToFolder Clock "), calls[0])
         }
 
+        // A tap outside closes a folder, so it has no close button
+        function test_noCloseButton() {
+            const shown = createHome()
+            const view = openHomeFolder(shown.home)
+            verify(!findItem(view, (child) => child.visible
+                                              && String(child.source).indexOf("image://theme/times") === 0))
+        }
+
+        // A folder bigger than the screen still leaves free space outside it
+        function test_tapOutsideFullFolderCloses() {
+            const shown = createHome()
+            const opened = openLauncherFolder(shown.launcher, "Many", 60)
+            const grid = appsGrid(opened.view)
+            const gridBottom = grid.mapToItem(opened.view, 0, grid.height).y
+            const free = opened.view.height - gridBottom
+            verify(free >= 40, "free space below the apps: " + free)
+            mouseClick(opened.view, opened.view.width / 2, opened.view.height - 20)
+            tryVerify(() => !opened.view.model, 1000, "the folder is closed")
+        }
+
         // The last but one app dragged out: one app is no folder
         function test_folderOfOneCloses() {
             const shown = createHome()
