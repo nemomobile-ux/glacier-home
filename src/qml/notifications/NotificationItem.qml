@@ -120,7 +120,7 @@ Item {
         if (!notification) {
             return
         }
-        if (notification.userRemovable && !notification.hasProgress) {
+        if (notification.userRemovable) {
             slideAnimation.start()
         }
     }
@@ -135,7 +135,9 @@ Item {
         onPressed: notifyArea.interacted()
         drag.onActiveChanged: {
             if (!drag.active) {
-                if (notification && !notification.hasProgress && (notifyArea.x < -swipeTreshold || notifyArea.x > swipeTreshold)) {
+                // While the progress still changes, lipstick says that the notification is not userRemovable
+                if (notification && notification.userRemovable
+                        && (notifyArea.x < -swipeTreshold || notifyArea.x > swipeTreshold)) {
                     if (notifyArea.x > 0) {
                         slideAnimation.start()
                     } else {
@@ -341,15 +343,14 @@ Item {
                 delegate: Rectangle {
                     objectName: "actionButton"
                     radius: height / 2
-                    color: Theme.textColor
-                    opacity: actionMouse.pressed ? 0.25 : 0.12
+                    color: Qt.alpha(Theme.textColor, actionMouse.pressed ? 0.25 : 0.12)
                     width: actionLabel.implicitWidth + Theme.itemSpacingMedium * 2
                     height: Theme.itemHeightExtraSmall
 
                     Label {
                         id: actionLabel
                         anchors.centerIn: parent
-                        text: (modelData && (modelData.name || modelData.text || modelData.displayName)) ? (modelData.name || modelData.text || modelData.displayName) : qsTr("Open")
+                        text: (modelData && (modelData.displayName || modelData.text || modelData.name)) || qsTr("Open")
                         color: Theme.textColor
                         font.pixelSize: Theme.fontSizeTiny
                     }

@@ -11,4 +11,9 @@ QtObject {
     property bool hasProgress: false
     property bool userRemovable: true
     property list<var> remoteActions
+    property int closeCount: 0
+
+    function close() {
+        closeCount++
+    }
 }

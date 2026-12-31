@@ -166,7 +166,7 @@ Item {
                             color: button.isOk ? Theme.accentColor : Theme.backgroundColor
                             opacity: button.isOk ? 0.9 : 0.25
                             border.width: button.isAction ? 0 : 1
-                            border.color: Qt.rgba(Theme.textColor.r, Theme.textColor.g, Theme.textColor.b, 0.10)
+                            border.color: Qt.alpha(Theme.textColor, 0.10)
 
                             Behavior on color {
                                 ColorAnimation { duration: 120 }

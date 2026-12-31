@@ -50,6 +50,7 @@
 #include "logging.h"
 #include "mceconnect.h"
 #include "pkgutils.h"
+#include "sailjailpromptagent.h"
 
 void loadEnvironmentFile(const QString& fileName)
 {
@@ -116,6 +117,7 @@ int main(int argc, char** argv)
     FileUtils* fileUtils = new FileUtils();
     PkgUtils* pkgUtils = new PkgUtils();
     MceConnect* mceConnect = new MceConnect(nullptr, !desktopMode);
+    SailjailPromptAgent* sailjailPromptAgent = new SailjailPromptAgent(&app);
 
     BluetoothDeviceClass btDeviceClass;
     btDeviceClass.apply();
@@ -148,6 +150,7 @@ int main(int argc, char** argv)
     app.engine()->rootContext()->setContextProperty("fileUtils", fileUtils);
     app.engine()->rootContext()->setContextProperty("pkgUtils", pkgUtils);
     app.engine()->rootContext()->setContextProperty("mceConnect", mceConnect);
+    app.engine()->rootContext()->setContextProperty("sailjailPromptAgent", sailjailPromptAgent);
     app.engine()->addImportPath("/usr/lib/qt6/qml");
 
     qmlRegisterType<GlacierWindowModel>("org.nemomobile.glacier", 1, 0, "GlacierWindowModel");

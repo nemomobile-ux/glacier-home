@@ -122,5 +122,13 @@ Item {
             compare(folderView.model, shown.folder)
             tryCompare(folderView, "count", 2)
         }
+
+        // A fling of the app grid is limited to four heights of its page per second
+        function test_maximumFlickVelocity() {
+            const launcher = createTemporaryObject(launcherComponent, root)
+            const grid = findItem(launcher, (child) => child.onUninstall !== undefined)
+            verify(grid)
+            compare(grid.maximumFlickVelocity, grid.parent.height * 4)
+        }
     }
 }
