@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020-2024 Chupligin Sergey <neochapay@gmail.com>
+ * Copyright (C) 2020-2026 Chupligin Sergey <neochapay@gmail.com>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -19,8 +19,7 @@
 
 import QtQuick
 import Nemo.Controls
-
-import org.nemomobile.systemsettings
+import Nemo.DBus
 
 // The main switch of the location settings page in glacier-settings
 ControlButton {
@@ -29,11 +28,30 @@ ControlButton {
     image: "image://theme/map-marker-alt"
     assignedSettingsPage: "location"
 
-    activated: locationSettings.locationEnabled
+    activated: locationEnabled
 
-    LocationSettings {
+    property bool locationEnabled: true
+
+    DBusInterface {
         id: locationSettings
+        bus: DBus.SystemBus
+        service: "org.nemomobile.location"
+        path: "/org/nemomobile/location/settings"
+        iface: "org.nemomobile.location.Settings"
+        signalsEnabled: true
+
+        function locationEnabledChanged(enabled) {
+            locationButton.locationEnabled = enabled
+        }
     }
 
-    onClicked: locationSettings.locationEnabled = !locationSettings.locationEnabled
+    Component.onCompleted: {
+        locationSettings.typedCall('GetLocationEnabled', [], function(result) {
+            locationButton.locationEnabled = result
+        })
+    }
+
+    onClicked: {
+        locationSettings.call('SetLocationEnabled', [!locationButton.locationEnabled])
+    }
 }
