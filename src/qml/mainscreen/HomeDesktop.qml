@@ -24,6 +24,9 @@ Item {
     signal iconDragEnded()
     signal moveIconToDock(string desktopFile)
 
+    // An open folder keeps the vertical swipes: they scroll its apps and do not open the app drawer (MainScreen.qml)
+    readonly property bool folderOpen: folderView.visible
+
     function closeFolder() {
         folderView.close()
     }

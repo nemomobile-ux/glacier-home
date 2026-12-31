@@ -676,7 +676,7 @@ Item {
 
             if (direction === SwipeDetector.Up || direction === SwipeDetector.Down) {
                 var currentItem = pager.item ? pager.item.currentItem : null
-                if (currentItem === homeDesktop && desktop.displayOn) {
+                if (currentItem === homeDesktop && desktop.displayOn && !homeDesktop.folderOpen) {
                     appDrawer.open(direction === SwipeDetector.Up)
                 }
             }
