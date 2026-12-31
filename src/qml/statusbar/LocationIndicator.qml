@@ -1,6 +1,6 @@
 /****************************************************************************************
 **
-** Copyright (C) 2020-2024 Chupligin Sergey <neochapay@gmail.com>
+** Copyright (C) 2020-2026 Chupligin Sergey <neochapay@gmail.com>
 ** All rights reserved.
 **
 ** You may use this file under the terms of BSD license as follows:
@@ -30,22 +30,37 @@
 ****************************************************************************************/
 
 import QtQuick
+import Nemo.DBus
 import org.nemomobile.glacier
-import Nemo.Configuration
 
 StatusbarItem {
     id: gpsIndicator
     iconSize: statusbarRight.height * 0.75
     iconSizeHeight: statusbarRight.height
 
-    visible: loactionLevel.value != 0
+    visible: locationEnabled
     transparent: (usegeoclue2) ? !geoAgent.inUse : false
 
     source: "/usr/share/glacier-home/qml/theme/icon_gps.png"
 
-    ConfigurationValue {
-        id: loactionLevel
-        key: "/home/glacier/loaction/enabled"
-        defaultValue: "0"
+    property bool locationEnabled: false
+
+    DBusInterface {
+        id: locationSettings
+        bus: DBus.SystemBus
+        service: "org.nemomobile.location"
+        path: "/org/nemomobile/location/settings"
+        iface: "org.nemomobile.location.Settings"
+        signalsEnabled: true
+
+        function locationEnabledChanged(enabled) {
+            gpsIndicator.locationEnabled = enabled
+        }
+    }
+
+    Component.onCompleted: {
+        locationSettings.typedCall('GetLocationEnabled', [], function(result) {
+            gpsIndicator.locationEnabled = result
+        })
     }
 }
