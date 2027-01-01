@@ -34,6 +34,8 @@ Image {
 
     MouseArea {
         anchors.fill: parent
+        // A finger that moves a little while it taps does not drag the card or scroll the list
+        preventStealing: true
         onClicked: closeButton.clicked()
     }
 }
