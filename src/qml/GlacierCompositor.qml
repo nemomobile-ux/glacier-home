@@ -139,27 +139,35 @@ Item {
             z: 2
 
             property real statusBarHeight: statusbarInApps.appTop
+            property int o: statusbarLayer.o
+            property real barH: statusbarLayer.barH
+            readonly property bool _landscape: (o === 0 || o === 180)
+            readonly property real _offset: statusBarHeight > 0 ? barH : 0
 
-            x: 0
-            y: statusBarHeight
-            // The swipe animations set y, which ends the binding
-            onStatusBarHeightChanged: y = statusBarHeight
-            width: parent.width
-            height: parent.height - y
+            x: (o === 270) ? _offset : 0
+            y: (o === 0) ? _offset : 0
+            width: _landscape ? parent.width : (parent.width - _offset)
+            height: _landscape ? (parent.height - _offset) : parent.height
             visible: comp ? comp.appActive && !LipstickSettings.lockscreenVisible : false
 
             onHeightChanged: {
-                if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window && windowedMode.value === false
+                if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window
                         && comp.topmostApplicationWindow.window.fullscreen !== true
                         && !root.gestureSwipeActive && !swipeCloseAnimation.running && !swipeAnimation.running && !cancelAnimation.running) {
-                    comp.topmostApplicationWindow.window.resize(Qt.size(width, height))
+                    var w = comp.topmostApplicationWindow.window
+                    if (windowedMode.value === false || (w.width > width || w.height > height)) {
+                        w.resize(Qt.size(width, height))
+                    }
                 }
             }
             onWidthChanged: {
-                if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window && windowedMode.value === false
+                if (comp && comp.topmostApplicationWindow && comp.topmostApplicationWindow.window
                         && comp.topmostApplicationWindow.window.fullscreen !== true
                         && !root.gestureSwipeActive && !swipeCloseAnimation.running && !swipeAnimation.running && !cancelAnimation.running) {
-                    comp.topmostApplicationWindow.window.resize(Qt.size(width, height))
+                    var w = comp.topmostApplicationWindow.window
+                    if (windowedMode.value === false || (w.width > width || w.height > height)) {
+                        w.resize(Qt.size(width, height))
+                    }
                 }
             }
         }
@@ -399,8 +407,8 @@ Item {
                     resetAppSwipe()
                 } else {
                     root.swipeAxisDecided = false
-                    appLayer.x = 0
-                    appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
+                    appLayer.x = Qt.binding(function() { return (appLayer.o === 270) ? appLayer._offset : 0 })
+                    appLayer.y = Qt.binding(function() { return (appLayer.o === 0) ? appLayer._offset : 0 })
                     alarmsLayer.x = 0
                     alarmsLayer.y = 0
                     if (comp && comp.topmostWindow) {
@@ -531,8 +539,8 @@ Item {
             if (comp.topmostWindow) {
                 comp.topmostWindow.opacity = 1.0
             }
-            appLayer.x = 0
-            appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
+            appLayer.x = Qt.binding(function() { return (appLayer.o === 270) ? appLayer._offset : 0 })
+            appLayer.y = Qt.binding(function() { return (appLayer.o === 0) ? appLayer._offset : 0 })
             alarmsLayer.x = 0
             alarmsLayer.y = 0
             root.gestureSwipeActive = false
@@ -573,8 +581,8 @@ Item {
             if (comp.topmostWindow) {
                 comp.topmostWindow.opacity = 1.0
             }
-            appLayer.x = 0
-            appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
+            appLayer.x = Qt.binding(function() { return (appLayer.o === 270) ? appLayer._offset : 0 })
+            appLayer.y = Qt.binding(function() { return (appLayer.o === 0) ? appLayer._offset : 0 })
             alarmsLayer.x = 0
             alarmsLayer.y = 0
             root.gestureSwipeActive = false
@@ -612,8 +620,8 @@ Item {
             if (comp && comp.topmostWindow) {
                 comp.topmostWindow.opacity = 1.0
             }
-            appLayer.x = 0
-            appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
+            appLayer.x = Qt.binding(function() { return (appLayer.o === 270) ? appLayer._offset : 0 })
+            appLayer.y = Qt.binding(function() { return (appLayer.o === 0) ? appLayer._offset : 0 })
             alarmsLayer.x = 0
             alarmsLayer.y = 0
             root.gestureSwipeActive = false

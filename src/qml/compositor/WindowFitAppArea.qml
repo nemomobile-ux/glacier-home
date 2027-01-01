@@ -35,20 +35,28 @@ Item {
     property bool _done: false
 
     function fit() {
-        if (_done || !enabled || !window) {
+        if (!enabled || !window) {
             return
         }
-        if (window.width >= screenSize.width && window.height >= screenSize.height) {
-            _done = true
-            if (window.width !== areaSize.width || window.height !== areaSize.height) {
-                window.resize(areaSize)
+        if (!_done) {
+            if (window.width >= screenSize.width && window.height >= screenSize.height) {
+                _done = true
+                if (window.width !== areaSize.width || window.height !== areaSize.height) {
+                    window.resize(areaSize)
+                }
             }
+            return
+        }
+        // After the first fit, keep the window inside the app area (e.g. rotation).
+        if (window.width > areaSize.width || window.height > areaSize.height) {
+            window.resize(areaSize)
         }
     }
 
     // Not in onWindowChanged: during the creation enabled may not have its value yet
     Component.onCompleted: fit()
     onEnabledChanged: fit()
+    onAreaSizeChanged: fit()
 
     Connections {
         target: windowFit.window
