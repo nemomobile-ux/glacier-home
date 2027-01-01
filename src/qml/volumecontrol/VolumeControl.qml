@@ -77,11 +77,11 @@ Rectangle{
                 verticalCenter: parent.verticalCenter
             }
             source: if(volumeControl.volume == volumeControl.maximumVolume) {
-                        "image://theme/volume-up"
+                        "image://theme/volume-up?" + Theme.textColor
                     } else if(volumeControl.volume == 0) {
-                        "image://theme/volume-off"
+                        "image://theme/volume-off?" + Theme.textColor
                     } else {
-                        "image://theme/volume-down"
+                        "image://theme/volume-down?" + Theme.textColor
                     }
         }
 
