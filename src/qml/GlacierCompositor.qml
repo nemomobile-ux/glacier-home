@@ -400,7 +400,7 @@ Item {
                 } else {
                     root.swipeAxisDecided = false
                     appLayer.x = 0
-                    appLayer.y = appLayer.statusBarHeight
+                    appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
                     alarmsLayer.x = 0
                     alarmsLayer.y = 0
                     if (comp && comp.topmostWindow) {
@@ -532,7 +532,7 @@ Item {
                 comp.topmostWindow.opacity = 1.0
             }
             appLayer.x = 0
-            appLayer.y = appLayer.statusBarHeight
+            appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
             alarmsLayer.x = 0
             alarmsLayer.y = 0
             root.gestureSwipeActive = false
@@ -574,7 +574,7 @@ Item {
                 comp.topmostWindow.opacity = 1.0
             }
             appLayer.x = 0
-            appLayer.y = appLayer.statusBarHeight
+            appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
             alarmsLayer.x = 0
             alarmsLayer.y = 0
             root.gestureSwipeActive = false
@@ -613,7 +613,7 @@ Item {
                 comp.topmostWindow.opacity = 1.0
             }
             appLayer.x = 0
-            appLayer.y = appLayer.statusBarHeight
+            appLayer.y = Qt.binding(function() { return appLayer.statusBarHeight })
             alarmsLayer.x = 0
             alarmsLayer.y = 0
             root.gestureSwipeActive = false
