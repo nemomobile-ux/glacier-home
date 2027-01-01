@@ -24,7 +24,13 @@ Item {
               hasProgress: false, remoteActions: [], userRemovable: true },
             { appName: "Messages", summary: "+447700900999", body: "Hi", appIcon: root.appIconPath,
               hints: {}, timestamp: new Date(), progress: 0, hasProgress: false, remoteActions: [],
-              userRemovable: true }
+              userRemovable: true },
+            { appName: "Messages", summary: "Aisha Rahman", body: "Hi", appIcon: root.appIconPath,
+              hints: { "image-path": "file:///nonexistent/photo.jpg" }, timestamp: new Date(), progress: 0,
+              hasProgress: false, remoteActions: [], userRemovable: true },
+            { appName: "Messages", summary: "Aisha Rahman", body: "Hi", appIcon: root.appIconPath,
+              hints: { "image-path": "file://" + root.photoPath }, timestamp: new Date(), progress: 0,
+              hasProgress: false, remoteActions: [], userRemovable: true }
         ]
         delegate: NotificationItem {
             width: 720
@@ -156,6 +162,22 @@ Item {
         function test_imageOfNotification() {
             const item = list.itemAt(0) as NotificationItem
             compare(item.appIcon.source.toString(), "file://" + root.photoPath)
+        }
+
+        // A photo that does not load: the app icon, not the Glacier logo
+        function test_brokenPhoto() {
+            const item = list.itemAt(2) as NotificationItem
+            tryCompare(item.appIcon, "status", Image.Ready)
+            compare(item.appIcon.source.toString(), "file://" + root.appIconPath)
+        }
+
+        // commhistoryd sends the photo as a URL; the app icon is on its corner
+        function test_photoUrlWithBadge() {
+            const item = list.itemAt(3) as NotificationItem
+            compare(item.appIcon.source.toString(), "file://" + root.photoPath)
+            const badge = findChild(item, "notificationBadge")
+            tryCompare(badge, "visible", true)
+            compare(badge.source.toString(), "file://" + root.appIconPath)
         }
 
         function test_appIconWithoutImage() {

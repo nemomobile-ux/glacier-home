@@ -29,13 +29,14 @@ import Nemo.Controls
 
 import org.nemomobile.lipstick 0.1
 
-import "NofiticationImage.js" as NotificationImage
-
 
 Item {
     id: notificationWindow
     property alias summary: summary.text
     property alias body: body.text
+    property alias icon: icon
+    property alias appName: appName
+    property alias summaryLabel: summary
     // The banner turns with the screen like the status bar of the compositor; the window itself is not turned
     readonly property int screenAngle: {
         var a = Screen.angleBetween(Lipstick.compositor.screenOrientation, Screen.primaryOrientation)
@@ -47,15 +48,6 @@ Item {
     x: (Lipstick.compositor.quickWindow.width - width) / 2
     y: (Lipstick.compositor.quickWindow.height - height) / 2
     rotation: screenAngle
-
-    Connections{
-        target: notificationPreviewPresenter
-        function onNotificationChanged() {
-            if(notificationPreviewPresenter.notification) {
-                icon.source = NotificationImage.notificationImage(null,notificationPreviewPresenter.notification.appIcon)
-            }
-        }
-    }
 
     MouseArea {
         id: notificationArea
@@ -137,10 +129,13 @@ Item {
             }
 
 
-            Image {
+            NotificationIcon {
                 id: icon
                 width: notificationArea.notificationIconSize
                 height: width
+                image: notificationPreviewPresenter.notification && notificationPreviewPresenter.notification.hints
+                       ? notificationPreviewPresenter.notification.hints["image-path"] || "" : ""
+                appIcon: notificationPreviewPresenter.notification ? notificationPreviewPresenter.notification.appIcon : ""
                 anchors{
                     left: parent.left
                     leftMargin: (notificationArea.height-width)/2
@@ -162,6 +157,21 @@ Item {
                     leftMargin: (notificationArea.height-icon.width)/2
                 }
                 Text {
+                    id: appName
+                    width: parent.width
+                    height: (text === "") ? 0 : undefined
+                    font.pixelSize: Theme.fontSizeTiny
+                    text: notificationPreviewPresenter.notification ? notificationPreviewPresenter.notification.appName || "" : ""
+                    color: Theme.textColor
+                    elide: Text.ElideRight
+                    anchors {
+                        left: parent.left
+                        top: parent.top
+                        topMargin: (notificationArea.height-icon.width)/4
+                    }
+                }
+
+                Text {
                     id: summary
                     width:  parent.width
                     height: (text == "") ? 0 : undefined
@@ -172,8 +182,7 @@ Item {
 
                     anchors{
                         left: parent.left
-                        top: parent.top
-                        topMargin: (text == "") ? undefined : (notificationArea.height-icon.width)/4
+                        top: appName.bottom
                     }
 
                     text: notificationPreviewPresenter.notification ? notificationPreviewPresenter.notification.previewSummary ? notificationPreviewPresenter.notification.previewSummary : "" : ""
