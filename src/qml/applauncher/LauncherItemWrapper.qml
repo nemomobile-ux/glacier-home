@@ -281,7 +281,12 @@ MouseArea {
                 }
                 parentItem.folderIndex = newFolderIndex
             } else  if (newIndex != -1 && newIndex !== cellIndex) {
-                folderModel.move(cellIndex, newIndex)
+                // A launcher folder (lipstick) has itemCount; the ListModel of a home screen folder needs a count
+                if (folderModel.itemCount !== undefined) {
+                    folderModel.move(cellIndex, newIndex)
+                } else {
+                    folderModel.move(cellIndex, newIndex, 1)
+                }
             }
             newIndex = -1
         }

@@ -101,32 +101,5 @@ Item {
             }
             layoutModel.clear()
         }
-
-        function findFolderView(item) {
-            for (let i = 0; i < item.children.length; i++) {
-                const child = item.children[i]
-                if (child.folderApps !== undefined && child.folderId !== undefined) {
-                    return child
-                }
-                const found = findFolderView(child)
-                if (found) {
-                    return found
-                }
-            }
-            return null
-        }
-
-        // A vertical swipe over an open folder scrolls its apps: MainScreen opens the app drawer only when
-        // folderOpen is false
-        function test_folderOpenWhileFolderShown() {
-            const home = createTemporaryObject(desktopComponent, root)
-            compare(home.folderOpen, false)
-            const folderView = findFolderView(home)
-            verify(folderView)
-            folderView.open("f1", "Tools", [])
-            tryCompare(home, "folderOpen", true)
-            home.closeFolder()
-            tryCompare(home, "folderOpen", false)
-        }
     }
 }

@@ -469,6 +469,35 @@ void HomescreenAppModel::removeAppFromDesktopFolder(const QString& folderId, con
     save();
 }
 
+// The apps of desktopFiles first, in their order; the other apps of the folder (not shown, e.g. not installed) after
+void HomescreenAppModel::setDesktopFolderOrder(const QString& folderId, const QStringList& desktopFiles)
+{
+    const int row = desktopFolderIndexForId(folderId);
+    if (row < 0) {
+        return;
+    }
+    const QStringList oldApps = m_items.at(row).folderApps;
+    QStringList apps;
+    for (const QString& desktopFile : desktopFiles) {
+        const QString name = normalizedDesktopFile(desktopFile);
+        if (oldApps.contains(name) && !apps.contains(name)) {
+            apps.append(name);
+        }
+    }
+    for (const QString& name : oldApps) {
+        if (!apps.contains(name)) {
+            apps.append(name);
+        }
+    }
+    if (apps == oldApps) {
+        return;
+    }
+    m_items[row].folderApps = apps;
+    const QModelIndex idx = index(row, 0);
+    emit dataChanged(idx, idx, { FolderAppsRole });
+    save();
+}
+
 void HomescreenAppModel::renameDesktopFolder(const QString& folderId, const QString& name)
 {
     const int row = desktopFolderIndexForId(folderId);

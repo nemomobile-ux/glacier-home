@@ -33,16 +33,108 @@ Item {
     // The dock has a slot for each of its 4 apps and no more
     property bool dockFull: false
 
+    // The launcher (AppLauncher.qml): its folder view shows the home screen folders too
+    property var launcher
+
     signal openAppDrawer()
     signal iconDragStarted()
     signal iconDragEnded()
     signal moveIconToDock(string desktopFile)
+    // An app dragged out of a folder: it goes back on the home screen
+    signal moveIconOutOfFolder(string desktopFile)
 
     // An open folder keeps the vertical swipes: they scroll its apps and do not open the app drawer (MainScreen.qml)
-    readonly property bool folderOpen: folderView.visible
+    readonly property bool folderOpen: launcher ? launcher.folderOpen : false
 
     function closeFolder() {
-        folderView.close()
+        if (launcher && openFolderModel.folderId !== "") {
+            launcher.closeFolder()
+        }
+        openFolderModel.folderId = ""
+    }
+
+    function openFolder(folderId, folderName, folderColor, folderApps) {
+        openFolderModel.folderId = ""
+        openFolderModel.clear()
+        for (var i = 0; i < folderApps.length; ++i) {
+            var app = findApp(folderApps[i])
+            if (app) {
+                openFolderModel.append({ "object": app, "desktopFile": String(folderApps[i]) })
+            }
+        }
+        openFolderModel.title = folderName
+        openFolderModel.folderColor = folderColor
+        openFolderModel.folderId = folderId
+        launcher.openFolder(openFolderModel)
+    }
+
+    function moveAppOutOfFolder(app) {
+        var folderId = openFolderModel.folderId
+        for (var i = 0; i < openFolderModel.count; ++i) {
+            if (openFolderModel.get(i).object === app) {
+                var desktopFile = openFolderModel.get(i).desktopFile
+                openFolderModel.remove(i)
+                homescreenModel.removeAppFromDesktopFolder(folderId, desktopFile)
+                root.moveIconOutOfFolder(desktopFile)
+                break
+            }
+        }
+        // With one app left the folder is gone from the home screen
+        if (openFolderModel.count < 2) {
+            closeFolder()
+        }
+    }
+
+    // Closed in the folder view (a tap outside, a launch): the home screen folder is no longer open
+    Connections {
+        target: launcher
+        function onFolderOpenChanged() {
+            if (!launcher.folderOpen) {
+                openFolderModel.folderId = ""
+            }
+        }
+    }
+
+    // An app moved inside the open folder (DesktopFolderView.qml): keep the new order
+    Connections {
+        target: openFolderModel
+        function onRowsMoved() {
+            var desktopFiles = []
+            for (var i = 0; i < openFolderModel.count; ++i) {
+                desktopFiles.push(openFolderModel.get(i).desktopFile)
+            }
+            homescreenModel.setDesktopFolderOrder(openFolderModel.folderId, desktopFiles)
+        }
+    }
+
+    // The open home screen folder in the form of a launcher folder (DesktopFolderView.qml): rows with the app as
+    // "object", a title and a color
+    ListModel {
+        id: openFolderModel
+        property string folderId: ""
+        property string title: ""
+        property string folderColor: ""
+        // The folder view writes the name and the color
+        onTitleChanged: {
+            if (folderId !== "" && title !== "") {
+                homescreenModel.renameDesktopFolder(folderId, title)
+            }
+        }
+        onFolderColorChanged: {
+            if (folderId !== "") {
+                homescreenModel.setDesktopFolderColor(folderId, folderColor)
+            }
+        }
+        // The folder view moves an app dragged out of the folder into the parent folder
+        property QtObject parentFolder: QtObject {
+            function indexOf(folder) {
+                return 0
+            }
+            function moveToFolder(app, folder, index) {
+                // Later: the icon of the dragged app is still in its release handler
+                Qt.callLater(root.moveAppOutOfFolder, app)
+            }
+        }
     }
 
     function findApp(desktopFile) {
@@ -313,7 +405,8 @@ Item {
                             return
                         }
                         if (desktopDelegate.itemType === "folder") {
-                            folderView.open(desktopDelegate.folderId, desktopDelegate.folderName, desktopDelegate.folderColor, desktopDelegate.folderApps)
+                            root.openFolder(desktopDelegate.folderId, desktopDelegate.folderName,
+                                            desktopDelegate.folderColor, desktopDelegate.folderApps)
                             return
                         }
                         if (desktopDelegate.appObj) {
@@ -416,13 +509,5 @@ Item {
                 }
             }
         }
-    }
-
-    DesktopFolderView {
-        id: folderView
-        anchors.fill: parent
-        launcherModel: root.launcherModel
-        homescreenModel: root.homescreenModel
-        switcher: root.switcher
     }
 }

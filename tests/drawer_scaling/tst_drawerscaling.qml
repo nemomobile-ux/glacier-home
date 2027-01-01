@@ -172,6 +172,8 @@ Item {
             compare(folderGrid.cellHeight, view.cellHeight)
             const folderItem = appIcon(folderGrid)
             fuzzyCompare(folderItem.icon.width, item.icon.width, 0.01)
+            verify(folderItem.icon.width < folderGrid.cellWidth, "folder: icon " + folderItem.icon.width
+                   + " in a cell " + folderGrid.cellWidth + " wide")
             folderView.model = 0
         }
 

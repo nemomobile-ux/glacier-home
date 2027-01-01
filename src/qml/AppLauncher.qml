@@ -33,6 +33,7 @@ import Nemo
 import Nemo.Controls
 
 import "applauncher"
+import "mainscreen"
 
 // App Launcher page
 // the place for browsing installed applications and launching them
@@ -345,11 +346,24 @@ Flickable{
         }
     }
 
-    FolderView{
+    // The folders of the launcher and of the home screen
+    DesktopFolderView {
         id: folderLoader
         onContextMenuRequested: function(appObject) {
             appLauncher.contextMenuItem = appObject
         }
+    }
+
+    // The model is 0 after a folder closed
+    readonly property bool folderOpen: folderLoader.model ? true : false
+
+    // The home screen folders of the new UI open here too (HomeDesktop.qml)
+    function openFolder(folder) {
+        folderLoader.model = folder
+    }
+
+    function closeFolder() {
+        folderLoader.closeFolder()
     }
 
     //When display goes off, close the folderloader
@@ -360,12 +374,13 @@ Flickable{
         }
     }
 
+    // Over the whole screen, as the folder view: in the new UI a home screen folder shows while the drawer is hidden
     Item {
         id: contextMenuOverlay
+        parent: desktop
         visible: appLauncher.contextMenuItem !== null
-        width: appLauncher.width
-        height: appLauncher.height
-        y: appLauncher.contentY
+        width: desktop.width
+        height: desktop.height
         z: 10000000000
 
         MouseArea {

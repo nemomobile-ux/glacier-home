@@ -79,13 +79,6 @@ Item {
         }
     }
 
-    Component {
-        id: folderViewComponent
-        DesktopFolderView {
-            launcherModel: launcherApps
-        }
-    }
-
     // The switcher card of a running Fahrplan window that has no icon of its own
     QtObject {
         id: compositor
@@ -139,11 +132,6 @@ Item {
         function test_folderIconFindsAppInFolder() {
             const icon = createTemporaryObject(folderIconComponent, root)
             compare(icon.findApp("harbour-fahrplan2.desktop"), folderApp)
-        }
-
-        function test_folderViewFindsAppInFolder() {
-            const view = createTemporaryObject(folderViewComponent, root)
-            compare(view.findApp("harbour-fahrplan2.desktop"), folderApp)
         }
 
         function test_switcherCardShowsIconOfAppInFolder() {
