@@ -27,6 +27,8 @@ Item {
     id: wrapper
 
     property Item window
+    // The window that was on top when this one opened; it comes back when this one closes
+    property Item previousWindow
 
     width: window ? window.width : 0
     height: window ? window.height : 0
