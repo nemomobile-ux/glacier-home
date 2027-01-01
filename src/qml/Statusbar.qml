@@ -52,16 +52,7 @@ Item {
 
     property real opacityStart: 0.0
     // The date of the notification pages has the same size
-    readonly property alias clockFontSize: hours.font.pixelSize
-    property var wallClockTime: new Date()
-
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: root.wallClockTime = new Date()
-    }
+    readonly property alias clockFontSize: clock.fontPixelSize
 
     Rectangle {
         id: statusbarPadding
@@ -131,26 +122,10 @@ Item {
             spacing: statusbarRight.height / 3
             layoutDirection: Qt.RightToLeft
 
-            Item {
+            StatusbarClock {
                 id: clock
-                width: hours.width
                 height: statusbarLeft.height
-
-                Text {
-                    id: hours
-                    wrapMode: Text.WrapAnywhere
-                    font.pixelSize: statusbarRight.height
-                    color: Theme.textColor
-                    height: statusbarLeft.height
-
-                    verticalAlignment: Text.AlignVCenter
-
-                    text: {
-                        //Todo: Get regional settings
-                        var separator = ":"
-                        return Qt.formatDateTime(root.wallClockTime, "hh") + separator + Qt.formatDateTime(root.wallClockTime, "mm")
-                    }
-                }
+                fontPixelSize: statusbarRight.height
             }
 
             BatteryIndicator{

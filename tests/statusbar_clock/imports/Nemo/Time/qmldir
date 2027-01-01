@@ -1,0 +1,3 @@
+module Nemo.Time
+WallClock 1.0 WallClock.qml
+singleton FakeTime 1.0 FakeTime.qml
