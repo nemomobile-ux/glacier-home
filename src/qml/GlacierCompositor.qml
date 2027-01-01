@@ -842,6 +842,7 @@ Item {
                                                                       window: window
                                                                   }) : w
                     window.userData = w
+                    w.previousWindow = topmostWindow
                     setCurrentWindow(w)
                 }
             }
@@ -860,14 +861,21 @@ Item {
                         + " category: " + window.category)
             var w = window.userData
             if (w && comp.windowAfterUnlock == w) {
-                comp.windowAfterUnlock = null
+                comp.windowAfterUnlock = w.previousWindow
             }
             if (w && comp.topmostAlarmWindow == w) {
                 comp.topmostAlarmWindow = null
                 setCurrentWindow(comp.homeWindow)
             }
-            if (comp.topmostWindow == w)
-                setCurrentWindow(comp.homeWindow)
+            // As in GNOME Shell: the window below comes back, e.g. the app that opened a portal file chooser
+            if (w) {
+                for (let i = 0; i < appLayer.children.length; i++) {
+                    if (appLayer.children[i].previousWindow === w)
+                        appLayer.children[i].previousWindow = w.previousWindow
+                }
+                if (comp.topmostWindow == w)
+                    setCurrentWindow(w.previousWindow)
+            }
 
             if (window.userData)
                 window.userData.destroy()

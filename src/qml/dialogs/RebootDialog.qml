@@ -70,7 +70,7 @@ Item {
         width: Math.min(desktop.width, desktop.height)/4
         height: Math.min(desktop.width, desktop.height)/4
 
-        source: "image://theme/power-off"
+        source: "image://theme/power-off?" + Theme.textColor
 
         anchors{
             bottom: rebootDialog.verticalCenter
@@ -90,7 +90,7 @@ Item {
         width: Math.min(desktop.width, desktop.height)/4
         height: Math.min(desktop.width, desktop.height)/4
 
-        source: "image://theme/refresh"
+        source: "image://theme/refresh?" + Theme.textColor
 
         anchors{
             top: rebootDialog.verticalCenter

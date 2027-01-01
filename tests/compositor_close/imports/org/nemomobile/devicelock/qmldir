@@ -1,0 +1,2 @@
+module org.nemomobile.devicelock
+singleton DeviceLock 1.0 DeviceLock.qml

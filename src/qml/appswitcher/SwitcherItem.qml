@@ -98,9 +98,13 @@ Item {
             property bool turned: Math.abs(angle) % 180 !== 0
             property real srcW: switcherItemRoot.window ? switcherItemRoot.window.width : parent.width
             property real srcH: switcherItemRoot.window ? switcherItemRoot.window.height : parent.height
+            // The icon and the close button stick out by half their height above and below the card
+            property real buttonSize: Theme.iconSizeLauncher * 2
             property real fitScale: turned
-                                    ? Math.min(parent.width / Math.max(1, srcH), parent.height / Math.max(1, srcW))
-                                    : Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
+                                    ? Math.min(parent.width / Math.max(1, srcH),
+                                               parent.height / Math.max(1, srcW + buttonSize))
+                                    : Math.min(parent.width / Math.max(1, srcW),
+                                               parent.height / Math.max(1, srcH + buttonSize))
             // Size of the card on the screen, after the rotation and the scale
             property real shownWidth: (Math.abs(angle) % 180 === 0 ? width : height) * scale
             property real shownHeight: (Math.abs(angle) % 180 === 0 ? height : width) * scale
@@ -154,7 +158,7 @@ Item {
     scale: closing ? 0.96 : 1
 
     Behavior on dragOffsetY {
-        enabled: !dragArea.pressed && !switcherItemRoot.closing
+        enabled: !dragArea.pressed
         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
     Behavior on opacity {
@@ -170,7 +174,7 @@ Item {
             return
         }
         closing = true
-        dragOffsetY = -height * 0.35
+        dragOffsetY = Math.min(dragOffsetY, -height * 0.35)
         closeTimer.restart()
     }
 

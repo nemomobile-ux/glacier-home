@@ -207,6 +207,40 @@ Item {
             compare(clock.launchCount, 0)
         }
 
+        // Enter in the field opens the result only when there is one
+        function test_enterStartsOnlyResult_data() {
+            return [
+                { tag: "one result", titles: ["Chess"], chess: 1 },
+                { tag: "two results", titles: ["Chess", "Clock"], chess: 0 }
+            ]
+        }
+
+        function test_enterStartsOnlyResult(data) {
+            const launcher = createTemporaryObject(launcherComponent, root,
+                                                   { "width": root.width, "height": root.height })
+            launcher.switcher = switcherStub
+            const clock = createTemporaryObject(appComponent, root,
+                                                { "title": "Clock", "filePath": "/apps/clock.desktop" })
+            const chess = createTemporaryObject(appComponent, root,
+                                                { "title": "Chess", "filePath": "/apps/chess.desktop" })
+            launcher.launcherFolderModel.allItems.apps = [clock, chess]
+            SearchResults.rows = data.titles.map((title) => ({
+                "iconTitle": title, "iconSource": "", "category": "Application", "extraCaption": "",
+                "iconCaption": "",
+                "action": { "type": "exec", "desktop_file": "/apps/" + title.toLowerCase() + ".desktop" }
+            }))
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            const field = searchPanel.searchField
+            field.forceActiveFocus()
+            field.text = "C"
+            const results = findItem(launcher, (child) => child.section !== undefined && child.model !== undefined)
+            tryCompare(results, "count", data.titles.length)
+            keyClick(Qt.Key_Return)
+            compare(chess.launchCount, data.chess)
+            compare(clock.launchCount, 0)
+            compare(field.text, data.chess ? "" : "C")
+        }
+
         function test_pullShowsSearch() {
             ConfigurationStore.values = { [alwaysKey]: false }
             compare(pullShowsSearch(), true)
@@ -304,6 +338,31 @@ Item {
             verify(!field.activeFocus)
             compare(field.text, "")
             compare(searchPanel.searchActive, false)
+        }
+
+        // Deleting every typed letter ends the search: the app grid is back, not an empty page
+        function test_clearedFieldEndsSearch() {
+            ConfigurationStore.values = { [alwaysKey]: true }
+            const launcher = createTemporaryObject(launcherComponent, root,
+                                                   { "width": root.width, "height": root.height })
+            const searchPanel = findItem(launcher, (child) => child.searchField !== undefined)
+            const gridArea = findItem(launcher, (child) => child.cellWidth !== undefined).parent
+            const field = searchPanel.searchField
+            waitForRendering(field)
+            mouseClick(field)
+            keyClick("k")
+            keyClick("a")
+            compare(field.text, "ka")
+            compare(gridArea.visible, false)
+            keyClick(Qt.Key_Backspace)
+            // One letter left: still searching
+            verify(field.activeFocus)
+            compare(searchPanel.searchActive, true)
+            keyClick(Qt.Key_Backspace)
+            compare(field.text, "")
+            verify(!field.activeFocus)
+            compare(searchPanel.searchActive, false)
+            compare(gridArea.visible, true)
         }
 
         function test_alwaysShowSearchToggle() {

@@ -48,6 +48,15 @@ ControlButton {
 
     Component.onCompleted: refresh()
 
+    // glacier-settings can change the setting too
+    Timer {
+        interval: 2000
+        repeat: true
+        running: locationButton.visible
+        triggeredOnStart: true
+        onTriggered: locationButton.refresh()
+    }
+
     onClicked: {
         var next = !locationButton.locationEnabled
         locationButton.locationEnabled = next
