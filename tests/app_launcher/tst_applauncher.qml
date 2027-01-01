@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import Nemo.Configuration
 import org.nemomobile.lipstick
 import "../../src/qml"
 
@@ -13,6 +14,8 @@ Item {
         id: desktop
         width: root.width
         height: root.height
+        // Above the launcher, as on the home screen: the menu and the pages of the launcher go here
+        z: 1
     }
 
     Item {
@@ -52,6 +55,8 @@ Item {
             property string iconId: "icon-launcher-default"
             property string filePath
             property bool isLaunching: false
+            property bool isSandboxed: false
+            property bool sandboxingDisabled: false
         }
     }
 
@@ -121,6 +126,54 @@ Item {
             verify(folderView)
             compare(folderView.model, shown.folder)
             tryCompare(folderView, "count", 2)
+        }
+
+        function sailhn() {
+            return createTemporaryObject(appComponent, root, { "title": "SailHN", "isSandboxed": true,
+                                                               "filePath": "/apps/harbour-sailhn.desktop" })
+        }
+
+        function menuButton(text) {
+            return findItem(desktop, (child) => child.text === text && child.clicked !== undefined)
+        }
+
+        // The long press menu offers the sailjail permissions only for an app that sailjail starts in a sandbox
+        function test_permissionsOnlyForSandboxedApps() {
+            const launcher = createTemporaryObject(launcherComponent, root)
+            const plain = app("Foot")
+            launcher.contextMenuItem = plain
+            verify(menuButton("Uninstall").visible)
+            verify(!menuButton("App permissions").visible)
+            launcher.contextMenuItem = null
+            const sandboxed = sailhn()
+            launcher.contextMenuItem = sandboxed
+            verify(menuButton("App permissions").visible)
+        }
+
+        // lipstick starts an app the user took out of the sandbox directly; its menu still leads to the switch
+        function test_permissionsForUnsandboxedApp() {
+            const launcher = createTemporaryObject(launcherComponent, root)
+            const unsandboxed = app("Foot")
+            unsandboxed.sandboxingDisabled = true
+            launcher.contextMenuItem = unsandboxed
+            verify(menuButton("App permissions").visible)
+        }
+
+        function test_permissionsOpensPage() {
+            const launcher = createTemporaryObject(launcherComponent, root)
+            const sandboxed = sailhn()
+            launcher.contextMenuItem = sandboxed
+            // The Column of the menu places the buttons when the window draws
+            waitForRendering(desktop)
+            mouseClick(menuButton("App permissions"))
+            compare(launcher.contextMenuItem, null)
+            const page = findItem(desktop, (child) => child.permissions !== undefined)
+            verify(page)
+            verify(page.visible)
+            compare(page.permissions.application, "harbour-sailhn")
+            waitForRendering(desktop)
+            mouseClick(findItem(page, (child) => child.text === "Close"))
+            tryVerify(() => findItem(desktop, (child) => child.permissions !== undefined) === null)
         }
 
         // A fling of the app grid is limited to four heights of its page per second

@@ -771,6 +771,7 @@ Item {
 
     SailjailPermissionDialog{
         id: sailjailPermissionDialog
+        launcherModel: launcher.launcherFolderModel
     }
 
     Connections {
