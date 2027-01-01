@@ -1,22 +1,18 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import QtQuick
 import QtTest
-import org.nemomobile.systemsettings
+import Nemo.DBus
 import "../../src/qml/feedspage"
 
-// The location quick setting switches the location setting of glacier-settings (LocationSettings) and shows it
+// The location quick setting switches the location setting of the location service and shows it
 Item {
     id: root
     width: 200
     height: 200
 
-    LocationControlButton {
-        id: button
-    }
-
-    // The settings page
-    LocationSettings {
-        id: settingsPage
+    Component {
+        id: buttonComponent
+        LocationControlButton {}
     }
 
     TestCase {
@@ -24,21 +20,26 @@ Item {
         when: windowShown
 
         function test_clickSwitchesLocation() {
-            settingsPage.locationEnabled = false
+            LocationDaemon.enabled = false
+            const button = createTemporaryObject(buttonComponent, root)
             compare(button.activated, false)
             mouseClick(button)
-            compare(settingsPage.locationEnabled, true)
+            compare(LocationDaemon.enabled, true)
             compare(button.activated, true)
             mouseClick(button)
-            compare(settingsPage.locationEnabled, false)
+            compare(LocationDaemon.enabled, false)
             compare(button.activated, false)
         }
 
-        function test_followsSettingsPage() {
-            settingsPage.locationEnabled = true
+        // glacier-settings or another program changes the setting
+        function test_followsService() {
+            LocationDaemon.enabled = true
+            const button = createTemporaryObject(buttonComponent, root)
             compare(button.activated, true)
-            settingsPage.locationEnabled = false
-            compare(button.activated, false)
+            // After the first read
+            wait(100)
+            LocationDaemon.enabled = false
+            tryCompare(button, "activated", false)
         }
     }
 }

@@ -1,0 +1,4 @@
+module Nemo.DBus
+DBus 1.0 DBus.qml
+singleton LocationDaemon 1.0 LocationDaemon.qml
+DBusInterface 1.0 DBusInterface.qml
