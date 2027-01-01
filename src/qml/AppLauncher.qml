@@ -66,6 +66,13 @@ Flickable{
     // Whole pixels, so that the row of 4 at the factor 1 is not lost to a rounding error.
     readonly property int cellSize: Math.max(1, Math.floor(Math.min(width, height) / 4 * sizeFactor))
     readonly property real iconSize: cellSize * 0.58
+    // Two lines of an app name under its icon; Text rounds each line up to whole pixels
+    readonly property real captionHeight: Math.ceil(captionMetrics.lineSpacing) * 2
+
+    FontMetrics {
+        id: captionMetrics
+        font.pixelSize: Theme.fontSizeLarge
+    }
 
     interactive: false
     boundsBehavior: Flickable.StopAtBounds
@@ -243,7 +250,7 @@ Flickable{
             // As many cells as fit across the screen; the grid is a bit narrower than the screen
             property int gridColumns: Math.max(1, Math.floor(Math.max(width, referenceWidth) / appLauncher.cellSize))
             cellWidth:  width / gridColumns
-            cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+            cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + appLauncher.captionHeight
             boundsBehavior: Flickable.StopAtBounds
 
             height: parent.height - statusbar.height - Theme.itemSpacingLarge
