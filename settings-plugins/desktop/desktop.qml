@@ -121,114 +121,120 @@ Page {
         _orientationReady = true
     }
 
-    SettingsColumn{
-        id: windowedModeSettings
-        spacing: Theme.itemSpacingLarge
+    Flickable {
+        id: desktopSettingsFlickable
+        anchors.fill: parent
+        contentHeight: windowedModeSettings.height + Theme.itemSpacingLarge * 2
+
+        SettingsColumn{
+            id: windowedModeSettings
+            spacing: Theme.itemSpacingLarge
 
 
-        CheckDelegate {
-            id: windowedModeCheck
-            width: parent.width
-            text: qsTr("Enable windowed mode")
-            checked: windowedMode.value
-            onClicked: windowedMode.value = checked
-        }
+            CheckDelegate {
+                id: windowedModeCheck
+                width: parent.width
+                text: qsTr("Enable windowed mode")
+                checked: windowedMode.value
+                onClicked: windowedMode.value = checked
+            }
 
-        CheckDelegate {
-            id: statusbarInAppsCheck
-            width: parent.width
-            text: qsTr("Show status bar in apps")
-            checked: statusbarInApps.value
-            onClicked: statusbarInApps.value = checked
-        }
+            CheckDelegate {
+                id: statusbarInAppsCheck
+                width: parent.width
+                text: qsTr("Show status bar in apps")
+                checked: statusbarInApps.value
+                onClicked: statusbarInApps.value = checked
+            }
 
-        GlacierRoller {
-            id: searchModeRoller
-            width: parent.width
-            clip: true
-            label: qsTr("Show search panel")
-            model: searchModeModel
-            delegate: GlacierRollerItem {
-                Text {
-                    height: searchModeRoller.itemHeight
-                    verticalAlignment: Text.AlignVCenter
-                    text: name
-                    color: Theme.textColor
-                    font.pixelSize: Theme.fontSizeMedium
-                    font.bold: (searchModeRoller.activated && searchModeRoller.currentIndex === index)
+            GlacierRoller {
+                id: searchModeRoller
+                width: parent.width
+                clip: true
+                label: qsTr("Show search panel")
+                model: searchModeModel
+                delegate: GlacierRollerItem {
+                    Text {
+                        height: searchModeRoller.itemHeight
+                        verticalAlignment: Text.AlignVCenter
+                        text: name
+                        color: Theme.textColor
+                        font.pixelSize: Theme.fontSizeMedium
+                        font.bold: (searchModeRoller.activated && searchModeRoller.currentIndex === index)
+                    }
+                }
+                onCurrentIndexChanged: {
+                    alwaysShowSearch.value = currentIndex === 0
+                    // The launcher can hide an "always" panel; then it comes back on pull
+                    showSearchOnPull.value = currentIndex !== 2
                 }
             }
-            onCurrentIndexChanged: {
-                alwaysShowSearch.value = currentIndex === 0
-                // The launcher can hide an "always" panel; then it comes back on pull
-                showSearchOnPull.value = currentIndex !== 2
+
+            CheckDelegate {
+                id: infinityPagerCheck
+                width: parent.width
+                text: qsTr("Infinite scrolling main screen")
+                checked: infinityPager.value
+                onClicked: infinityPager.value = checked
             }
-        }
 
-        CheckDelegate {
-            id: infinityPagerCheck
-            width: parent.width
-            text: qsTr("Infinite scrolling main screen")
-            checked: infinityPager.value
-            onClicked: infinityPager.value = checked
-        }
-
-        GlacierRoller {
-            id: orientationRoller
-            width: parent.width
-            clip: true
-            label: qsTr("Screen orientation")
-            model: orientationModel
-            delegate: GlacierRollerItem {
-                Text {
-                    height: orientationRoller.itemHeight
-                    verticalAlignment: Text.AlignVCenter
-                    text: name
-                    color: Theme.textColor
-                    font.pixelSize: Theme.fontSizeMedium
-                    font.bold: (orientationRoller.activated && orientationRoller.currentIndex === index)
+            GlacierRoller {
+                id: orientationRoller
+                width: parent.width
+                clip: true
+                label: qsTr("Screen orientation")
+                model: orientationModel
+                delegate: GlacierRollerItem {
+                    Text {
+                        height: orientationRoller.itemHeight
+                        verticalAlignment: Text.AlignVCenter
+                        text: name
+                        color: Theme.textColor
+                        font.pixelSize: Theme.fontSizeMedium
+                        font.bold: (orientationRoller.activated && orientationRoller.currentIndex === index)
+                    }
+                }
+                onCurrentIndexChanged: {
+                    if (!desktopSettingsPage._orientationReady) {
+                        return
+                    }
+                    var newValue = orientationModel.get(currentIndex).value
+                    if (orientationLock.value !== newValue) {
+                        orientationLock.value = newValue
+                    }
                 }
             }
-            onCurrentIndexChanged: {
-                if (!desktopSettingsPage._orientationReady) {
-                    return
-                }
-                var newValue = orientationModel.get(currentIndex).value
-                if (orientationLock.value !== newValue) {
-                    orientationLock.value = newValue
-                }
+
+            CheckDelegate {
+                id: windowAnimationCheck
+                width: parent.width
+                text: qsTr("Window animation")
+                checked: windowAnimation.value
+                onClicked: windowAnimation.value = checked
             }
-        }
 
-        CheckDelegate {
-            id: windowAnimationCheck
-            width: parent.width
-            text: qsTr("Window animation")
-            checked: windowAnimation.value
-            onClicked: windowAnimation.value = checked
-        }
-
-        GlacierRoller {
-            id: shadeOnLockscreenRoller
-            width: parent.width
-            clip: true
-            label: qsTr("Shade on lock screen")
-            model: shadeLockscreenModel
-            delegate: GlacierRollerItem {
-                Text {
-                    height: shadeOnLockscreenRoller.itemHeight
-                    verticalAlignment: Text.AlignVCenter
-                    text: name
-                    color: Theme.textColor
-                    font.pixelSize: Theme.fontSizeMedium
-                    font.bold: (shadeOnLockscreenRoller.activated && shadeOnLockscreenRoller.currentIndex === index)
+            GlacierRoller {
+                id: shadeOnLockscreenRoller
+                width: parent.width
+                clip: true
+                label: qsTr("Shade on lock screen")
+                model: shadeLockscreenModel
+                delegate: GlacierRollerItem {
+                    Text {
+                        height: shadeOnLockscreenRoller.itemHeight
+                        verticalAlignment: Text.AlignVCenter
+                        text: name
+                        color: Theme.textColor
+                        font.pixelSize: Theme.fontSizeMedium
+                        font.bold: (shadeOnLockscreenRoller.activated && shadeOnLockscreenRoller.currentIndex === index)
+                    }
+                }
+                onCurrentIndexChanged: {
+                    shadeOnLockscreen.value = currentIndex
                 }
             }
-            onCurrentIndexChanged: {
-                shadeOnLockscreen.value = currentIndex
-            }
-        }
 
+        }
     }
 }
 
