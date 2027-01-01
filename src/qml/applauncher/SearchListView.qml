@@ -48,6 +48,8 @@ Item {
     property bool searchActive: searchField.activeFocus || searchField.text.length > 0
     // Only a keyboard that is really shown moves the field
     property real keyboardMargin: Qt.inputMethod.visible ? Qt.inputMethod.keyboardRectangle.height : 0
+    // Text not yet committed by the keyboard counts too
+    property bool fieldEmpty: searchField.text.length === 0 && searchField.preeditText.length === 0
 
     GlacierSearchModel {
         id: searchModel
@@ -73,6 +75,13 @@ Item {
         searchField.focus = false
         appLauncher.searchString = ""
         searchField.text = ""
+    }
+
+    // Deleting the last letter ends the search, as a tap beside the field does
+    onFieldEmptyChanged: {
+        if (fieldEmpty) {
+            searchField.focus = false
+        }
     }
 
     onSearchActiveChanged: {
