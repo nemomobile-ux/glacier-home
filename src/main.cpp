@@ -50,6 +50,7 @@
 #include "logging.h"
 #include "mceconnect.h"
 #include "pkgutils.h"
+#include "sailjailapppermissions.h"
 #include "sailjailpromptagent.h"
 
 void loadEnvironmentFile(const QString& fileName)
@@ -158,6 +159,7 @@ int main(int argc, char** argv)
     qmlRegisterType<ControlCenterButtonsModel>("org.nemomobile.glacier", 1, 0, "ControlCenterButtonsModel");
     qmlRegisterType<SearchModel>("org.nemomobile.glacier", 1, 0, "GlacierSearchModel");
     qmlRegisterType<HomescreenAppModel>("org.nemomobile.glacier", 1, 0, "HomescreenAppModel");
+    qmlRegisterType<SailjailAppPermissions>("org.nemomobile.glacier", 1, 0, "SailjailAppPermissions");
 
     SwipeDetector* swipeDetector = new SwipeDetector(&app);
     qmlRegisterSingletonInstance("org.nemomobile.glacier", 1, 0, "SwipeDetector", swipeDetector);

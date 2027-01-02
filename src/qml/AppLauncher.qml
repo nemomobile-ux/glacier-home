@@ -194,6 +194,7 @@ Flickable{
             if(LipstickSettings.lockscreenVisible) {
                 searchListView.cleanup()
                 appLauncher.contextMenuItem = null
+                appPermissionsPage.launcherItem = null
             }
         }
     }
@@ -203,6 +204,7 @@ Flickable{
         function onDisplayOff() {
             searchListView.cleanup()
             appLauncher.contextMenuItem = null
+            appPermissionsPage.launcherItem = null
         }
         function onWindowAdded(window) {
             if(window.category === ""
@@ -430,6 +432,20 @@ Flickable{
                     }
                 }
 
+                // Only apps that sailjail starts in a sandbox have permissions, or that the user took out of it
+                Button {
+                    width: parent.width
+                    height: Theme.itemHeightSmall
+                    visible: appLauncher.contextMenuItem !== null
+                             && (appLauncher.contextMenuItem.isSandboxed === true
+                                 || appLauncher.contextMenuItem.sandboxingDisabled === true)
+                    text: qsTr("App permissions")
+                    onClicked: {
+                        appPermissionsPage.launcherItem = appLauncher.contextMenuItem
+                        appLauncher.contextMenuItem = null
+                    }
+                }
+
                 Button {
                     width: parent.width
                     height: Theme.itemHeightSmall
@@ -464,6 +480,25 @@ Flickable{
                     text: qsTr("Cancel")
                     onClicked: appLauncher.contextMenuItem = null
                 }
+            }
+        }
+    }
+
+    // The sailjail permissions of an app, from the menu above; created only while shown
+    Loader {
+        id: appPermissionsPage
+        property var launcherItem: null
+        parent: desktop
+        width: desktop.width
+        height: desktop.height
+        z: 10000000000
+        source: launcherItem !== null ? Qt.resolvedUrl("applauncher/AppPermissionsPage.qml") : ""
+        onLoaded: item.launcherItem = Qt.binding(() => appPermissionsPage.launcherItem)
+
+        Connections {
+            target: appPermissionsPage.item
+            function onClosed() {
+                appPermissionsPage.launcherItem = null
             }
         }
     }

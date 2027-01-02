@@ -19,6 +19,8 @@ set(SRC
     sailjailpromptagent.h
     sailjailprompt.cpp
     sailjailprompt.h
+    sailjailapppermissions.cpp
+    sailjailapppermissions.h
     models/glacierwindowmodel.cpp
     models/glacierwindowmodel.h
     models/controlcenterbuttonsmodel.cpp

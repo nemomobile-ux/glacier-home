@@ -1,3 +1,4 @@
 module org.nemomobile.glacier
 GlacierSearchModel 1.0 GlacierSearchModel.qml
 singleton SwipeDetector 1.0 SwipeDetector.qml
+SailjailAppPermissions 1.0 SailjailAppPermissions.qml

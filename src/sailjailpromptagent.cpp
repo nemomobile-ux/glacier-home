@@ -166,7 +166,7 @@ QDBusObjectPath SailjailPromptAgent::newPermissionPrompt(const QString& desktopF
 
     m_activePrompt = prompt;
     emit activePromptChanged();
-    emit promptRequested(appName, appIcon, permissionNames, permissionDescriptions);
+    emit promptRequested(appName, appIcon, permissionNames, permissionDescriptions, desktopFile);
 
     return QDBusObjectPath(objectPath);
 }
