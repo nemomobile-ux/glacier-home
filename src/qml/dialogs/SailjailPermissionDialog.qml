@@ -30,9 +30,13 @@
 ****************************************************************************************/
 
 import QtQuick
+import Nemo
 import Nemo.Controls
+import org.nemomobile.glacier
 
 import Nemo.Dialogs 1.0
+
+import "../applauncher"
 
 QueryDialog {
     id: sailjailPermissionDialog
@@ -40,6 +44,9 @@ QueryDialog {
     property string appName: ""
     property string appIcon: ""
     property string permissionText: ""
+    property string desktopFile: ""
+    // The LauncherFolderModel of the launcher: an app the user takes out of the sandbox starts again from it
+    property var launcherModel: null
 
     visible: sailjailPromptAgent.activePrompt !== null
              && LipstickSettings.lockscreenVisible !== true
@@ -76,10 +83,65 @@ QueryDialog {
 
     Connections {
         target: sailjailPromptAgent
-        function onPromptRequested(appName, appIcon, permissionNames, permissionDescriptions) {
+        function onPromptRequested(appName, appIcon, permissionNames, permissionDescriptions, desktopFile) {
             sailjailPermissionDialog.appName = appName
             sailjailPermissionDialog.appIcon = appIcon
             sailjailPermissionDialog.permissionText = permissionNames.join(", ")
+            sailjailPermissionDialog.desktopFile = desktopFile
+        }
+    }
+
+    // An app without an [X-Sailjail] section of its own gets the default profile; the user may run it without
+    SailjailAppPermissions {
+        id: promptedApp
+        // lipstick and sailjaild name an app by its desktop file without ".desktop"
+        application: sailjailPermissionDialog.desktopFile.replace(/^.*\//, "").replace(/\.desktop$/, "")
+    }
+
+    function runWithoutSandbox() {
+        // Not a decision for sailjaild: it asks again when the user turns the sandbox on in the launcher menu
+        if (sailjailPromptAgent.activePrompt) {
+            sailjailPromptAgent.activePrompt.dismiss()
+        }
+        const apps = sailjailPermissionDialog.launcherModel ? sailjailPermissionDialog.launcherModel.allItems : null
+        for (let i = 0; apps && i < apps.itemCount; i++) {
+            const app = apps.get(i)
+            if (app.filePath === sailjailPermissionDialog.desktopFile) {
+                // lipstick keeps the choice and starts the app without sailjail
+                app.sandboxingDisabled = true
+                app.launchApplication()
+                return
+            }
+        }
+    }
+
+    Column {
+        id: sandboxChoice
+        width: parent.width - Theme.itemSpacingLarge * 2
+        visible: promptedApp.mode === "Compatibility"
+        spacing: Theme.itemSpacingMedium
+        anchors {
+            bottom: parent.bottom
+            // Above the Allow and Deny buttons of the dialog
+            bottomMargin: Theme.itemHeightLarge + Theme.itemSpacingSmall * 2 + Theme.itemSpacingLarge
+            horizontalCenter: parent.horizontalCenter
+        }
+
+        Label {
+            width: parent.width
+            text: qsTr("This app has no sandbox profile of its own: in the sandbox it may miss its settings and files.")
+                  + " " + qsTr("Without the sandbox it can read and change all your files and settings.")
+            font.pixelSize: Theme.fontSizeSmall
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            opacity: 0.7
+        }
+
+        Button {
+            width: parent.width
+            height: Theme.itemHeightMedium
+            text: qsTr("Run without sandbox")
+            onClicked: sailjailPermissionDialog.runWithoutSandbox()
         }
     }
 }

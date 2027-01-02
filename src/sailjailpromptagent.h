@@ -67,7 +67,8 @@ signals:
     void promptRequested(const QString& appName,
         const QString& appIcon,
         const QStringList& permissionNames,
-        const QStringList& permissionDescriptions);
+        const QStringList& permissionDescriptions,
+        const QString& desktopFile);
 
 public slots:
     Q_SCRIPTABLE QDBusObjectPath newPermissionPrompt(const QString& desktopFile,

@@ -146,10 +146,10 @@ Item {
             id: iconText
             // elide only works if an explicit width is set
             width: parent.width - Theme.itemSpacingSmall
-            height: Theme.fontSizeSmall * 2.6
+            height: appLauncher.captionHeight
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: Theme.fontSizeSmall
+            font.pixelSize: Theme.fontSizeLarge
             color: Theme.textColor
             opacity: 0.95
 

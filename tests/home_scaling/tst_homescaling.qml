@@ -176,7 +176,7 @@ Item {
                 // The label does not cover the icon and shows at least one line in the font of the theme
                 verify(label.y >= icon.bottom - 0.5 || label.x >= icon.right - 0.5,
                        name + ": label " + JSON.stringify(label) + " on the icon " + JSON.stringify(icon))
-                compare(shown.label.font.pixelSize, Theme.fontSizeSmall)
+                compare(shown.label.font.pixelSize, Theme.fontSizeLarge)
                 verify(shown.label.height >= shown.label.font.pixelSize, name + ": label " + shown.label.height
                        + " high")
                 verify(shown.label.width >= shown.label.font.pixelSize * 3, name + ": label " + shown.label.width

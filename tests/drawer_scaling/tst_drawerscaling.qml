@@ -147,7 +147,10 @@ Item {
             verify(item.icon.width <= view.cellWidth * 0.75, item.icon.width + " in a cell of " + view.cellWidth)
             compare(item.label.width, view.cellWidth - Theme.itemSpacingSmall)
             // Icon, gap and two lines of the label fit in the height of the cell
-            compare(item.label.font.pixelSize, Theme.fontSizeSmall)
+            compare(item.label.font.pixelSize, Theme.fontSizeLarge)
+            // A long name gets two lines before it is cut
+            verify(!item.label.truncated || item.label.lineCount === 2, item.label.text + ": "
+                   + item.label.lineCount + " line in a label " + item.label.height + " high")
             verify(item.icon.height + Theme.itemSpacingSmall + item.label.height <= view.cellHeight,
                    "content " + (item.icon.height + Theme.itemSpacingSmall + item.label.height)
                    + " in a cell of " + view.cellHeight)

@@ -66,6 +66,13 @@ Flickable{
     // Whole pixels, so that the row of 4 at the factor 1 is not lost to a rounding error.
     readonly property int cellSize: Math.max(1, Math.floor(Math.min(width, height) / 4 * sizeFactor))
     readonly property real iconSize: cellSize * 0.58
+    // Two lines of an app name under its icon; Text rounds each line up to whole pixels
+    readonly property real captionHeight: Math.ceil(captionMetrics.lineSpacing) * 2
+
+    FontMetrics {
+        id: captionMetrics
+        font.pixelSize: Theme.fontSizeLarge
+    }
 
     interactive: false
     boundsBehavior: Flickable.StopAtBounds
@@ -194,6 +201,7 @@ Flickable{
             if(LipstickSettings.lockscreenVisible) {
                 searchListView.cleanup()
                 appLauncher.contextMenuItem = null
+                appPermissionsPage.launcherItem = null
             }
         }
     }
@@ -203,6 +211,7 @@ Flickable{
         function onDisplayOff() {
             searchListView.cleanup()
             appLauncher.contextMenuItem = null
+            appPermissionsPage.launcherItem = null
         }
         function onWindowAdded(window) {
             if(window.category === ""
@@ -243,7 +252,7 @@ Flickable{
             // As many cells as fit across the screen; the grid is a bit narrower than the screen
             property int gridColumns: Math.max(1, Math.floor(Math.max(width, referenceWidth) / appLauncher.cellSize))
             cellWidth:  width / gridColumns
-            cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+            cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + appLauncher.captionHeight
             boundsBehavior: Flickable.StopAtBounds
 
             height: parent.height - statusbar.height - Theme.itemSpacingLarge
@@ -430,6 +439,20 @@ Flickable{
                     }
                 }
 
+                // Only apps that sailjail starts in a sandbox have permissions, or that the user took out of it
+                Button {
+                    width: parent.width
+                    height: Theme.itemHeightSmall
+                    visible: appLauncher.contextMenuItem !== null
+                             && (appLauncher.contextMenuItem.isSandboxed === true
+                                 || appLauncher.contextMenuItem.sandboxingDisabled === true)
+                    text: qsTr("App permissions")
+                    onClicked: {
+                        appPermissionsPage.launcherItem = appLauncher.contextMenuItem
+                        appLauncher.contextMenuItem = null
+                    }
+                }
+
                 Button {
                     width: parent.width
                     height: Theme.itemHeightSmall
@@ -464,6 +487,25 @@ Flickable{
                     text: qsTr("Cancel")
                     onClicked: appLauncher.contextMenuItem = null
                 }
+            }
+        }
+    }
+
+    // The sailjail permissions of an app, from the menu above; created only while shown
+    Loader {
+        id: appPermissionsPage
+        property var launcherItem: null
+        parent: desktop
+        width: desktop.width
+        height: desktop.height
+        z: 10000000000
+        source: launcherItem !== null ? Qt.resolvedUrl("applauncher/AppPermissionsPage.qml") : ""
+        onLoaded: item.launcherItem = Qt.binding(() => appPermissionsPage.launcherItem)
+
+        Connections {
+            target: appPermissionsPage.item
+            function onClosed() {
+                appPermissionsPage.launcherItem = null
             }
         }
     }

@@ -282,7 +282,7 @@ Item {
                                          labelBeside ? iconBesideLabel : iconAboveLabel)
         property real iconBesideLabel: Math.min(cellH * 0.8, cellW / 2)
         property real iconAboveLabel: Math.min(cellW - Theme.itemSpacingSmall * 2,
-                                               cellH - Theme.itemSpacingSmall * 2 - Theme.fontSizeSmall * 1.4)
+                                               cellH - Theme.itemSpacingSmall * 2 - Theme.fontSizeLarge * 1.4)
 
         Repeater {
             id: desktopRepeater
