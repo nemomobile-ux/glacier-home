@@ -177,7 +177,7 @@ Item {
                 // The icons of the app drawer (AppLauncher.qml) in cells 1.3 icons wide: 4 in a row at the scaling 1
                 property int columns: Math.max(1, Math.floor(width / (appLauncher.iconSize * 1.3)))
                 cellWidth: width / columns
-                cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + Theme.fontSizeSmall * 2.6
+                cellHeight: appLauncher.iconSize + Theme.itemSpacingMedium + appLauncher.captionHeight
                 // A big folder scrolls
                 height: Math.min(root.height * 0.42, cellHeight * Math.max(1, Math.ceil(count / columns)))
                 cacheBuffer: contentHeight > 0 ? contentHeight : 0

@@ -54,7 +54,7 @@ Item {
                            : parent.width - Theme.itemSpacingSmall
         x: labelBeside ? appIcon.x + appIcon.width + Theme.itemSpacingSmall : (parent.width - width) / 2
         color: Theme.textColor
-        font.pixelSize: Theme.fontSizeSmall
+        font.pixelSize: Theme.fontSizeLarge
         horizontalAlignment: labelBeside ? Text.AlignLeft : Text.AlignHCenter
         verticalAlignment: labelBeside ? Text.AlignVCenter : Text.AlignTop
         elide: Text.ElideRight
