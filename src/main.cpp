@@ -27,6 +27,7 @@
 #include <QQmlEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QScreen>
 #include <QTranslator>
 
@@ -95,6 +96,16 @@ int main(int argc, char** argv)
         if (env == "1" || env.toLower() == "true" || env.toLower() == "yes") {
             desktopMode = true;
         }
+    }
+
+    // On vkkhrdisplay the compositor owns the display and renders via Vulkan.
+    // Pin the compositor's graphics API before creating the QQuickWindow so
+    // that client applications can safely keep using OpenGL instead of
+    // inheriting QSG_RHI_BACKEND=vulkan (Mesa ANV Wayland WSI crashes QtQuick
+    // clients on color-management surface setup).
+    if (qgetenv("QT_QPA_PLATFORM") == "vkkhrdisplay"
+            && qgetenv("QSG_RHI_BACKEND") == "vulkan") {
+        QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
     }
 
     HomeApplication app(argc, argv, QString());
@@ -188,6 +199,9 @@ int main(int argc, char** argv)
         setenv("EGL_PLATFORM", "wayland", 1);
         setenv("QT_QPA_PLATFORM", "wayland", 1);
         setenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1", 1);
+        if (qgetenv("QSG_RHI_BACKEND") == "vulkan") {
+            setenv("QSG_RHI_BACKEND", "opengl", 1);
+        }
     }
     setenv("QT_VIRTUALKEYBOARD_STYLE", "Nemo", 1);
     setenv("QT_IM_MODULE", "Maliit", 1);
