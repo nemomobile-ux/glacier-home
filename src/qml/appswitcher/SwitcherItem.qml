@@ -9,7 +9,7 @@ Item {
     id: switcherItemRoot
 
     property real dragOffsetY: 0
-    property bool draggingAway: false
+    readonly property bool draggingAway: swipeUp.active
     property bool closing: false
     property var launcherModel: null
 
@@ -158,11 +158,11 @@ Item {
     scale: closing ? 0.96 : 1
 
     Behavior on dragOffsetY {
-        enabled: !dragArea.pressed
+        enabled: !swipeUp.active
         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
     Behavior on opacity {
-        enabled: !dragArea.pressed
+        enabled: !swipeUp.active
         NumberAnimation { duration: 150 }
     }
     Behavior on scale {
@@ -197,10 +197,6 @@ Item {
         width: windowPixmap.shownWidth
         height: windowPixmap.shownHeight
         z: 1
-        property real pressY: 0
-        property real pressX: 0
-        property bool moved: false
-        property bool horizontal: false
 
         function isOnCloseButton(mouse) {
             var p = closeButton.mapFromItem(dragArea, mouse.x, mouse.y)
@@ -208,75 +204,56 @@ Item {
         }
 
         onPressed: function(mouse) {
-            if (switcherItemRoot.closing) {
-                return
-            }
-            // The close button takes the whole tap, as on its half below the card: a finger that moves a little while
-            // it taps is still a click there, here it would start a drag
-            if (isOnCloseButton(mouse)) {
+            // The close button takes the whole tap, as on its half below the card
+            if (switcherItemRoot.closing || isOnCloseButton(mouse)) {
                 mouse.accepted = false
-                return
-            }
-            pressY = mouse.y
-            pressX = mouse.x
-            moved = false
-            horizontal = false
-            switcherItemRoot.draggingAway = false
-        }
-
-        onPositionChanged: function(mouse) {
-            if (switcherItemRoot.closing || horizontal) {
-                return
-            }
-            var dy = mouse.y - pressY
-            var dx = mouse.x - pressX
-            if (!moved) {
-                if (Math.abs(dx) > Theme.dp(8) && Math.abs(dx) > Math.abs(dy)) {
-                    horizontal = true
-                    switcherItemRoot.dragOffsetY = 0
-                    return
-                }
-                if (Math.abs(dy) > Theme.dp(8) && Math.abs(dy) > Math.abs(dx)) {
-                    moved = true
-                    switcherItemRoot.draggingAway = true
-                }
-            }
-            if (moved) {
-                switcherItemRoot.dragOffsetY = Math.min(Theme.dp(40), dy)
-                if (dy < 0) {
-                    switcherItemRoot.dragOffsetY = dy
-                }
             }
         }
 
-        onReleased: function(mouse) {
-            if (switcherItemRoot.closing) {
-                return
-            }
-            var dy = mouse.y - pressY
-            if (moved && !horizontal && dy < -height * 0.22) {
-                switcherItemRoot.close()
-                return
-            }
-            switcherItemRoot.dragOffsetY = 0
-            switcherItemRoot.draggingAway = false
-        }
-
-        onCanceled: {
-            if (!switcherItemRoot.closing) {
-                switcherItemRoot.dragOffsetY = 0
-                switcherItemRoot.draggingAway = false
-            }
-        }
-
-        onClicked: function(mouse) {
-            if (switcherItemRoot.closing || moved || horizontal) {
-                return
-            }
+        // A drag up or a swipe sideways takes the finger from this area, so a click is a tap
+        onClicked: {
             if (Lipstick.compositor && model.window !== undefined) {
                 Lipstick.compositor.windowToFront(model.window)
             }
             switcherItemRoot.activated()
+        }
+
+        // Up and down move the card, left and right scroll the list of cards: the direction that passes the drag
+        // threshold first takes the finger. The list stops while the card moves (AppSwitcher), so it keeps the finger.
+        DragHandler {
+            id: swipeUp
+            property real velocityY: 0
+            property real lastMoveTime: 0
+            target: null
+            xAxis.enabled: false
+            enabled: !switcherItemRoot.closing
+
+            onActiveTranslationChanged: {
+                if (active) {
+                    switcherItemRoot.dragOffsetY = Math.min(Theme.dp(40), activeTranslation.y)
+                }
+            }
+            onCentroidChanged: {
+                if (active) {
+                    velocityY = centroid.velocity.y
+                    lastMoveTime = Date.now()
+                }
+            }
+            onActiveChanged: {
+                if (active) {
+                    velocityY = 0
+                    return
+                }
+                // A fast flick up, or a drag past 15% of the card (activeTranslation is 0 again here). A finger that
+                // stopped before it lifted does not flick.
+                var offset = switcherItemRoot.dragOffsetY
+                var flick = velocityY < -Theme.dp(400) && Date.now() - lastMoveTime < 100
+                if (offset < -dragArea.height * 0.15 || (offset < 0 && flick)) {
+                    switcherItemRoot.close()
+                } else {
+                    switcherItemRoot.dragOffsetY = 0
+                }
+            }
         }
     }
 }

@@ -136,6 +136,8 @@ Item {
                     id: switcherItem
                     anchors.fill: parent
                     launcherModel: switcherRoot.launcherModel
+                    // A card that moves up keeps the finger, also when it drifts sideways
+                    onDraggingAwayChanged: cardsList.interactive = !draggingAway
                     onActivated: switcherRoot.close()
                     onDismissed: {
                         if (switcherModel.itemCount <= 1) {
